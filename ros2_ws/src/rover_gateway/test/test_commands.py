@@ -819,3 +819,52 @@ def test_a_passable_goal_is_not_switched(bridge, contract):
     send(gateway, contract, "command_navigate", navigate_data("nav-free", x=97.0, y=2.0))
     assert wait_for(lambda: any(m["state"] == "completed" for m in missions(gateway, contract, "nav-free")))
     assert len(nav2.goals) == before + 1 and nav2.goals[-1].pose.position.x == 97.0
+
+
+def test_point_clearance_measures_to_the_nearest_lethal_cell():
+    origin, res, w, h, data = _pit_grid()
+    assert commands.point_clearance(origin, res, w, h, data, (6.0, 6.0)) == 0.0
+    c = commands.point_clearance(origin, res, w, h, data, (10.0, 6.0))
+    assert c is not None and 3.1 <= c <= 3.3            # cell centres 10.1 and 6.9
+    assert commands.point_clearance(origin, res, w, h, [0] * (w * h), (10.0, 6.0)) == math.inf
+    assert commands.point_clearance(origin, res, w, h, data, (99.0, 99.0)) is None
+    assert commands.point_clearance((0.0, 0.0, 0.3), res, w, h, data, (10.0, 6.0)) is None
+
+
+def test_a_cramped_standoff_is_chosen_again(bridge, contract):
+    """EXP_NAV_075: the stand-off point loses its turning room on the way (a new lethal band beside it); the gateway
+    chooses it again on the current map, at most impassable_goal_reselect_max times."""
+    gateway, _nav2 = bridge
+    origin, res, w, h, data = _pit_grid()
+    grid = OccupancyGrid()
+    grid.info.resolution, grid.info.width, grid.info.height = res, w, h
+    grid.info.origin.orientation.w = 1.0
+    grid.data = data
+    gateway.traversability = grid
+    first = commands.impassable_goal_standoff(origin, res, w, h, data, (6.0, 6.0), None, 1.3, 5.0, 0.6)
+    sent = []
+    gateway.send_nav_goal = lambda mission, x, y, yaw: sent.append((x, y))
+    mission = {"id": "m-cramped", "kind": "navigate", "target": (6.0, 6.0), "standoff": first, "goal": object(),
+               "standoff_used": True}
+    gateway.reselect_standoff_if_cramped(mission)
+    assert sent == []                                       # still 1.3 m from every lethal cell: kept
+    band = list(data)
+    col = math.floor((first[0] - origin[0]) / res)
+    for r in range(h):                                      # a lethal band 0.6 m beside the point
+        c = col + 3 if first[0] > 6.0 else col - 3
+        if 0 <= c < w:
+            band[r * w + c] = 100
+    seen = OccupancyGrid()
+    seen.info = grid.info
+    seen.data = band
+    gateway.traversability = seen
+    gateway.reselect_standoff_if_cramped(mission)
+    assert len(sent) == 1 and mission["standoff_reselects"] == 1
+    new = mission["standoff"]
+    assert math.hypot(new[0] - first[0], new[1] - first[1]) >= 0.5
+    assert commands.point_clearance(origin, res, w, h, band, new) >= 1.3 - 1e-6
+    mission["standoff_reselects"] = 3
+    mission["standoff"] = first
+    mission["goal"] = object()
+    gateway.reselect_standoff_if_cramped(mission)
+    assert len(sent) == 1                                   # the per-mission limit

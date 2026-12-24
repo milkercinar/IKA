@@ -281,6 +281,25 @@ def impassable_goal_standoff(origin: tuple[float, float, float], resolution: flo
     return float(cx.flat[i]), float(cy.flat[i])
 
 
+def point_clearance(origin: tuple[float, float, float], resolution: float, width: int, height: int, data,
+                    point: tuple[float, float]) -> float | None:
+    """EXP_NAV_075: distance (m, cell centres) from the cell holding point to the nearest lethal cell; inf when the
+    grid has no lethal cell; None when the point is off the grid or the grid is rotated."""
+    import numpy as np
+
+    ox, oy, yaw = origin
+    if abs(yaw) > 1e-6 or width <= 0 or height <= 0:
+        return None
+    c, r = math.floor((point[0] - ox) / resolution), math.floor((point[1] - oy) / resolution)
+    if not (0 <= c < width and 0 <= r < height):
+        return None
+    lethal = np.asarray(data, dtype=np.int16).reshape(height, width) >= GRID_LETHAL
+    rr, cc = np.nonzero(lethal)
+    if rr.size == 0:
+        return math.inf
+    return float(np.min(np.hypot(rr - r, cc - c)) * resolution)
+
+
 def nav_abort_reason(has_map: bool, goal_value: int | None, distance_m: float | None) -> tuple[str, str]:
     """(error_code, detail) for an aborted operator goal (ADR 2026-12-03).
 

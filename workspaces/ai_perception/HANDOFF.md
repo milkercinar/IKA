@@ -2,6 +2,46 @@
 
 ## Açık Teslimler
 
+### 2026-12-03 - Bilgi: `lidar_scan_container` kapanışta ara sıra çöküyor (SIGSEGV), `test_sim_colorized_points` "exit cleanly" kalıyor
+
+- Status: CLOSED (2026-12-14). Rover Core EXP_SHUTDOWN_001 ile düzeltti (`scan_container`: yürütücü önce yıkılıyor). İlker'in konteynerinde `develop` `8b6ed48` üzerinde 5/5 kapanış temiz (`_shared` HANDOFF 2026-12-04).
+- Gönderen: Mustafa İlker Çınar (AI-PLATFORM-001 doğrulaması; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Oğuzhan Elmas (`rover_navigation`)
+- Görev sahibi: Oğuzhan Elmas
+- İstenen eylem veya karar: Güncel `develop` (`90d6be3` + PR #63) ile `--symlink-install` tam derlemede `rover_bringup/test/test_sim_colorized_points.py` çalıştırıldı.
+  - Renklendirme kısmı her koşuda geçiyor.
+  - `TestShutdown.test_processes_exit_cleanly` ara sıra kalıyor: `component_container-17 crashed` (exit −11), yani `lidar_scan_container` (`rover_navigation::LidarSelfFilter` + `pointcloud_to_laserscan`). Çöküş SIGINT sonrası kapanışta oluyor.
+  - Bileşen bugün değişti (`44f038b`, `b882d6b`).
+  - Ağ ayarından bağımsız: host ağında 2 koşunun 1'inde, bridge'de (PR #63 olmadan) 2/2. İlk tam koşuda da görüldü.
+- İlgili model/dataset/config/interface: `ros2_ws/src/rover_navigation/launch/scan_projection.launch.py`, `LidarSelfFilter` bileşeni.
+- Mevcut doğrulama: 5 koşu, 4'ünde çöküş; günlük `~/ika_data/full_check/test_sim_colorized_points.py.log` (İlker'in makinesi).
+- Kabul ölçütü: Kapanış çöküşü giderilir ya da nedeni kayda geçer.
+- Sonraki adım: Oğuzhan bakar.
+
+### 2026-12-03 - AI konteyneri host ağında + algılama sim/real profil anahtarları -> Rover Core (P1/P2)
+
+- Status: OPEN (kısmen). (1) host ağı yerli makinede doğrulandı ve `develop`'a birleştirildi (`f488d83`, 2026-12-15; ayrıntı ve `ROS_LOCALHOST_ONLY=1` sınırı: `_shared` HANDOFF 2026-12-15). (2) anahtar listesi ve (3) TBD kapısı P1 profil işini bekliyor.
+- Gönderen: Mustafa İlker Çınar (AI-PLATFORM-001; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Oğuzhan Elmas (Docker/platform, P1/P2)
+- Görev sahibi: Mustafa İlker Çınar (AI anahtarları), Oğuzhan Elmas (iskelet, doğrulayıcı)
+- İstenen eylem veya karar:
+  - (1) **Oğuzhan'ın isteği uygulandı.** `docker-compose.yml` `x-common`'a `network_mode: host` + `ipc: host` eklendi; böylece `ros`, `sim` ve `ai` servislerinin üçü de host ağında. RMW, `ROS_DOMAIN_ID` ve `CYCLONEDDS_URI` zaten ortaktı.
+    - Yalnız `ai`'yı değil üçünü birden alma gerekçesi: Ubuntu 24.04 kullananlar (İlker) ROS'u `sim` konteynerinde koşuyor. `ai` host ağında, `sim` bridge'de kalırsa birbirlerini göremezler.
+    - Lütfen native makinende `ai` konteyneri ↔ host ROS'u dene. İlker'in makinesinde native ROS yok.
+  - (2) **Algılama sim/real anahtar listesi:** `docs/06_ai_perception/PLATFORM_PROFILE_KEYS.md`. Platforma bağlı anahtarlar:
+    - `perception_detector`: `model_card_file`, `score_threshold`, `execution_provider` (yeni; bugün CPU sabit);
+    - `perception_colorizer`: `max_time_offset_s`;
+    - kamera iç/dış kalibrasyonu `config/calibration/*` ve `platform.yaml` üzerinden.
+  - (3) **TBD kapısı önerisi.** Sözleşmede diagnostics topic'i yok. Bu yüzden düğüm açılır, yayın yapmaz, nedeni günlüğe yazar ve salt-okunur `profile_status` parametresine koyar. Uygun mu?
+- İlgili model/dataset/config/interface: `docker/docker-compose.yml`, `ai/tools/demo_ground_station.sh`, `docs/06_ai_perception/PLATFORM_PROFILE_KEYS.md`, `docs/04_software/PLATFORM_PROFILES.md`.
+- Mevcut doğrulama (2026-12-03, İlker'in makinesi, konteyner yolu):
+  - `sim` ve `ai` host ağında: sim konteynerinden `perception_detector` ve `perception_colorizer` görülüyor; tespitler `person`/`backpack`.
+  - `demo_ground_station.sh` host ağında: `127.0.0.1:5173` üzerinden `/api/rover`, person 0.948 / backpack 0.914, red 0.
+  - `rover_perception` 33/33.
+  - **A/B:** dedektör işlem süresi host ağında 353 ms, bridge'de 333 ms (fark yok). Kasım'a göre ~3× yavaşlama laptop CPU'sunun güncel simle doymasından (%97–98).
+- Kabul ölçütü: Oğuzhan native makinede `ai` ↔ host ROS'u doğrular; anahtar listesi P1'e alınır.
+- Sonraki adım: P1 iskeleti gelince AI değerleri `common/sim/real`'e taşınır ve TBD kapısı testlerle eklenir.
+
 ### 2026-11-25 - Algılama nodları rover akışında çalışmıyor: başlatma, model dosyası ve imaj kararı (R11/R15 öncesi)
 
 - Status: CLOSED (2026-11-26; İlker tarafı uygulandı ve doğrulandı)
@@ -185,6 +225,7 @@
   - araçlar ayrı tür;
   - bilinmeyen sınıf "(tanımsız sınıf)".
   - 2026-12-03 güncelleme (İlker'in isteği, GS-FAILURE-REASONS-001): `backpack` artık "Sırt çantası"; gerçek sahada gerçek bir çanta test nesnesi sanılmasın. Simülasyonda (Fake / Gazebo) yanında "(test işaret nesnesi)" yazar; fiziksel roverda yazmaz. Tür yine `marker` (renk aynı, tehlike dili yok).
+  - 2026-12-17 güncelleme (GS-DOG-LABEL-001): Ground Station `dog` sınıfını "Köpek" olarak gösteriyor (kendi `animal` türü, pembe; tehlike dili yok). `class_id` şemada serbest metin, şema değişmiyor; model `dog` gönderdiği an ekranda etiketli görünür, GS tarafında ek iş yok.
 
   Kayıt: `workspaces/ground_station/WORKLOG.md` GS-PERCEPTION-VIEW-001 ("sınıf adları"). MVP C2 DONE.
 - Gönderen: Mustafa İlker Çınar (AI-DATASET-001; Mustafa İlker Çınar ile hazırlandı)

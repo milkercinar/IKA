@@ -25,7 +25,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from scipy.ndimage import correlate1d
+from scipy.ndimage import binary_dilation, correlate1d, minimum_filter
 
 
 def anchor_columns(z_ref: np.ndarray, iy: np.ndarray, ix: np.ndarray, z: np.ndarray, below_m: float,
@@ -552,7 +552,8 @@ def _grid_lines(rows: int, cols: int):
         yield r, cols - 1 - (r + k), math.sqrt(2.0)
 
 
-def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1) -> np.ndarray:
+def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1,
+                    bound: np.ndarray | None = None) -> np.ndarray:
     """Cells of a straight run of non-lethal cells bounded by lethal cells at both ends and at most
     max_width_m long (cell count x step), along rows, columns or either diagonal (step res * sqrt(2)).
     Only lethal clusters (8-connected) of at least min_cells cells bound a run: scattered single lethal
@@ -562,7 +563,13 @@ def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cell
     The planner treats the rover as its inscribed circle and plans through an opening the padded body
     cannot pass; the controller then refuses it at the mouth ("collision ahead") on every retry
     (EXP_NAV_052: 1.30 m tree/boulder gap, 1.0 m in the 0.2 m map, padded body 0.972 m). Unknown cells
-    count as non-lethal; a run that reaches the grid edge is never closed."""
+    count as non-lethal; a run that reaches the grid edge is never closed.
+
+    bound (EXP_NAV_071): only these cells of the clusters end a run (cluster sizes still count every lethal cell).
+    A ramp's side edges read as obstacle band where the ground beside the ramp pulls the local ground down; they
+    are no standing obstacle and the 2026-12-10 decision does not let them bound an opening. EXP_NAV_069 (all weak
+    cells) reopened pillar gaps in the survey; EXP_NAV_070 (only runs between two weak ends) kept closing the plateau
+    top. The caller passes weak cells near a drop only."""
     out = np.zeros(lethal.shape, dtype=bool)
     if max_width_m <= 0.0:
         return out
@@ -572,6 +579,8 @@ def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cell
         sizes = np.bincount(labels.ravel())
         sizes[0] = 0
         lethal = sizes[labels] >= min_cells
+    if bound is not None:
+        lethal = lethal & bound
     rows, cols = lethal.shape
     for rr, cc, step in _grid_lines(rows, cols):
         idx = np.flatnonzero(lethal[rr, cc])
@@ -600,7 +609,95 @@ def _segment_cells(r0: int, c0: int, r1: int, c1: int):
     return cells
 
 
-def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1) -> np.ndarray:
+def level_with_free_ground(lowest: np.ndarray, free: np.ndarray, tol_m: float) -> np.ndarray:
+    """Cells with an 8-neighbour in `free` whose lowest return is within tol_m of their own (EXP_NAV_071).
+
+    An obstacle-band cell level with drivable ground beside it is no standing obstacle seen from there: a ramp's
+    side band continues the ramp surface the rover drives on. A stone, box or trunk stands above the free ground
+    around it. Unobserved (nan/inf) cells are never level."""
+    z = np.where(np.isfinite(lowest), lowest, np.nan)
+    rows, cols = z.shape
+    out = np.zeros(z.shape, dtype=bool)
+    with np.errstate(invalid="ignore"):
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dy == 0 and dx == 0:
+                    continue
+                ys = slice(max(dy, 0), rows + min(dy, 0))
+                yd = slice(max(-dy, 0), rows + min(-dy, 0))
+                xs = slice(max(dx, 0), cols + min(dx, 0))
+                xd = slice(max(-dx, 0), cols + min(-dx, 0))
+                out[yd, xd] |= free[ys, xs] & (np.abs(z[yd, xd] - z[ys, xs]) <= tol_m)
+    return out
+
+
+def near_drop(lowest: np.ndarray, radius_cells: int, drop_m: float) -> np.ndarray:
+    """Observed cells with a cell more than drop_m lower within radius_cells (square window) (EXP_NAV_071).
+
+    A ramp's or plateau's side band sits between its own surface and the drop beside it; a false obstacle cell on
+    flat ground beside a pillar has no drop near it. Unobserved (nan/inf) cells are never near a drop."""
+    ok = np.isfinite(lowest)
+    z = np.where(ok, lowest, np.inf)
+    low = minimum_filter(z, size=2 * max(0, int(radius_cells)) + 1, mode="nearest")
+    with np.errstate(invalid="ignore"):
+        return ok & (z - low > drop_m)
+
+
+def edge_band_cells(lowest: np.ndarray, candidate: np.ndarray, free: np.ndarray, tan_slope: np.ndarray, res: float,
+                    drop_m: float, radius_cells: int, passes: int, level_m: float,
+                    max_step_m: float = math.inf) -> np.ndarray:
+    """Obstacle-band cells that are the ramp surface beside a vertical edge (EXP_NAV_073).
+
+    The local ground of a cell beside a ramp's or plateau's side drop is pulled down by the lower ground (the slope-
+    limited ground and the NAT_008 plane), so the ramp surface up to ~1 m in from the edge reads as obstacle band
+    and the 3 m plateau access ramp kept 1.2 m (EXP_RELEASE_010 battery c1: the padded body touched the band and the
+    rover stalled on the ramp). A candidate cell (obstacle band, not standing) clears when
+    - it lies within radius_cells of a rim (a cell more than drop_m above a neighbour: a vertical edge, not a slope),
+      but is no rim itself (the rim stays lethal), and
+    - its lowest return continues free sloped ground beside it: within level_m plus that neighbour's slope over the
+      cell step. Cleared cells count as free for the next pass (passes in all), so the band clears from the free
+      side out to the rim.
+    A stone stands at least obstacle_min above the ground around it and fails the level test (offline over nat021:
+    stone capture unchanged).
+    - EXP_NAV_076: and no observed neighbour differs from it by more than max_step_m. The ramp surface is smooth cell
+      to cell; the face of a rock or a box drops 0.3-0.5 m within one cell without being a rim and cleared there
+      (EXP_RELEASE_011 test_sim_mapping: 9-26 /mapping/map obstacle cells not lethal; nav075 rocky 24-28 cells)."""
+    ok = np.isfinite(lowest)
+    z = np.where(ok, lowest, np.inf)
+    with np.errstate(invalid="ignore"):
+        rim = ok & (z - minimum_filter(z, size=3, mode="nearest") > drop_m)
+    r = max(0, int(radius_cells))
+    near = binary_dilation(rim, structure=np.ones((2 * r + 1, 2 * r + 1), dtype=bool)) if r > 0 else rim
+    cand = candidate & ok & near & ~rim
+    if math.isfinite(max_step_m):
+        cand &= neighbour_max_abs_diff(lowest, ok) <= max_step_m
+    zq = np.where(ok, lowest, np.nan)
+    tan = np.nan_to_num(tan_slope, nan=0.0)
+    rows, cols = z.shape
+    cleared = np.zeros(z.shape, dtype=bool)
+    for _ in range(max(1, int(passes))):
+        src = free | cleared
+        level = np.zeros(z.shape, dtype=bool)
+        with np.errstate(invalid="ignore"):
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if dy == 0 and dx == 0:
+                        continue
+                    ys = slice(max(dy, 0), rows + min(dy, 0))
+                    yd = slice(max(-dy, 0), rows + min(-dy, 0))
+                    xs = slice(max(dx, 0), cols + min(dx, 0))
+                    xd = slice(max(-dx, 0), cols + min(-dx, 0))
+                    tol = level_m + res * math.hypot(dx, dy) * tan[ys, xs]
+                    level[yd, xd] |= src[ys, xs] & (np.abs(zq[yd, xd] - zq[ys, xs]) <= tol)
+        new = cand & ~cleared & level
+        if not new.any():
+            break
+        cleared |= new
+    return cleared
+
+
+def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1,
+                         bound: np.ndarray | None = None) -> np.ndarray:
     """Cells of the straight segment between the closest cells of two lethal clusters (8-connected, at least
     min_cells cells each) whose free opening is at most max_width_m (closest cell centres at most
     max_width_m + res apart, at least one free cell between them).
@@ -608,7 +705,8 @@ def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min
     Complements narrow_passages(): two clusters offset so that no row, column or diagonal runs from one to
     the other leave an opening the line scan never sees (EXP_NAV_053 mountain run 10: tree/boulder gap
     mouth, cells about 1.4 m apart diagonally offset). One 4-connected wall between the closest cells is
-    enough to keep the planner out of the opening."""
+    enough to keep the planner out of the opening. bound: as in narrow_passages(), only these cells of a cluster
+    end a segment (EXP_NAV_071)."""
     out = np.zeros(lethal.shape, dtype=bool)
     if max_width_m <= 0.0:
         return out
@@ -623,8 +721,12 @@ def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min
     cells = {}
     for k in keep:
         sl = boxes[k - 1]
-        rc = np.argwhere(labels[sl] == k)
+        mine = labels[sl] == k
+        if bound is not None:
+            mine = mine & bound[sl]
+        rc = np.argwhere(mine)
         cells[k] = rc + np.array([sl[0].start, sl[1].start])
+    keep = [k for k in keep if len(cells[k])]
     for i, a in enumerate(keep):
         sa = boxes[a - 1]
         for b in keep[i + 1:]:

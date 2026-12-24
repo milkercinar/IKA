@@ -37,6 +37,7 @@ if(BUILD_TESTING)
   # R12 LiDAR loss (EXP_SURVEY_006; sim.launch.py lidar_fault_gate:=true) and detector silence
   # (EXP_SURVEY_007; synthetic detector force_silent) during a survey.
   add_launch_test(test/test_sim_survey_lidar.py TIMEOUT 3600)
+  add_launch_test(test/test_sim_lidar_outage_long.py TIMEOUT 2400)
   add_launch_test(test/test_sim_survey_detector_silence.py TIMEOUT 3600)
   # R12 low battery (EXP_SURVEY_008): warning refuses a new survey, critical retraces the own path.
   add_launch_test(test/test_sim_survey_battery.py TIMEOUT 3600)

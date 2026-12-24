@@ -1,5 +1,19 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-12-15 — PR #63 (host ağı) yerli makinede denendi ve `develop`'a birleştirildi → İlker
+
+- Gönderen: Oğuzhan Elmas (Rover Core; uygulayan Oğuzhan Elmas). Alıcı: Mustafa İlker Çınar.
+- **Sonuç:** PR #63 `f488d83` ile `develop`'ta. İlker'in kendi günlüğündeki çakışmada iki yeni kayıt da korundu (en yenisi üstte).
+- **Deneme** (2026-12-15, yerli Ubuntu 22.04 + Humble, CycloneDDS 0.10.5 hem host'ta hem `ika-dev-ai` imajında):
+  - Ortam: `ROS_DOMAIN_ID=77` (çalışan simlerden ayrı), `std_msgs/String` konusu, `ai` servisi PR'ın compose dosyasıyla `docker compose --profile ai run`. Kabuktaki `ROS_DOMAIN_ID` `env -u` ile kaldırıldı; kaldırılmazsa compose'daki değeri eziyor.
+  - PR #63, varsayılan ayar: konteyner → host **geçti**, host → konteyner **geçti**.
+  - `develop`, PR'sız (bridge): host → konteyner **alınmadı**. Değişiklik gerçekten gerekli.
+  - İki tarafta `ROS_LOCALHOST_ONLY=1`: iki yön de **geçti** (06:48'te düzeltildi; ilk "alınmadı" sonucu deneme betiğinin hatasıydı: CycloneDDS'in ilk satırdaki uyarısı veri satırını gizlemişti).
+- **Bulunan tuzak ve düzeltmesi (Rover Core, `c289485`):** `scripts/native_env.sh` kabukta host yolunu (`file:///home/...`) `CYCLONEDDS_URI` olarak dışa aktarıyor. Compose `${CYCLONEDDS_URI:-...}` yazımıyla bunu konteynere taşıyordu; dosya konteynerde olmadığı için keşif kopuyordu (aynı kabuktan deneme: alınmadı). Compose artık konteyner yolunu sabit kullanıyor; bilerek değiştirmek için `IKA_CONTAINER_CYCLONEDDS_URI`. Düzeltmeyle aynı kabuktan deneme: geçti. Doğrulayıcılar 6/6.
+- **Kapanış çöküşü teslimi:** İlker'in 5/5 temiz sonucu alındı; kapalı.
+- **Zemin türü (AI-TERRAIN-001, GOOSE):** not alındı. Aralık'ta çevrimdışı deneme, Ocak'ta ADR planı kayıtta. Haritaya ya da güvenlik zincirine bağlantı yalnız ADR ile.
+- **Açık soru (ai_perception HANDOFF, madde 3):** TBD kapısı / salt-okunur `profile_status` önerisi P1 profil işiyle birlikte cevaplanacak.
+
 ## 2026-12-04 — Algı yönü: ot/zemin türü görüntü işlemeyle -> İlker, Baran; RTK baz istasyonu -> Nisa (bilgi), herkes
 
 - Durum: OPEN (okuma ve görüş)
@@ -34,6 +48,10 @@
   - Düzeltme `develop`'ta: `rover_navigation/scan_container`, yürütücüyü önce yıkar. `lidar_scan_container` artık bununla açılıyor.
   - Yerli kurulumda 78/78 koşuda kapanış temiz, −11 sıfır.
   - İstenen: kendi konteynerinde `test_sim_colorized_points` ×5. Kapanış temiz mi? Sonucu buraya yaz.
+  - **İlker yanıtı (2026-12-14, AI-SHUTDOWN-CHECK-001; ekip ile): kapanış temiz, 5/5.**
+    - Ortam: `ika-dev-sim` konteyneri (Compose bridge ağı, `develop` olduğu gibi), `origin/develop` `8b6ed48`, `--symlink-install` tam derleme.
+    - Sonuç: `rover_bringup/test/test_sim_colorized_points.py` ×5, beşi de `OK OK`; `lidar_scan_container` `scan_container` ile açıldı, −11 yok.
+    - Karşılaştırma: düzeltmeden önce (2026-12-03) aynı makinede 5 koşunun 4'ünde −11 görülmüştü.
 - Herkes (bilgi):
   - ~10 cm sık ot artık geçiliyor. Tek ayar: `map_projection.yaml` `obstacle_min_height_m` (0.15 m).
   - Simde eğim sınırı 27°'de kaldı (30° denendi, benimsenmedi).

@@ -61,10 +61,42 @@ changes, so the change has to be written down here in the same PR.
   temizleme sertifikası değildir." (GROUND_SURVEY_UI.md). Additive; MQTT 1.2.0 and the schemas are unchanged,
   no route, field, WebSocket type or error code was removed or renamed.
 
+- **GS-MISSION-DB-001 (2026-12-17, TESLIM.md H3):** missions, their report data and the event log are also
+  written to one SQLite file (`backend/src/gs_backend/store.py`, default `ground_station/backend/logs/missions.sqlite3`,
+  `GS_DB=off` = memory only as before). `GET /api/missions` and the two report routes now also know missions of
+  earlier backend runs; `MISSION_NOT_FOUND` now means "not in the mission database". One new configuration key
+  in the existing `GS_*` family, `GS_DB`. No route, field, WebSocket type or error code was added, removed or renamed;
+  MQTT 1.2.0 and the schemas are unchanged.
+
+- **GS-SMALL-FIXES-001 (2026-12-17, TESLIM.md H2, H4):** two configuration keys in the `GS_*` family.
+  `GS_NO_ANSWER_S` (3-120 s, default 10) sets when a command without `mission_status` gets the `no_answer_after_s`
+  note (the field and its meaning are unchanged). `GS_HTTP_REMOTE=allowed` (shell only) is now required to listen
+  on an address other than this computer. No route, field, WebSocket type or error code changed.
+
+- **GS-SURVEY-HISTORY-001 (2026-12-17):** the mission database keeps an append-only history of route revisions
+  and suspected-point changes (`revisions` table, database layout version 2); the mission report gets two more
+  sections (route revisions, suspected-point history). No route, field, WebSocket type or error code changed;
+  MQTT 1.2.0 and the schemas are unchanged.
+- **GS-FAKE-SCENARIOS-002 (2026-12-17):** Fake Rover gets three more survey scenarios (`noisy_duplicate`,
+  `degraded_detector`, `localization_loss`). The rover card and the event text show the health codes
+  `DETECTOR_DEGRADED`, `LOCALIZATION_LOST` and `LOW_BATTERY` in Turkish (screen text only; the code itself is
+  unchanged in the API, the events and the report). No route, field, WebSocket type or error code changed;
+  MQTT 1.2.0 and the schemas are unchanged (`fault_codes` was already a free list of strings).
+
+- **GS-AREA-3D-001 (2026-12-17):** screen only. "Alan çiz" on the 3D view adds corners to the same survey
+  polygon draft as the 2D map; the survey is still sent only by "Görevi Oluştur ve Başlat" (`POST
+  /api/missions/survey`, unchanged). The 3B Harita tab also shows the Görev komutları box. No route, field,
+  WebSocket type or error code changed.
+
+- **GS-DOG-LABEL-001 (2026-12-17):** screen only. Detection class `dog` is shown as "Köpek" (new screen kind
+  `animal`, own colour). `class_id` is free text in `perception/detections` 1.0.0, so the schema and MQTT
+  1.2.0 are unchanged; the AI team adds the class to its model.
+
 ## Not frozen (still TBD, outside the Ground Station)
 
 Physical Gateway address, broker auth/TLS deployment, physical `ROVER_ID`, `VIDEO_TRANSPORT`
-ADR and the Gazebo camera publisher, colorized 3D map upload (T5, R17.5), database, roles/permissions.
+ADR and the Gazebo camera publisher, colorized 3D map upload (T5, R17.5), roles/permissions. (Database: SQLite
+file for the single Ground Station, GS-MISSION-DB-001; a shared/multi-user database would be a new decision.)
 Filling these in is configuration (an endpoint file), not a UI contract change.
 
 ## Demo and tests kept green
@@ -73,5 +105,9 @@ Filling these in is configuration (an endpoint file), not a UI contract change.
 - `ground_station/tools/gcs_latency.py` (EXP_GCS_004/005): parity and latency.
 - `ground_station/tools/gateway_check.py` (EXP_GCS_007): Gateway endpoint check and rehearsal.
 - `ground_station/tools/gs_screen_record.py` (EXP_GCS_008): screen recording of the disconnect tests.
+- `ground_station/tools/answer_time.py` (EXP_GCS_009): command answer time, suggests `GS_NO_ANSWER_S`;
+  `ground_station/tools/turan_day.py` runs the Gazebo reruns (007 check, 009, 005, 006 demo + errors) in one go.
+- `ground_station/tools/gs_start.py` / `gs_test.py`: start the Ground Station / run every check with one command on
+  macOS, Linux and Windows (standard library only; development helpers, no new endpoint).
 - Unit/integration tests: `ground_station/backend` (pytest), `ros2_ws/src/rover_mock/standalone`
   (pytest), `ground_station/frontend` (vitest + build).

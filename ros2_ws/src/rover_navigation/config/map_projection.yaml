@@ -131,6 +131,7 @@ map_projection:
     anchor_gain: 0.3
     anchor_max_jump_m: 0.25
     anchor_write_max_m: 0.1      # EXP_TERRAIN_006: a scan off the anchors by more is not written (normal driving <= 0.1)
+    anchor_write_aligned: true   # EXP_NAV_076: a scan is written at its measured height (z_offset - its residual)
     # R18 (EXP_ROBUST_004): lethal cells under the current body box grown by this margin are published as
     # 99 (passable, highest cost): the rover stands there and must be able to drive out. 0.1 = Nav2
     # footprint_padding (nav2_simulation.yaml). Navigation cost only, never a survey/safety statement.
@@ -154,6 +155,33 @@ map_projection:
     # (EXP_NAV_053 mountain run 10). Offline: closed before the rover reached the mouth in all 5 recorded stalls; no
     # 1.5 m gap of the old gap world closed. Simulation placeholder.
     narrow_passage_pair_max_width_m: 1.3
+    # EXP_NAV_071 (candidate): an obstacle cell that is not standing (no obstacle-band returns above its own lowest, as a
+    # trunk, pillar or box side has), lies level (<= obstacle_min_height_m) with free observed ground beside it and has
+    # a drop (a cell more than narrow_passage_edge_drop_m lower) within narrow_passage_edge_drop_radius_m does not end a
+    # closed opening: the side band of a ramp, plateau or pit edge ("rampa kenarları ... geçit sınırı sayılmaz",
+    # 2026-12-10). 0.5 m: a 15 deg hillside drops 0.2 m over 0.8 m and is no edge (offline: with 0.2 m half of the
+    # nat021 mountain closures went).
+    # The plateau access ramp's 1.2 m free middle was closed and the plateau cut off (EXP_RELEASE_009 battery c2).
+    # EXP_NAV_069 (no drop condition) reopened pillar gaps on flat survey ground; EXP_NAV_070 (two weak ends) kept
+    # closing the plateau top (battery 14/18).
+    narrow_passage_standing_bounds: true
+    narrow_passage_edge_drop_radius_m: 0.8
+    narrow_passage_edge_drop_m: 0.5
+    # EXP_NAV_073 (candidate, decision 2026-12-18): the ramp surface beside a vertical side edge reads as obstacle
+    # band ~1 m in from the edge (its local ground is pulled down by the lower ground beside it); the 3 m plateau
+    # access ramp kept ~1.2 m and the padded body (0.97 m) stalled on it (EXP_RELEASE_010 battery c1). A band cell that
+    # is not standing, lies within edge_band_radius_m of a rim (a cell more than edge_band_drop_m above a neighbour)
+    # but is no rim, and continues free ground of at least edge_band_min_slope_deg within edge_band_level_m plus that
+    # ground's slope over one cell, is ground on traversability; passes from the free side out. The rim, steps,
+    # shadows and pit margins stay lethal. Offline: ramp narrowest free width 1.2-1.4 -> 2.0 m; nat021 stone
+    # capture unchanged (0.20-0.25 m: 61 -> 60 of 88). Simulation placeholders.
+    edge_band_clear: true
+    edge_band_drop_m: 0.5
+    edge_band_radius_m: 0.8
+    edge_band_min_slope_deg: 5.0
+    edge_band_level_m: 0.05
+    edge_band_passes: 4
+    edge_band_max_step_m: 0.2  # EXP_NAV_076: = max_step_m; a rock/box face next to a rim is no ramp band
     # EXP_NAV_023 (owner 2026-12-08, "yalnız çukur kenarına pay"): cells within this distance of a negative hazard
     # (step whose ground is > max_step_m below the rover's ground, or a near-view shadow) are lethal too. Walls and
     # boxes get none (their low side is at the rover's level). 0.2 = one cell. Simulation placeholder.

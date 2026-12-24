@@ -138,6 +138,13 @@ class TelemetryGateway(Node):
         self.standoff_m = float(self.declare_parameter("impassable_goal_standoff_m", 1.3).value)
         self.standoff_search_m = float(self.declare_parameter("impassable_goal_search_m", 5.0).value)
         self.standoff_free_m = float(self.declare_parameter("impassable_goal_free_m", 0.6).value)
+        # EXP_NAV_075: a stand-off point chosen while the rover was far away can lose its turning room once nearer
+        # ground is seen (plateau battery: the point between the pit's margin and the plateau's north edge band, a
+        # 1.2 m pocket; the rover could not leave it for the next mission). Up to this many times per mission, a
+        # stand-off point closer than impassable_goal_standoff_m - impassable_goal_reselect_slack_m to a lethal cell
+        # is chosen again on the current map. 0 = off (old behaviour).
+        self.standoff_reselect_max = int(self.declare_parameter("impassable_goal_reselect_max", 3).value)
+        self.standoff_reselect_slack = float(self.declare_parameter("impassable_goal_reselect_slack_m", 0.2).value)
         self.intake = commands.CommandIntake(contract, rover_id)
         self.inbox: queue.Queue = queue.Queue()
         self.navigate = ActionClient(self, NavigateToPose, "navigate_to_pose")
@@ -674,6 +681,36 @@ class TelemetryGateway(Node):
         mission = self.mission
         if mission is not None and self.mission_active():
             self.switch_to_standoff_if_goal_turned_lethal(mission)
+            self.reselect_standoff_if_cramped(mission)
+
+    def reselect_standoff_if_cramped(self, mission: dict):
+        """EXP_NAV_075: the running stand-off point has lost its turning room on the current map; choose it again.
+
+        impassable_goal_standoff keeps impassable_goal_standoff_m from every lethal cell of the map it is given; ground
+        first seen on the way (a plateau edge band beside the pit) can close in on the point. Unknown cells count as
+        free there, as for Nav2. At most impassable_goal_reselect_max times per mission; the new point must lie at
+        least 0.5 m from the old one."""
+        standoff = mission.get("standoff")
+        if (mission.get("kind") != "navigate" or standoff is None or mission.get("goal") is None
+                or self.standoff_reselect_max <= 0 or mission.get("standoff_reselects", 0) >= self.standoff_reselect_max):
+            return
+        grid = self.traversability
+        if grid is None:
+            return
+        clearance = commands.point_clearance(self.grid_origin(grid), grid.info.resolution, grid.info.width,
+                                             grid.info.height, grid.data, standoff)
+        if clearance is None or clearance >= self.standoff_m - self.standoff_reselect_slack:
+            return
+        new = self.standoff_for(mission["target"])
+        if new is None or math.hypot(new[0] - standoff[0], new[1] - standoff[1]) < 0.5:
+            return
+        mission["standoff_reselects"] = mission.get("standoff_reselects", 0) + 1
+        mission["standoff"] = new
+        mission["goal"] = None  # the replaced goal's late result is ignored (on_result)
+        x, y = mission["target"]
+        self.get_logger().info(f"mission {mission['id']}: stand-off point ({standoff[0]:.2f}, {standoff[1]:.2f}) is "
+                               f"{clearance:.2f} m from a lethal cell now; driving to ({new[0]:.2f}, {new[1]:.2f})")
+        self.send_nav_goal(mission, new[0], new[1], math.atan2(y - new[1], x - new[0]))
 
     def switch_to_standoff_if_goal_turned_lethal(self, mission: dict):
         """EXP_NAV_063: a goal that was passable (or unseen) when the mission started and turns lethal on the way.

@@ -108,3 +108,18 @@ Koşu: `~/ika_r18_runs/c020live/live.sh`, `IKA-wt-r12` `c4a0c5e` derlemesi, doku
 - Bütün ölçütler (C1–C10) geçti. Karar kuralına göre aday alındı: `develop` birleştirmesi `05a81b0`.
 - Birleştirmeden sonra paket testleri 45/45.
 - Uzak zemindeki düz kenarlı açık/koyu yamalar oymadan bağımsız; oymasız haritada da var. Ayrıca incelenir.
+
+## Ek inceleme (2026-12-16 02:51, Oğuzhan Elmas): uzak zemindeki koyu yamalar
+
+Sonuçta açık kalan nokta "uzak zemindeki düz kenarlı açık/koyu yamalar"dı. Bunu canlı C8 haritasından (`cand/livemap.npz`, 1.96 M voksel) çevrimdışı inceledim.
+
+**Yöntem:** haritayı dünya çerçevesine çevirip (doğuş (−24, −4), yaw π) yukarıdan çizdim ve plato çokgenini üstüne koydum. Araç: `~/ika_r18_runs/c020live/patches_world_top.py`, çıktı `patches_world_top.png`. Plato çokgeni haritadaki plato üstüyle örtüşüyor, yani dönüşüm doğru.
+
+**Bulgular:**
+- **Koyu yuvarlak yamalar ağaç gölgeleri.** Her ağaç tepesinin yanında bir koyu disk var ve hepsi aynı yöne kaymış: −x ve +y. Dünyadaki güneş yönü de (−0.4, 0.2, −0.9) (`generate_rough_terrain.py`, `cast_shadows` açık). Kamera gölgeyi görüyor, renklendirici de doğru olarak koyu boyuyor.
+- **Araca doğru uzanan ince koyu kamalar LiDAR gölgeleri.** Ağaç ve kayaların arkası görülmemiş, yani orada voksel yok; bunlar renk değil.
+- Renklendiriciye bağlanabilecek bir düz kenar, dikiş ya da parlaklık sıçraması görülmedi. Kameralar arası parlaklık farkı da zaten %0.2 ölçülmüştü.
+
+**Sonuç:** yamalar simülasyon dünyasının gerçek görünüşü (güneş gölgesi), bir renklendirme hatası değil. Değişiklik yapılmadı.
+
+**Seçenek (önerilmez):** gösterimde gölgesiz bir zemin istenirse dünya ışığı değiştirilebilir (`cast_shadows` ya da güneş yönü). Gerçek kamera da gölge göreceği için mevcut hali daha gerçekçi.

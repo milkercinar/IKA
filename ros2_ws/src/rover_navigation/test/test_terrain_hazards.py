@@ -883,6 +883,122 @@ def test_narrow_passage_needs_lethal_clusters_of_min_cells_at_both_ends():
     assert closed[16, 7:11].all()
 
 
+def test_narrow_passage_only_standing_cells_bound_with_bound_mask():
+    # EXP_NAV_071: the plateau access ramp's side edges are obstacle-band clusters but not standing; its 1.2 m middle
+    # stays open. Two standing walls 1.2 m apart still close; a cluster counts its size over every lethal cell.
+    lethal = np.zeros((40, 30), dtype=bool)
+    lethal[5:7, 5:25] = True
+    lethal[13:15, 5:25] = True                  # 6 free cells (1.2 m) between two ramp-edge bands
+    standing = np.zeros_like(lethal)
+    assert th.narrow_passages(lethal, 0.2, 1.2, 4)[7:13, 10].all()           # old: closed
+    assert not th.narrow_passages(lethal, 0.2, 1.2, 4, bound=standing).any()  # ramp edges do not bound
+    assert not th.narrow_pair_segments(lethal, 0.2, 1.3, 4, bound=standing).any()
+    walls = np.zeros_like(lethal)
+    walls[25, 10:20] = True
+    walls[32, 10:20] = True                     # 6 free cells between two standing walls
+    both = lethal | walls
+    closed = th.narrow_passages(both, 0.2, 1.2, 4, bound=walls)
+    assert closed[26:32, 12:18].all() and not closed[7:13, :].any()
+    # a cluster whose standing part is one cell still bounds when the whole cluster has >= min_cells cells
+    trunk = np.zeros((20, 20), dtype=bool)
+    trunk[5:7, 4:6] = True                      # 4 lethal cells, one standing (the trunk side)
+    trunk[5:7, 12:14] = True
+    side = np.zeros_like(trunk)
+    side[5, 5] = True
+    side[5, 12] = True
+    assert th.narrow_passages(trunk, 0.2, 1.2, 4, bound=side)[5, 6:12].all()
+
+
+def test_level_with_free_ground_marks_ramp_band_not_stones():
+    # EXP_NAV_071: a ramp's side band continues the ramp surface (level with the free middle); a stone stands above
+    # the free ground around it; a cell beside unobserved ground only is never level.
+    low = np.zeros((12, 12))
+    free = np.zeros((12, 12), dtype=bool)
+    free[:, 4:8] = True                         # the ramp's free middle at 0.0 m
+    low[:, 3] = 0.05                            # band cells level with it (ramp surface, plane-sag obstacle)
+    low[:, 2] = -1.0                            # the drop beside the ramp
+    low[5, 9] = 0.3                             # a stone next to free ground at 0.0
+    free[:, 9:] = True
+    free[5, 9] = False
+    low[0, 0] = np.inf
+    level = th.level_with_free_ground(low, free, 0.15)
+    assert level[:, 3].all()
+    assert not level[5, 9]
+    assert not level[:, 2].any() and not level[0, 0]
+
+
+def test_near_drop_marks_ramp_band_not_flat_ground():
+    # EXP_NAV_071: a ramp side band 1 m above the ground beside it is near a drop; flat ground beside a pillar is not.
+    low = np.zeros((20, 20))
+    low[:, 12:] = -1.0                          # the drop beside a raised surface (columns 0-11 at 0.0)
+    low[5, 3] = 0.05
+    near = th.near_drop(low, 4, 0.2)
+    assert near[:, 8:12].all()                  # within 4 cells of the drop
+    assert not near[:, :8].any()                # farther: no drop in the window
+    assert not near[:, 12:].any()               # the low ground itself
+    flat = np.zeros((10, 10))
+    flat[4:6, 4:6] = 1.0                        # a pillar on flat ground: its neighbours see no lower cell
+    assert not th.near_drop(flat, 4, 0.2)[0:3, :].any()
+    unseen = np.full((5, 5), np.inf)
+    assert not th.near_drop(unseen, 2, 0.2).any()
+
+
+def test_narrow_pair_segment_bound_uses_standing_cells_only():
+    lethal = np.zeros((30, 30), dtype=bool)
+    lethal[2:5, 2:5] = True
+    lethal[10:13, 6:9] = True                   # as in the pair test: 1.26 m centres, closed at 1.1 m
+    all_standing = np.ones_like(lethal)
+    assert th.narrow_pair_segments(lethal, 0.2, 1.1, 4, bound=all_standing).any()
+    far_sides = np.zeros_like(lethal)
+    far_sides[2, 2:5] = True                    # only the far rows stand: closest standing cells 2.0 m apart
+    far_sides[12, 6:9] = True
+    assert not th.narrow_pair_segments(lethal, 0.2, 1.1, 4, bound=far_sides).any()
+
+
+def test_edge_band_cells_clear_the_ramp_band_but_not_the_rim_or_a_stone():
+    # EXP_NAV_073: a 10 deg ramp (rising along x) 1 m above the ground beside it (columns >= 15). The band cells
+    # (columns 11-13) continue the ramp surface; column 14 is the rim. A 0.2 m stone on the ramp next to the band stays.
+    rows, cols = 30, 20
+    x = np.arange(rows)[:, None] * 0.2
+    low = np.tile(np.tan(np.radians(10.0)) * x, (1, cols)).astype(float)
+    low[:, 15:] -= 1.0                          # the drop beside the ramp
+    tan = np.full((rows, cols), np.tan(np.radians(10.0)))
+    candidate = np.zeros((rows, cols), dtype=bool)
+    candidate[:, 11:15] = True                  # band read as obstacle (rim included)
+    free = np.zeros((rows, cols), dtype=bool)
+    free[:, :11] = True                         # the ramp's free middle
+    low[20, 11] += 0.2                          # a stone in the band
+    cleared = th.edge_band_cells(low, candidate, free, tan, 0.2, 0.5, 4, 4, 0.05)
+    assert cleared[5:15, 11:14].all()           # the band clears from the free side out ...
+    assert not cleared[:, 14].any()             # ... the rim stays
+    assert not cleared[20, 11]                  # the stone does not continue the surface
+    assert not cleared[:, :11].any() and not cleared[:, 15:].any()
+    # far from any rim (a plain hillside) nothing clears
+    hill = np.tile(np.tan(np.radians(10.0)) * x, (1, cols)).astype(float)
+    assert not th.edge_band_cells(hill, candidate, free, tan, 0.2, 0.5, 4, 4, 0.05).any()
+
+
+def test_edge_band_cells_leave_a_face_that_is_no_rim():
+    # EXP_NAV_076: the same ramp band; a 0.35 m face in it (cell (25, 12) lower; no rim at 0.5 m) sits next to cells
+    # level with the free ramp. Without the step check they clear; with max_step_m 0.2 the face and its neighbours
+    # stay, while the smooth band elsewhere still clears.
+    rows, cols = 30, 20
+    x = np.arange(rows)[:, None] * 0.2
+    low = np.tile(np.tan(np.radians(10.0)) * x, (1, cols)).astype(float)
+    low[:, 15:] -= 1.0
+    low[25, 12] -= 0.35
+    tan = np.full((rows, cols), np.tan(np.radians(10.0)))
+    candidate = np.zeros((rows, cols), dtype=bool)
+    candidate[:, 11:15] = True
+    free = np.zeros((rows, cols), dtype=bool)
+    free[:, :11] = True
+    loose = th.edge_band_cells(low, candidate, free, tan, 0.2, 0.5, 4, 4, 0.05)
+    assert loose[25, 11]
+    gated = th.edge_band_cells(low, candidate, free, tan, 0.2, 0.5, 4, 4, 0.05, max_step_m=0.2)
+    assert not gated[24:27, 11:14].any()
+    assert gated[5:15, 11:14].all()
+
+
 def _crosses(lethal, r0, c0, r1, c1):
     """True if an 8-connected path of non-lethal cells joins (r0, c0) and (r1, c1)."""
     from scipy.ndimage import label

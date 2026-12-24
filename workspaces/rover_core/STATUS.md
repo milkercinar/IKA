@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-14 18:08
+Son güncelleme: 2026-12-24 17:12
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,375 @@ Son güncelleme: 2026-12-14 18:08
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-24 17:12):
+  - HH (ön kayıt 15:46, Gazebo penceresiz, düzeltilmiş betikler): **12/12 başlatma hazır, yeniden başlatma gerekmedi, takılma yok**. `guvenli` 4/4 ×8, `WORLD=survey` tarama 2/2 ×4 (her birinde 1 şüpheli küme, ret 0). Rover 3–6 s'de eklendi, Nav2 6–12 s'de etkin, Gazebo kapanışı 1 s. Çukura en yakın 3,81 m, hendeğe 3,20 m, en uzun adım 138,7 s, 1 s düşüş en çok 0,06 m, yeniden deneme 0. Toplam: canlı tur **93/93** (başlayan), gösterim taraması **35/35**.
+  - II serisi koşuyor (ön kayıt 17:11, penceresiz): soru "seyirci tekrar görmek isterse tur yeniden başlatmadan ikinci kez koşar mı?" ii1–ii6 aynı oturumda `guvenli` iki kez (yeni depo dışı betik `sunum/rehearse2.sh`), kılavuza yalnız 6/6 olursa girer; ii7–ii10 `guvenli`, ii11–ii12 tarama.
+- Güncel (2026-12-24 15:47):
+  - GG (ön kayıt 14:14, `GUI=1` ×12, düzeltilmiş betikler): **12/12 başlatma hazır, takılma yok** → düzeltme ölçütü geçti. gg10'da rover ekleme yine zaman aşımına uğradı; `start.sh` "rover spawn failed … restarting once" ile kendini yeniden başlattı, prova geçti. Tur 4/4 ×8, tarama 2/2 ×4. Toplam: canlı tur **85/85** (başlayan), gösterim taraması **31/31**.
+  - Rover ekleme zaman aşımı: Gazebo pencereli 47 başlatmada 2 (ff4, gg10), penceresiz 102 başlatmada 0 → kılavuz önerisi: sunumda Gazebo penceresi kapalı.
+  - Disk: Oğuzhan'ın izniyle ("önceki testleri gereksizse silebilirsin") `temizle_eski_testler.sh` çalıştı; 21 Aralık'tan eski klasörlerdeki büyük ham veri silindi, `color017` (R17 kaynak bag'leri, 49 GB) hariç tutuldu → 2,6 GB'tan 25 GB'a.
+  - HH serisi koşuyor (ön kayıt 15:46): penceresiz `guvenli` ×8 + `WORLD=survey` tarama ×4, yeni betiklerle.
+- Güncel (2026-12-24 14:15):
+  - FF (ön kayıt 06:25): ff1–ff3 `GUI=1 guvenli` 4/4; bekleme düzeltmesi çalıştı (Gazebo 1/6/8 s'de kapandı, başlatma reddi yok). **ff4 7 saat takıldı** (06:54–14:11): Gazebo pencereliyken rover ekleme isteği 5 s'de zaman aşımına uğradı (`ros_gz create` buna rağmen "OK creation of entity" yazıyor), rover hiç oluşmadı, Nav2 hiç etkinleşmedi (controller "odom yok"); `start.sh` 240 s sonra yine READY dedi; `tour.py` gerçek konumu süresiz bekledi, `timeout` SIGTERM'ü rclpy yakaladı, süreç ölmedi; kayıt 1,6 GB'a büyüdü (silindi, disk 1 GB'a inmişti). Bekleyici yalnız bitişi izlediği için takılmayı Oğuzhan Elmas fark etmedi; Oğuzhan "durum ne" diye sordu. ff5–ff12 koşmadı.
+  - Düzeltmeler (depo dışı sunum betikleri): `start.sh` rover ekleme zaman aşımında ya da Nav2 240 s'de etkin değilse kapatıp bir kez kendini yeniden başlatır; `tour.py` 180 s gerçek konum yoksa çıkar; `rehearse.sh` `timeout -k 30`. GG (ön kayıt 14:14, `GUI=1` ×12) sınıyor; bekleyici artık 50 dk ilerlemesizlikte ve disk < 600 MB'ta da haber veriyor.
+- Güncel (2026-12-24 06:26):
+  - EE (ön kayıt 05:24, `GUI=1` baştan sona): **12 başlatmanın 4'ü reddedildi** (ee2, ee4, ee5, ee8: "a Gazebo is already running - stop it first"). Neden: `stop.sh` Gazebo'yu öldürüp çıkmasını beklemeden bitiyor; pencereli Gazebo 8–16 s daha yaşadı. Önceki 12 seride (≈140 başlatma) görülmemişti. Başlayan 8 prova geçti (tur 4/4 ×4, tarama 2/2 ×4). Toplam: canlı tur **74/74** (başlayan), gösterim taraması **27/27**.
+  - Düzeltme (depo dışı sunum betikleri, robot kodu değil): `stop.sh` Gazebo çıkana kadar en çok 30 s bekler (yalnız algılama, öldürme yok), `start.sh` reddetmeden önce 20 s bekler. FF serisi (ön kayıt 06:25, EE ile aynı düzen; önceki yazımda 06:26 yanlıştı) sınıyor: geçme = 12/12 başlatma.
+- Güncel (2026-12-24 05:24):
+  - DD (ön kayıt 03:58): **ilk kez `GUI=1` ile tarama** 4/4 (her birinde 1 şüpheli küme, ret 0) + `guvenli` 8/8. Toplam: canlı tur **70/70**, gösterim taraması **23/23**. En yakın çukur 3,88 m, hendek 2,83 m (serilerin en düşüğü; eşik 0,81 m), en uzun adım 136,6 s, yeniden deneme 0. Yedek video `prova/dd1`.
+  - EE serisi koşuyor (ön kayıt 05:24): `GUI=1` `guvenli` ×8 + `GUI=1 WORLD=survey` tarama ×4.
+- Güncel (2026-12-24 03:58):
+  - CC (ön kayıt 02:33): `guvenli` 8/8 + `WORLD=survey` tarama 4/4 (her birinde 1 şüpheli küme, ret 0). Toplam: canlı tur **62/62**, gösterim taraması **19/19**. En yakın çukur 3,90 m, hendek 3,21 m, en uzun adım 144,6 s, yeniden deneme 0.
+  - Yedek video denetimi: önerilen yedeklerin (v6, p6, w2, g1, w4, t1, f1) RViz ve yer istasyonu videoları OpenCV ile ilk ve son kareye kadar açıldı.
+  - DD serisi koşuyor (ön kayıt 03:58): `GUI=1 WORLD=survey` tarama ×4 (ilk kez Gazebo penceresiyle tarama) + `guvenli` ×8.
+- Güncel (2026-12-24 02:34):
+  - BB (ön kayıt 01:03): `GUI=1` `guvenli` 8/8 + `WORLD=survey` tarama 4/4 (her birinde 1 şüpheli küme, ret 0). Toplam: canlı tur **54/54**, gösterim taraması **15/15**. En yakın çukur 3,84 m, hendek 2,99 m, en uzun adım 154,7 s, yeniden deneme 0.
+  - CC serisi koşuyor (ön kayıt 02:33): `guvenli` ×8 + `WORLD=survey` tarama ×4.
+- Güncel (2026-12-24 01:05):
+  - y7 kök nedeni [TASARIM_KONUM_KAYMA_2027-01.md](TASARIM_KONUM_KAYMA_2027-01.md): engele dayanma + geri kaçışta palet kayması EKF'yi GLIM'den 1,25 m ayırdı; tek adım sınırı 0,5 m, `plausible()` ≥ 1,5 m sürüş ister, dururken kabul `still_accept_max_m` 1,0 m → 2 dk kabul yok. Seçenekler: kaymayı EKF'de yakalamak, dururken sınırı 1,5 m, boşa dönen komutu kesmek. Kod yok.
+  - BB serisi koşuyor (ön kayıt 01:03): `GUI=1` `guvenli` ×8 + `WORLD=survey` tarama ×4.
+- Güncel (2026-12-24 01:03):
+  - 24 Aralık günlük prova seti AA (ön kayıt 2026-12-23 23:40): `guvenli` 8/8, `WORLD=survey` tarama 4/4 (her birinde 1 şüpheli küme, ret 0). Toplam: canlı tur **46/46**, gösterim taraması **11/11**. En yakın çukur 3,71 m, hendek 3,12 m, en uzun adım 136,5 s, yeniden deneme 0.
+- Güncel (2026-12-23 23:40):
+  - Y (ön kayıt 21:38): `GUI=1` `guvenli` 6/6 → canlı tur toplam **38/38**. Y'nin tarama provaları y7–y10 `WORLD=survey` olmadan (plato dünyası) koştu: Oğuzhan Elmas'ın ayar hatası, gösterim sayımına girmez.
+  - Z (ön kayıt 23:12, doğru ayar `WORLD=survey`): tarama 4/4, her birinde 1 şüpheli küme, düzeltme reddi 0 → gösterim taraması **7/7**.
+  - Bulgu (y7, plato dünyasında tarama, sunum sonrası iş): rover engele dayanıp ("Controller patience exceeded") geri kaçarken `map -> odom` düzeltmesi 0,62 → 1,40 m büyüdü; `lio_map_bridge` reddedip son değeri tuttu (675 ret), tarama "localization not current" ile durdu, eve dönüş "No drivable route" ile düştü. Güvenlik davranışı doğru; iz kayması sonrası toparlanma yok. y9 (6 ret) ve y10 (10 ret) geçti.
+- Güncel (2026-12-23 21:39):
+  - [EXP_NAV_081](experiments/EXP_NAV_081.md) **taslak** (ön kayıt değil; eşikler Ocak'ta ilk koşudan önce sabitlenir): K slopes ×10, R ×12, kısa tur ×25; E batarya ×3; B hendek zarfı 3/3 (hendekte `*_fullpath` 0), yaklaşma, rampa üstü, negatif, dağ, tarama.
+  - Y serisi koşuyor (ön kayıt `batch_y.sh` 21:38): `GUI=1` `guvenli` ×6 + tarama ×4.
+  - Disk: eski koşu klasörlerinden 72 GB veri (bag/npz/ply) silme betiği `~/ika_r18_runs/temizle_eski_testler.sh` hazır; toplu silmeyi otomatik izin denetimi engelledi, Oğuzhan çalıştıracak (betik listeler, "evet" ister).
+- Güncel (2026-12-23 15:01):
+  - Aday `02ef4b5` duman + başlangıç-kapanı karşılaştırması (keşif): eklentiler ve ağaç yükleniyor. Sonda başlangıcında `sim-v0.6` 14'te 1, aday 12'de 2 aynı imzayla düştü (iki kaçış da kapıyla hareketsiz, 78,7 s'de vazgeçiş); aday kuralı hiç tetiklenmedi → gerileme kanıtı yok. Ayrıntı [TASARIM_SIKISMA_2027-01.md](TASARIM_SIKISMA_2027-01.md).
+- Güncel (2026-12-23 14:13):
+  - X serisi (ön kayıt `batch_x.sh` 12:44): `guvenli` ×12 → **12/12**. Canlı tur toplamı **32/32** (U 12, V 6, W 2 `GUI=1`, X 12); çukura en yakın 3,6 m, hendeğe 3,0 m, en uzun adım 161 s, yeniden deneme hiç gerekmedi; Nav2 12–15 s, 24/24 kayıt.
+  - Sıkışma düzeltmesi adayı `feature/escape-repeat-fullpath-081` (`02ef4b5`, `origin`'de, `develop`'ta değil): plan hedefe tam yol (GridBased) iken ilerlemesiz kaçış en çok 2 kez daha tekrarlanır (toplam 3 kaçış); yaklaşma planında (hendek) davranış aynı. Birim test 20/20; **simülasyonda koşulmadı**. Ocak: EXP_NAV_081 ön kaydı + DECISIONS eki + tam sürüm listesi. Güvenlik zinciri ve sözleşme değişmedi.
+  - Disk %99 (4,4 GB boş); geçen X provalarının videoları silindi. `color017` (49 GB, R17 bag'leri) korunuyor.
+- Güncel (2026-12-23 13:01):
+  - Sunum sonrası sıkışma için tasarım notu [TASARIM_SIKISMA_2027-01.md](TASARIM_SIKISMA_2027-01.md): üç düşüşte de hedefe tam yol vardı (GridBased), hendekte yoktu (GridBasedApproach). İlk aday: ilerlemesiz kaçış tekrarı yalnız tam yol varken, en çok 3. Kod yok.
+- Güncel (2026-12-23 12:44):
+  - Taslak ADR [ADR_TASLAK_RTK_KALITESI.md](ADR_TASLAK_RTK_KALITESI.md) (Proposed, TESLIM H5): `telemetry/pose` 1.1.0'a isteğe bağlı `gnss.fix` (`unknown|no_fix|single|dgps|rtk_float|rtk_fixed|simulated`); WGS84 yalnız `rtk_fixed` + yaş + kabul edilmiş georeference ile. Kabul Ocak'ta; sözleşme bugün değişmez.
+- Güncel (2026-12-23 12:43):
+  - Taslak ADR [ADR_TASLAK_VIDEO_W08.md](ADR_TASLAK_VIDEO_W08.md) (Proposed): `VIDEO_TRANSPORT=webrtc`, MediaMTX araç tarafında, yayıncı `/sensors/camera/front/image_raw` → H.264 → RTSP `front`. Kabul Ocak'ın ilk haftası (Oğuzhan + Zeynep); sözleşme değişmez.
+- Güncel (2026-12-23 12:41):
+  - W serisi (ön kayıt 12:11): yeni `start.sh`/`record.sh` öbür iki kipte de geçti: `GUI=1` `guvenli` 2/2, tarama 2/2 (1 şüpheli küme); Nav2 12 s'de hazır, 8/8 kayıt.
+  - Sıkışma sondası (keşif, kanıt değil): r5'in B5 duruş noktasından boş haritayla başlayan 8 deneme (yön 0.9–2.5 rad) B7'ye 20–26 s'de ulaştı; sıkışma bu yolla yeniden üretilemiyor (B5 yaklaşmasında biriken haritaya bağlı).
+- Güncel (2026-12-23 11:55):
+  - **Canlı tur `guvenli`** (ağaç arkası, harita dışı hedef reddi, plato ortası, eve dönüş): U 12/12 (ön kayıtlı kural 12/12 → canlı tur), V 6/6. Çukur reddi yedek videodan (`prova/p6`).
+  - Açılış: 7/40 provada `start.sh`'nin `ros2` komut satırı kontrolleri yanıt vermedi (Nav2 12 s'de hazırken ~9 dk bekleme). Kontrol günlük + yer istasyonu yanıtına geçti; V'de 6/6 Nav2 12–15 s, `READY` ~80 s.
+  - Kayıt: u12'de RViz kaydı boş (X BadMatch, pencere boyutlanırken başladı). `record.sh` boyut sabitlenmesini bekliyor + bir kez yeniden deniyor; V'de 12/12 kayıt.
+  - Zeynep'in `turan_day.py` ölçümü bu dizüstünde yerel Gazebo ile (sahip kararı 2026-12-23): 4/5 adım + errors 12/12; demo 10/13 (D5/D7/D11 tespit modeli bu makinede yok). Paket sahibe verildi.
+  - Sahip kararları (2026-12-23): TURAN'ı Oğuzhan açar; W08 Gazebo kamera yayıncısı + video ADR Ocak'ın ilk haftası; RTK/WGS84 alanı Ocak'ta ADR ile; fiziksel Gateway bilgileri elektrik onayı ve saha ağından sonra.
+- Güncel (2026-12-23 09:18):
+  - Gösterim güvenilirliği (`sim-v0.6`, kısa tur): **25 provada 23 başarı** (p1–p6, g1, r1–r6, s1–s12).
+    - r5: çukur reddinden sonra plato ortası ve eve dönüş düştü. Dönüş, haritadaki çukur kenarıyla kesildi; tek kaçış, sonra "not repeated". Hemen gönderilen Eve Dön de düştü.
+    - s6: çukur reddinde rover çukur kenarına 0,59 m yaklaştı (sınır 0,92 m; düşme yok). Bekleme noktası çukur köşesine yakın seçildi; 4 kez yaklaşık 0,25 m kalıcı konum düzeltmesi vardı.
+    - İkisi de çukur reddi adımından. Kaçış kodu tekrarı yalnız 120 s (sim zamanı) engelliyor; kılavuzda canlı kurtarma adımı "en az 3 dk bekle, sonra yeniden gönder" oldu (ölçülmedi).
+  - U serisi (ön kayıt `batch_u.sh` 09:17): çukur reddi olmadan `guvenli` tur (B2, B6 harita dışı red, B7, ev) ×12. 12/12 geçerse canlı tur o olacak, çukur reddi videodan gösterilecek.
+- Güncel (2026-12-23 05:55):
+  - **EXP_RELEASE_013 düştü** (`b081c2e`): `slopes` 8/10 ve R 7/12. Diğer bütün ölçütler geçti. Terfi yok; **28 Aralık sunumu `sim-v0.6` ile**. Üç düşüşte de yeni kural tetiklenmedi; düşüşler mevcut koddaki seyrek sıkışmalar (harita engeli dönüşü ve ileri yolu kesiyor, tek kaçıştan sonra "not repeated").
+  - Gösterim ağacı `IKA-wt-lock` yeniden `af44364`'te, derlendi.
+  - Disk %100 doldu: eski geçici klasörler (~2,2 GB) ve 2 günden eski ROS günlükleri silindi; 3.2 GB boş.
+  - Provalar (`sim-v0.6`): kısa tur p3–p6 4/4, `GUI=1` g1 4/4, tarama t1 2/2.
+  - Gösterim düzeltmeleri: Chrome Gazebo'nun NVIDIA değişkenleri olmadan açılıyor (WebGL boş sayfa nedeni buydu); 0.7 ölçek; pencereler ekranın içinde; kayıt tek sayılı boyutta kırpıyor.
+- Güncel (2026-12-22 19:42):
+  - **EXP_NAV_080 geçti ve `develop`'a girdi** (merge `280f7fd`, sonuç `8c8d716`):
+    - P kanıt değil (`sim-v0.6` sondada da 2/2). Aday 3/3.
+    - M `slopes` 10/10. S 3/3 ("ahead" 14/25/14).
+    - E: G1 18/18, G2 9/9. R 12/12 + ev.
+    - B: `mountain` 10/10, `negative` 5/5, `hazard_approach` 5/5, `hazard`, `ramp_over` 2/2, `ditch` zarfı 3/3.
+    - Yeni kural yalnız bir kez tetiklendi (`hazard_approach` 4, geçti).
+  - **EXP_RELEASE_013** (`sim-v0.7` adayı, ön kayıt `fce815f`): 19:41'de başladı (PID 3851740, `~/ika_r18_runs/v11`). Bütün ölçütler geçerse `main` hızlı ileri + `sim-v0.7`; geçmezse sunumda `sim-v0.6`.
+- Güncel (2026-12-22 14:16):
+  - **28 Aralık sunumu** (sahip: "27sine kadar bitmiş olmalı ... sunumda kesinlikle çalışır bir sürüm olmalı"):
+    - `sim-v0.6` yedek sürüm. Kod dondurma 24 Aralık akşamı; ardından tam sürüm koşusu; 25–27 Aralık provalar.
+    - Gösterim paketi `~/ika_r18_runs/sunum/`. Prova 1 ve 2: 4/4 + 4/4.
+    - Yer istasyonu WebGL boş sayfa sorunu, Chrome `--ignore-gpu-blocklist` ile aşıldı.
+    - Kayıt yalnız RViz ve yer istasyonu pencerelerinden alınıyor.
+  - **EXP_NAV_080** (kaçış yer açan yöne, aday `3098882`, ön kayıt `806b669`) 14:13'ten beri koşuyor.
+- Güncel (2026-12-21 18:52):
+  - **`sim-v0.6` çıktı:** EXP_RELEASE_012 bütün ölçütleri geçti. `main` ve etiket `af44364` (kod `f1c0a7e`); sahibin 2026-12-17 ön onayıyla.
+    - ×10 parkurlar 10/10, yalnız `slopes` 9/10 (koşu 1: d) koridor sıkışması).
+    - Tarama 3/3. Tam kabul 20/20 + GS backend.
+    - Batarya: G1 18/18, G2 9/9, G3 ve L1. R 12/12 + ev.
+    - `ditch` zarfı 3/3, `hazard_approach` 4/5, `ramp_over` 2/2.
+    - Bilgi: doğal araziler 0/4.
+  - Açık işler: `slopes` 30° kuzeydoğu köşesi ve koridor sıkışması; `hazard_approach` güney hedefinde erken vazgeçme; doğal arazi hedefleri; R17 renklendirme.
+- Güncel (2026-12-21 09:29):
+  - **EXP_NAV_079 geçti, `develop`'a girdi (`f1c0a7e`)**:
+    - M: `mapping` 5/5, `slopes` 9/10. Koşu 6, 30° kuzeydoğu köşesinde 4.95 m'de kaldı; aynı tür NAV_076/2 ve NAV_078/2'de de var, açık risk.
+    - S 3/3. E: G1 18/18, G2 9/9. R 12/12 + ev.
+    - B: `mountain` 10/10, `negative` 5/5, `hazard_approach` 3/3, `hazard`, `ramp_over` 2/2, `ditch` zarfı 3/3 (7.66–7.69).
+    - A: %44 / %71, A4 %14.
+  - **EXP_RELEASE_012** (ön kayıt `7416268`): 09:29'da başladı (PID 2827427). Bütün ölçütler geçerse `main` hızlı ileri + `sim-v0.6` (sahip ön onayı 2026-12-17).
+- Güncel (2026-12-21 03:21):
+  - **EXP_NAV_078 düştü (M: `slopes` 8/10)** (`502bc39`):
+    - `mapping` 5/5, "ölümcül değil" 0. Koşu 2: "tekrar yok" reddi `FAILED` döndü, başarısız kurtarma dalı görevi bitirdi (e 4.98 m). Koşu 3: 25° inişte gövdenin 2–3 cm yanındaki tek hücre iki kaçışı da kesti (e 7.75 m; v08/v09/diag076'da da var).
+    - Sınama: eğik yan kenarın piksel yuvarlaması, yan bant hücrelerinin ~%6'sında iki yönü birden kapatıyor.
+    - Zincir S'nin ilk koşusunda (03:03) durduruldu.
+  - **EXP_NAV_079** (ön kayıt `502bc39`, aday `ae27723`): yeni kaplanan hücre yalnız merkezi ayak izi çokgenindeyse engel; tekrarsız kaçış hareketsiz `SUCCEEDED` (DECISIONS "İleri Kaçış" ikinci eki). gtest 12/12. 03:20'de başladı (PID 2626431).
+- Güncel (2026-12-21 01:50):
+  - **EXP_NAV_077 düştü (yalnız hendek zarfı 0/3)** (`25f404f`):
+    - M: `mapping` 5/5, `slopes` 10/10. S 3/3. E: G1 18/18, G2 9/9. Rampa sondası 12/12 + ev.
+    - B: `mountain` 10/10, `negative` 5/5, `hazard_approach` 3/3, `hazard`, `ramp_over` 2/2.
+    - Hendek: araç kenara 7.95 m'ye kadar yaklaştı. Hedefin ötesine yol olmadığından her kurtarma turu 0.3 m geri çekti, araç 7.37–7.46'da kaldı (zarf ≥ 7.2). Eskiden bu geri kaçışları sahte bir arka hücre reddediyordu.
+    - A 01:50'de durduruldu.
+  - **EXP_NAV_078** (ön kayıt `25f404f`, aday `a94c740`): kaçış, araç son kaçıştan beri ilerlemediyse tekrarlanmaz (DECISIONS "İleri Kaçış" eki). 01:50'de başladı (PID 2576362).
+- Güncel (2026-12-20 20:26):
+  - **EXP_NAV_076 düştü (M):**
+    - `test_sim_mapping` 5/5, "ölümcül değil" satırı 0: haritalama gerilemesi düzeldi.
+    - `slopes` 8/10. 25° iniş takılması 0/10 kez görüldü (v07–v09'daki 4 düşüşün nedeni).
+    - İki yeni düşüş 30° platformu yanında:
+      - koşu 9: araç 3 m koridorda dik kaldı, kuyruğu duvar dibindeydi; dönüş ve geri kaçış reddedildi, 6 deneme 29 s'de bitti;
+      - koşu 2: e 4.93 m'de bitti (sınır 4.5).
+    - S 20:26'da durduruldu; E, B, A koşmadı.
+  - **EXP_NAV_077** (ön kayıt `3a4e3ba`, aday `d96ee9d` = `5c81a60` + ileri kaçış):
+    - geri kaçış reddedilince 0.3 m ileri kaçış, aynı denetimle (DECISIONS 2026-12-20 "İleri Kaçış");
+    - 20:26'da başladı (PID 2400224).
+- Güncel (2026-12-20 19:05):
+  - **EXP_RELEASE_011 geçmedi** (`7919685`):
+    - `test_sim_mapping` 0/10: kenar bandı temizliği kaya/kutu yüzlerini açtı, `/mapping/map`'te dolu 9–26 hücre ölümcül değildi.
+    - `slopes` 8/10: bilinen rampa dibi takılması.
+    - Diğer parkurlar 10/10; tam kabulde haritalama dışında 19/20 `PASSED` (ağ geçidi testleri dahil). 3. aşamadan önce durduruldu.
+  - **diag076:** aday `50a8f3d` ile haritalama 3/3; `slopes` koşu 5'te takılma katman dökümüyle yakalandı.
+    - GLIM z'si inişte salındı; yumuşatılmış `z_offset` yüzünden taramalar ~5 cm hatalı yazıldı ve 25° rampada 27–33°'lik "çok dik" şerit oluştu.
+  - **EXP_NAV_076** (ön kayıt `53b2984`, aday `5c81a60`):
+    - kenar bandı yalnız düz hücrelerde (komşu farkı ≤ 0.2 m);
+    - bant `/mapping/map`'te de zemin (DECISIONS 2026-12-18 eki);
+    - tarama ölçülen yüksekliğinde yazılır (`anchor_write_aligned`).
+    - 19:04'te başladı (PID 2352440).
+- Güncel (2026-12-20 13:59):
+  - **EXP_NAV_075 alındı** (`develop` `a41d161`, sonuç `153e042`): bütün ölçütler geçti.
+    - Tarama 3/3 ("collision ahead" 11/13/12); batarya G1 18/18, G2 9/9; rampa sondası 12/12 + ev.
+    - Dağ 10/10, çukur 5/5, yaklaşma 3/3, eğim 5/5, tehlike, `ramp_over` 2/2, hendek zarfla 3/3.
+    - Taş yakalama: 0.15–0.20 m %43, 0.20–0.25 m %67; 0.10–0.15 m %14.
+    - Yaklaşma noktası yeniden seçimi c1 ve c2'de çalıştı.
+  - `develop`'a giren: rampa kenarı bandı zemin (DECISIONS 2026-12-18 kapısı geçildi), bant rampanın eğimini alır, sıkışan yaklaşma noktası yeniden seçilir.
+  - **EXP_RELEASE_011** (ön kayıt `153e042`, `sim-v0.6` dördüncü aday) 13:58'de başladı (`v09/run.sh`, PID 2133730). Bütün ölçütler geçerse `main` + `sim-v0.6` (sahip ön onayı 2026-12-17).
+- Güncel (2026-12-20 08:39):
+  - **diagbat4** (aday `6aca334`, dökümsüz, batarya ×4): 1/4 temiz.
+    - d1, d2: B5'in yaklaşma noktası uzaktan seçildi (3.30, −8.50). Plato kuzey kenarı bandı göründükten sonra 1.2 m'lik bir cebe döndü; araç B7 için çıkamadı.
+    - d4: rampa ortasında takılma.
+  - **EXP_NAV_075** (ön kayıt `e8a9e46`, aday `feature/nav-standoff-reselect` `8f223b3` = 074 + ağ geçidi): sıkışan yaklaşma noktası güncel haritada yeniden seçilir. Batarya koşularında `/plan` + küresel/yerel maliyet haritası kaydı. 08:38'de başladı.
+  - **Boş geçen süre:** aday 19 Aralık 10:13'te commit'lendi ama deney başlatılmadı; makine ~22 saat boş kaldı (Oğuzhan Elmas hatası, bellek kuralı eklendi).
+- Güncel (2026-12-19 08:53):
+  - **EXP_NAV_074 alınmadı** (`b0a6fbf`): tarama 3/3, rampa sondası 12/12 + ev; batarya 15/18 (c1 B1 plato üstünde, c2 rampa ortasında takılma).
+  - **diagbat3** (aday `6aca334`, katman dökümlü): 18/18, takılma yok. Dökümlü toplam 6/6 temiz, dökümsüz deney koşuları 3/6 temiz. Dökümler harita yayınını yavaşlatıyor; zamanlama şüphesi.
+  - 18 Aralık 19:51'de diagbat3 bitti, bekleyici kurulmadığı için makine sabaha kadar (~13 saat) boş kaldı (Oğuzhan Elmas hatası; bellek kuralı eklendi).
+  - **diagbat4** (aynı aday, dökümsüz; yalnız `/plan` + küresel maliyet haritası, batarya ×4) 08:53'te başladı.
+  - Sahip (08:53 öncesi, durum mesajından sonra): "tamam durmadan devam et, benden onay bekleme".
+- Güncel (2026-12-18 16:23):
+  - **EXP_NAV_073 alınmadı** (`2c49040`): tarama 3/3, rampa sondası 12/12 + ev; batarya 16/18. c3'te araç rampa tepesine 1.1 m kala kaldı.
+  - **Tanı `diagbat2`** (aday kodla batarya ×3, dökümlü): 18/18. Ama d2'de tepe yakınında durma görüldü: temizlenen kenar bandı "çok dik" olmuş, çünkü kendi eğimi yanındaki 1.5 m düşüşü kapsıyor.
+  - **EXP_NAV_074** (ön kayıt `52773a6`, aday `feature/nav-ramp-edge-band-clear-2` `6aca334`): bant hücreleri yakın gerçek zeminin en küçük eğimini alır (tepede 0–10°). Ölçütler EXP_NAV_073 ile aynı. 16:22'de başladı.
+  - Disk: NAT_003/004 katman dökümleri silindi (17 GB; sonuçlar kayıtlı). 30 GB boş.
+- Güncel (2026-12-18 12:32):
+  - **EXP_RELEASE_010 geçmedi** (`f3f0760`): batarya G1 16/18 ve rampa sondası 11/12. Geri kalan her ölçüt geçti (`slopes` 9/10, tam kabul 20/20, tarama 3/3, hendek 3/3, yaklaşma 5/5 …).
+    - c1'de araç plato erişim rampasının üstünde kaldı: rampa kenarı "engel bandı" ortada ~1.2 m bırakıyor, gövde banda değiyor (`diagbat` d2 türü).
+  - **DECISIONS 2026-12-18 "Rampa Kenarı Bandı Zemindir"** (Oğuzhan Elmas, sahip yetkisiyle; EXP_NAV_073'e bağlı; sahibe bildirilecek).
+  - **EXP_NAV_073** (ön kayıt `aadb670`, aday `feature/nav-ramp-edge-band-clear` `fcfb93a`): dikey kenar yanındaki, ayakta olmayan ve eğimli serbest zeminin devamı olan bant hücreleri zemin.
+    - Çevrimdışı: rampa en dar 1.2–1.4 → 2.0 m; nat021 taş yakalama aynı.
+    - Ölçütler: tarama ×3, batarya ×3 + rampa sondası, dağ/çukur/yaklaşma/eğim/tehlike/rampa üstü/hendek, doğal ×8 taş yakalama (A3/A4).
+    - Kuyruk `nav073/chain21.sh` (EXP_RELEASE_010'un 6. aşamasını bekliyor).
+- Güncel (2026-12-18 03:19):
+  - **EXP_NAV_071/072 alındı** (`develop` `3c9e59c`): rampa, plato ve çukur kenarı bandı dar geçit sınırı sayılmıyor (ayakta değil + serbest zeminle aynı seviye + 0.8 m içinde 0.5 m düşüş).
+    - Batarya 18/18 (EXP_RELEASE_009: 16/18).
+    - Tarama 5/5 ("collision ahead" ≤ 18).
+    - Dağ 10/10, çukur 5/5, yaklaşma 3/3, eğim 5/5, tehlike, `ramp_over` 2/2.
+  - **EXP_RELEASE_010** (ön kayıt `c073438`, kod `3c9e59c`) 03:18'de başladı (`v08/run.sh`, PID 506968). Ölçütler EXP_RELEASE_009 ile aynı. Hepsi geçerse sahip onayıyla `main` + `sim-v0.6`.
+- Güncel (2026-12-17 22:24):
+  - **EXP_NAV_071 alınmadı** (S2): tarama 3/3, ama bir koşuda "collision ahead" 150 (sınır 60).
+    - Sınır yanlış ayarlanmıştı: değişiklik olmayan 26 tarama koşusunun 3'ünde de patlama var (224, 395, 1166).
+  - **EXP_NAV_072** (ön kayıt `cc999dc`, E/B verisi yokken): aynı aday, taze tarama ×5 (≥ 4/5, > 60 olan koşu ≤ 1). E ve B olarak EXP_NAV_071'in şu an koşan batarya ve gerileme aşamaları sayılır. Kuyruk `nav072/chain19.sh`.
+- Güncel (2026-12-17 21:10):
+  - **EXP_NAV_070 alınmadı:** tarama 3/3 ("collision ahead" 24/11/23), ama batarya G1 14/18. "İki uç da zayıf" koşulu plato üstündeki açıklıkları yine kapattı. B aşaması 21:09'da durduruldu (yalnız bilgi).
+  - **EXP_NAV_071** (ön kayıt `f2fddf2`, aday `feature/nav-narrow-edge-band` `995d892`): EXP_NAV_069'un kuralı yalnız kenar bandında. Ayakta değil + serbest zeminle aynı seviye + 0.8 m içinde 0.5 m düşüş varsa sınır sayılmaz; düz alanda değişiklik yok. Çevrimdışı rampa 0.6–0.8 → 1.2 m; dağ kapanmaları 1223 → 832 (069: 627). 21:09'da başladı.
+- Güncel (2026-12-17 19:00):
+  - **EXP_NAV_069 alınmadı** (`81a3078`): batarya **18/18** (kök neden doğrulandı); dağ 10/10, çukur 5/5, yaklaşma 3/3, eğim 5/5, tehlike, `ramp_over` 2/2 geçti. Ama `survey` 1/3: direk/kutu yanındaki dar aralıklar açıldı, "collision ahead" 488 / 92 (develop 12–34).
+  - **EXP_NAV_070** (ön kayıt `d79abcf`, aday `feature/nav-narrow-weak-ends` `1a16646`): açıklık yalnız iki ucu da zayıf (ayakta değil + serbest zeminle aynı seviye) ise açık kalır; bir ucu ayaktaysa eskisi gibi kapanır. Çevrimdışı rampa 0.6–0.8 → 1.2 m. Önce tarama ×3 (+ "collision ahead" ≤ 60), sonra batarya ×3 ve gerilemeler. 18:59'da başladı.
+- Güncel (2026-12-17 14:41):
+  - **Batarya düşüşünün kök nedeni bulundu** (`diagbat`, batarya ×3, harita dökümleri + `/plan`):
+    - Plato erişim rampasının yan kenarları, yandaki alçak zemin yüzünden "engel bandı" oluyor; aradaki serbest orta 1.2 m kalıyor.
+    - Dar geçit kuralı (EXP_NAV_053, eşik ≤ 1.2 m) bu ortayı kapatıyor ve plato kopuyor; planlayıcı hedefi kayalık dibine kaydırıyor.
+    - 2026-12-10 kararı rampa kenarlarının geçit sınırı sayılmayacağını söylüyor; uygulama bunu sağlamıyordu.
+  - **EXP_NAV_069** (ön kayıt `bbf4083`, aday `feature/nav-narrow-standing-bounds` `dbd87b2`): ayakta olmayan ve yanındaki serbest zeminle aynı seviyedeki bant hücresi açıklık sınırı sayılmaz. Çevrimdışı: rampa en dar 0.6–0.8 → 1.2 m; dağdaki kapanmalar çoğunlukla kalıyor (1418 → 1219).
+  - Ölçütler: batarya ×3 (G1 ≥ 17/18 …) + dağ ×10, çukur ×5, yaklaşma ×3, eğim ×5, tarama ×3, tehlike, rampa üstü. 14:40'ta başladı.
+  - Tanı d2'de ayrı bir tür (rampa üstünde dönüş taraması kenar bandına değiyor) kaldı: bandın kendisi; ADR gerektirir, sonraya.
+- Güncel (2026-12-17 13:24):
+  - **EXP_RELEASE_009 geçmedi, terfi yok** (`7028ac4`). Düşen tek ölçüt batarya G1 16/18 (eşik ≥ 17/18). Geri kalan her şey geçti: parkurlar ×10 (`slopes` 9/10), tam kabul 20/20, GS, tarama 3/3, hendek 3/3, yaklaşma 5/5, `ramp_over` 2/2, rampa 12/12.
+  - c2'de araç B5'te erişim rampası yerine kuzey kayalığının dibine gitti ve platonun altında kaldı. Ardından B7 (plato ortası) ve eve dönüş "No drivable route" ile düştü. v0.6 c1'de de aynı iki hedef düşmüştü.
+  - Tanı `diagbat` (batarya ×3, katman dökümleri + `/plan` + küresel maliyet haritası) 13:23'te başladı. Sonra düzeltme deneyi → EXP_RELEASE_010; sahibin onayıyla geçerse `main` + `sim-v0.6`.
+- Güncel (2026-12-17 11:58):
+  - **EXP_RELEASE_009 ara durum:** şu ana kadar düşen ölçüt yok.
+    - 1. aşama: `slopes` 9/10 (koşu 5: 25° platformun doğu rampası dibinde arkada ölümcül hücre, `e_30` 8.0 m), öteki beşi 10/10.
+    - Tam kabul 20/20; GS backend `PASSED`.
+    - 3. aşama: `negative` 10/10, `survey_lidar` 10/10, `survey` 2/2, hendek zarfla 3/3, yaklaşma 5/5, `ramp_over` 2/2.
+    - Bilgi: kaçış 2/2; `grass` düştü (dönüş 17 m kala, bilinen ot/engel konusu).
+    - Batarya c1: 5 görev tamamlandı, eve dönüş tamam. c2, c3 ve rampa sürüyor.
+  - Sahip 06:45 ve 06:46: liste bütün ölçütleri geçerse `main` ve `sim-v0.6` etiketi sorulmadan konacak. Düşerse düzeltilip yeni ön kayıtlı listeyle tekrarlanacak (`EXP_RELEASE_009.md` ekleri).
+- Güncel (2026-12-17 03:43):
+  - **NAT_028 alınmadı** (`a2efbb1`): `slopes` taban (`develop` `9039646`) 10/10, aday (`e687d63`) 10/10. P1 düştü: taban hiç düşmediği için aday "en az 2 düşüş daha az" koşulunu sağlayamaz. Rampa tepesi sahte engeli iki tarafta da görülmedi; `e_30` hedefi 20 koşunun hepsinde kontrollü bırakıldı.
+  - B (bilgi): adayla tarama 2/3; koşu 3'te küçük kutu `partial` (route-unreachable 3.6 m², unknown 0). Lidar 3/3. A ve W koşulmadı.
+  - **EXP_RELEASE_009 ön kaydı** (`a2efbb1`, kod `9039646`): EXP_RELEASE_008 listesinin aynısı (`slopes` ≥ 9/10 dahil, batarya aşaması tam). Loopback bütün aşamalarda. `v07/run.sh` 03:43:32'de başladı (`v07/chain17.sh`). Geçerse `main` ve etiket için sahibe sorulacak.
+- Güncel (2026-12-17 00:04):
+  - **SURV014 alındı** (`develop` `9039646`, sonuç `a35ce98`): tarama 6/6 (`reverse_refused` 0), lidar 3/3, altı tekil test geçti, çukur yaklaşımı 2/3, iz ihlali 0.
+  - Sondaj, çizgisi boyunca 1.5 s'de 5 cm'den az ilerlerse bitiyor. Durmaların neredeyse hepsi sondaj ucunda oldu (ortanca 0.06 m); kapsama kaybı yok.
+  - Bununla `EscapeBackUp` (12-15 eki, sahip onaylı) ve izden geri çıkış da `develop`'a girdi. DECISIONS.md 2026-12-17 eki yazıldı; sahibe bildirilecek.
+  - NAT_028 adayı yeni `develop`'a taşındı (`e687d63`, taban `9039646`); `nat028/GO` 00:04'te verildi.
+- Güncel (2026-12-16 20:59):
+  - **diag30 bitti** (yalnız tanı, aday `e2d877b`): `slopes` 6/6, köşe bitişi yok. Harita katmanlarında koridorda sahte engel yok. NAT_027'deki iki köşe bitişi, araç bloğun etrafından dolaşırken RPP'nin "collision ahead" verip sabrının tükenmesiyle oldu; zemin modeline bağlı değil.
+  - **NAT_028 ön kaydı** (`ec62f3e`): aday `c30dbf1` (NAT_027 farkı yeni `develop` üstünde). `slopes` taban ve adayla sırayla 10'ar koşu; aday ≥ 8/10 ve tabandan en az 2 düşüş az olmalı. Ardından tarama ×3 + `survey_lidar` ×3, sonra A (doğal arazi) ve W.
+  - Kuyruk: SURV014 (20:57'de başladı) → karar → `nat028/GO` → NAT_028 (`v06/chain16.sh`).
+- Güncel (2026-12-16 20:19):
+  - **SURV013 alınmadı** (`0e707fe`): `test_sim_survey` 4 koşuda 2 düşüş (biri `partial`, biri yine `reverse_refused`); E1 (6/6) tutamayacağı için seri 5. koşuda durduruldu.
+  - Yön sınırı 4 koşuda 100 kez tetiklendi, 74'ü sondaj ucuna ≤ 0.15 m yakındı: asıl duraklamayı değil, normal son düzeltmeyi kesti ve kapsamaya mal oldu.
+  - SURV012 koşu 4 yeniden okundu: sondaj ortada harita kapısıyla durmuş; yerinde dönüş Nav2'ye ilerleme sayıldığı için 15 s döndü.
+  - **Yeni aday SURV014** (`feature/survey-probe-stall` `891b808`, ön kayıt `0e707fe`): sondaj 1.5 s içinde çizgi boyunca 0.05 m'den az ilerlerse biter. `rover_survey` 97/97, doğrulayıcılar 6/6.
+  - Kuyruk: diag30 (20:14'te başladı, NAT_027 köşe tanısı) → SURV014 (`v06/chain15.sh`).
+- Güncel (2026-12-16 18:22):
+  - **NAT_027 alınmadı** (`91a4b6f`): `slopes` 8/10 (eşik 9/10). Diğer bütün B ölçütleri geçti: tarama 3/3 (küçük kutu daralması yok), hendek 3/3, çukur yaklaşımı 4/5, `ramp_over` 2/2, kalan ×5'ler 5/5.
+  - Rampa tepesi hatası 10 koşunun hiçbirinde görülmedi. İki düşüşte araç çıkılamayan 30° bloğa yaklaşırken koridor girişinde (blok köşesi) 4.68/4.91 m'de durdu; sınır 4.5 m.
+  - Ön kayıttaki "yeni engel üretemez" iddiası tam doğru değil (1.2 m bant tavanı); sonuçta düzeltildi.
+  - Sürüm ön kaydı yapılmadı. Tanı `diag30` (aday ile `slopes` ×6, harita katmanları) SURV013'ten sonra kuyrukta.
+  - SURV013 18:19'da başladı.
+- Güncel (2026-12-16 13:08):
+  - **LOC_010 alındı** (`develop` `2108680`): uzun LiDAR kesintisinden sonra GLIM uzak dönerse köprü onu EKF tahminine yeniden bağlıyor. Taban 0/3, aday L1–L4 hepsi geçti (3/3, 3/3, 3/3, 2/2); yeniden bağlama yalnız uzun kesinti testinde görüldü. Bu, v0.6 `negative` koşu 5'teki poz kaybının düzeltmesi.
+  - NAT_027 13:07'de başladı (`e2d877b`); sonra SURV013.
+- Güncel (2026-12-16 12:25):
+  - **SURV012 alınmadı** (`f3c76fd`): `test_sim_survey` 5/6. Koşu 4'te araç küçük kutuya dayanınca burnu etrafında 22.8° döndü; ne izden ne düz geri çıkabildi (`reverse_refused`). Diğer ölçütler geçti, iz yolu bir kez sorunsuz çalıştı. `EscapeBackUp` eki bu adayla birlikte bekliyor.
+  - Kök neden: 12 survey düşüşünün 7'si `reverse_refused`. Yön bilgisi olan 5'inde sondaj ucu çizgiden 7.5–26.7° sapmış, engellenen hücre arka köşede.
+  - **Yeni aday SURV013** (`feature/survey-probe-turn-limit` `8647d48`, ön kayıt `5ac21e1`): sondaj, yönü başlangıçtakinden 5° fazla saparsa biter. `rover_survey` 96/96, doğrulayıcılar 6/6. Kuyrukta `chain13`.
+  - Kuyruk: LOC_010 (12:23'te başladı) → NAT_027 → SURV013.
+- Güncel (2026-12-16 09:10):
+  - **NET_002 alındı** (9/9, `22828f1`, sonuç `59f8b50`): test koşucusu Gazebo iletimini yerel döngüde tutuyor. Koşuda ağ olayı olmadı, yani deney yalnız zararsızlığı gösteriyor.
+  - NAT_027 adayı yeni `develop` üstüne taşındı (`e2d877b`, not `a973815`). SURV012 09:09:26'da eski adayla (`da352ff`) başlamıştı; NET_002 ondan sonra girdi, taşıma kuralı ona uygulanmıyor.
+  - diagw tanısı: `ridge` takılmaları düzlem sapması bant hücreleri (çevrimdışı aday 22 → 5, 8 → 0); `benches` gerçek basamak kenarı (`53db19a`, saat düzeltmesi `a2f4b51`).
+  - Kuyruk: SURV012 (koşuyor) → LOC_010 → NAT_027.
+- Güncel (2026-12-16 08:38):
+  - **SURV011 sonucu** (`aaed9d5`): NAT_025'in ikinci derece yüzeyi, küçük kutunun kuzeyinde düz zeminde kalıcı tek hücrelik sahte engeller üretiyor ve kutunun arkasına giden geçidi kapatıyor. Küçük kutu daralması adayda 3/3, tabanda 0/3 (erişilebilir alan 3.1–3.2 / 5.2–6.1 m²). Tarama tarafında düzeltme gerekmiyor.
+  - **Yeni aday NAT_027** (`7502589`, ön kayıt `7cb364b`): engel bandı zemini = düzlem ile ikinci derece yüzeyden yüksek olanı. Bugünkü düzlemin altına hiç inmez, yani yeni sahte engel üretemez; rampa tepesi kazancı korunur. Çevrimdışı 27 doğal koşuda aracın çevresindeki sahte engel 97 → 31; hiçbir koşuda düzlemden kötü değil. 0.15–0.20 m taş yakalama %44 → %42. Kuyrukta `chain12`.
+  - Geriye dönük kontrol: `develop` birim testleri 494 (0 düşen, 2 atlanan), doğrulayıcılar 6/6, v0.5 sonrası C++ eklentileri okundu (hata yok). Doğal testte yatma raporu `4d14d45`.
+  - Kuyruk: diagw (08:32'de başladı) → NET_002 → SURV012 → LOC_010 → NAT_027.
+- Güncel (2026-12-16 06:07):
+  - **NAT_024 alınmadı** (`140ec03`): B'de `hazard_approach` 0/5 (çukura 0.89–0.91 m, sınır 0.92; iki koşuda tehlike bölgesine giriş), `slopes` 2/5 (`e_30deg_top` 6.2–6.5 m uzakta durdu), `ramp_over` 1/2. A koşulmadı. `gullies` gölge kuralı ADR'si yazılmadı. Ders: uzak gölgeyi gevşetmek gerçek çukurları da gevşetiyor.
+  - Bilgi notları: renkli haritadaki koyu yamalar güneş gölgesi (EXP_COLOR_020 eki `1a9cef1`); NAT_026 devrilme durdurmaları dik taşlı zeminde ve 25° yan yamaçta (`a16a43e`, düzeltme `9d1d1fa`).
+  - Kuyruk: SURV011 (koşuyor) → diagw → NET_002 → SURV012 → LOC_010.
+- Güncel (2026-12-16 02:48):
+  - **İki yeni aday ön kayıtlı, kuyruğun sonunda:**
+    - EXP_SURVEY_012 (`da352ff`, `62b209d`): sondajın kendi izinden geri çıkış. Ters RPP `RetreatPath` kullanıyor; ön denetim izleyiciyi modelliyor, tarama kuralı 3 değişmedi. `reverse_refused`'un ortak kök nedenini hedefliyor.
+    - EXP_LOC_010 (`8783e18`, taban `7fdfdb2`, `8d28b91`): uzun LiDAR kesintisinden sonra GLIM kendi içinde tutarlı ama uzak dönerse EKF üstüne yeniden bağlanıyor. v0.6 `negative` koşu 5'te köprü 104 m'lik tutarlı düzeltmeleri sonsuza dek reddetmiş ve hiç poz yayımlamamıştı. Yeni test `test_sim_lidar_outage_long` (90 s kesinti).
+  - **v0.6 batarya c1 bulgusu:** plato ortası ve eve dönüş düşüşü `slopes` ile aynı mekanizma. Araç rampa tepesinde kaldı; önünde RPP "collision ahead", arkasında `EscapeBackUp` ölümcül hücre gördü. Rampa tepesi sahte engeli NAT_025'in hedefi; NAT_025'in alınması SURV011 tanısına bağlı.
+  - NAT_024 B: `slopes` 1/2 düştü (eşik ≥ 4/5, sürüyor).
+  - Kuyruk: NAT_024 → SURV011 → diagw → NET_002 → SURV012 (`chain10`) → LOC_010 (`chain11`).
+- Güncel (2026-12-16 02:35):
+  - **SURV010 alınmadı:** E1 `test_sim_survey` 5/6. Koşu 6 `r13-pillar`'da `reverse_refused` çıktı: sondaj ucunda yön çizgiden 26,7° saptı, düz geri çıkış da çizgiye dönüş de taranmamış yere taşıyordu. Survey yine %100 bitti, ret güvenli davranıştı.
+  - E2 3/3, E3 6/6, E4 3/3 geçti. Düz `BackUp` "Collision Ahead" 0 kez (eskiden 76). `r13-box-small` 6/6 tamamlandı, kutu dibi kilidi görülmedi.
+  - `EscapeBackUp` ADR eki uygulanmadan bekliyor. Kalıcı çözüm adayı: sondajın kendi izinden geri çıkış (ayrı ön kayıt gerekiyor).
+  - Kuyruk: NAT_024 (`5303c7a`) 02:33'te başladı → SURV011 → diagw → NET_002.
+- Güncel (2026-12-15 23:27):
+  - **NAT_026 alınmadı:** B geçti ama A1 16/30 (eşik 19), A2 zirve 4/6 (eşik 5), A8 iki koşuda 28,2–28,3° (eşik 28,0°). A6, A9 (küçük taş takılması 0), W2 4/12 geçti.
+  - Önceki serilerde aynı A dizisi 16–22/30 ve 0–2 eşik değmesi veriyor: eşikler dağılımın ortasında, tek seri ayırt edemiyor. Sonraki ön kayıtlarda eşzamanlı taban ya da uzun seri gerekecek.
+  - Kuyruk: SURV010 (`c77b2fe`) 23:26'da başladı → NAT_024 → SURV011 → diagw → NET_002.
+- Güncel (2026-12-15 22:16): **NAT_026 B geçti** (×5'ler 5/5, survey geçti, hendek zarfla 3/3, rampa üstü 2/2); A/W 22:15'te başladı (~6 sa). Alınırsa SURV010 için yalnız `bd56b5e`, NAT_024 için `5303c7a` yeni `develop`'a taşınacak (prova temiz).
+- Güncel (2026-12-15 17:46):
+  - **v0.6 `negative` koşu 5'in kök nedeni altyapı:** 10:46–10:54'te kablolu ağ koptu; Gazebo iletimi ağ arayüzüne bağlı olduğu için simüle LiDAR ROS'a ulaşmadı, GLIM 115 s sustu, GNSS yedeğiyle hata 1,0 m. Düzeltme adayı `fix/sim-ign-loopback` `71da829` (test koşucusunda `IGN_IP=127.0.0.1`), EXP_NET_002 ön kayıtlı.
+  - NAT_025 ek inceleme: tarama küçülmesi çevrimdışı olarak ikinci derece yüzeye bağlanamadı; görev sonu haritaları aynı. Tanı için EXP_SURVEY_011 (hata ayıklama dökümleri) ön kayıtlı.
+  - Kuyruk: `chain6` (NAT_026 koşuyor → SURV010 → NAT_024) → `chain7` SURV011 → `chain8` diagw (eski `diagw/chain.sh` hatalı "failed" deseniyle bekliyordu, durduruldu) → `chain9` NET_002.
+- Güncel (2026-12-15 17:38):
+  - **EXP_TERRAIN_NAT_025 alınmadı:** B'de tekil `test_sim_survey` düştü (direk ve küçük kutuda engelden uzak bilinmeyen alan 0,24 / 0,48 m², sınır ~0,07). Geri kalan her şey geçti: `slopes` 5/5 (v0.6'da 7/10), diğer ×5'ler 5/5, hendek zarfla 3/3, rampa üstü 2/2. A ve W koşulmadı.
+  - Aynı tarama hata ailesi önceden de vardı (`diag020`, `nat020`); yeni zemin modeline özgü gösterilmedi, ama altyapı hatası değil → ikinci deneme yok.
+  - Bilgi: `slopes`'ta sabır aşımı sayıları düşmedi (13–21 / koşu); sırt düzeltmesi mekanizmayı tam kaldırmış görünmüyor.
+  - Kuyruk: NAT_026 (`3a52d5e`, taşınmadan) 17:38'de başladı → SURV010 → NAT_024.
+- Güncel (2026-12-15 14:01):
+  - **EXP_RELEASE_008 tam sonuç:** terfi yok (`slopes` 7/10). Tam kabul 20/20, GS, survey 3/3, hendek zarfla 3/3, yaklaşma 5/5, rampa üstü 2/2, `negative` 9/10 (koşu 5: konum sıçraması 1,0 m, çukura 36 iz örneği girdi), `survey_lidar` 10/10.
+  - Batarya c1 (bilgi): plato ortası ve eve dönüş düştü (NAV_068'de 18/18).
+  - **Kuyruk hatam (13:58):** `chain5` "home: failed" satırını v0.6'nın sonu sandı, NAT_025'i erken başlattı. 13:59'da ikisi de tam PID'lerle durduruldu; v0.6'nın batarya c2+ aşamaları koşulmadı. NAT_025 14:00'te temiz baştan (`chain6.sh`, sıralı).
+- Güncel (2026-12-15 09:23) — sahip: "durmadan devam et":
+  - **`sim-v0.6` terfi YOK:** EXP_RELEASE_008 1. aşamada `slopes` **7/10** (eşik ≥ 9/10). Dağ, pürüz, kaygan, düzlük ve eşleme 10/10. Kalan aşamalar bilgi için sürüyor.
+  - Düşüşler rampa tepesi ve ayağında: RPP "collision ahead"; EscapeBackUp arkadaki ölümcül hücre yüzünden reddediyor (25° platformunda kalma; 30° ayağında kilit; 15° hedefinde kurtarmaların tükenmesi).
+  - **Muhtemel mekanizma (çevrimdışı):** NAT_008'in 1,4 m'lik sağlam düzlemi tepede yüzeyin altına iniyor; NAT_025'in doğal sırtta bulduğu mekanizmayla aynı. Rampa modelinde NAT_025 adayı (ikinci derece 1,8 m) sahte hücreleri 44 → 3 (25°) ve 178 → 14 (30°) indiriyor.
+  - **Kuyruk** (`v06/chain5.sh`): v0.6 kalanı → **NAT_025** → NAT_026 → SURV010 → NAT_024. Sonrakiler `GO` dosyası bekler (gerekirse aday yeni `develop`'a taşınır). Veri öncesi sıra ekleri `8ef9ad4`.
+- Güncel (2026-12-15 06:39) — sahip: "hepsi tamam ... ilkerin sorusunu halledelim ... durmadan devam et":
+  - **Sahip kararları** ("hepsi tamam", ~06:00):
+    - `sim-v0.6` liste bütün ölçütleri geçerse `main` + etiket;
+    - survey kaçış ADR eki kabul edildi (benimseme SURV010 ile);
+    - `gullies` gölge kuralı NAT_024 geçerse ADR + birleştirme.
+    - İşlendiği yerler: DECISIONS.md, EXP_RELEASE_008, NAT_024 (`d2228d1`).
+  - **İlker'in PR #63'ü** (ROS servisleri host ağında) yerli makinede denendi ve `develop`'a birleştirildi (`f488d83`). Deneme: domain 77, `std_msgs` iki yön, PR'ın compose dosyasıyla `ai` konteyneri.
+    - Varsayılan ayarda iki yön de geçti. PR'sız bridge ağında geçmedi.
+    - **Düzeltme (06:48):** `ROS_LOCALHOST_ONLY=1` ile de iki yön çalışıyor; ilk sonuç deneme betiğinin hatasıydı. Gerçek tuzak: `native_env.sh`'nin host `CYCLONEDDS_URI` yolu compose ile konteynere sızıyordu. Compose düzeltildi (`c289485`, konteyner yolu sabit; bilerek değiştirmek için `IKA_CONTAINER_CYCLONEDDS_URI`).
+    - Çakışma İlker'in kendi günlüğündeydi; iki kayıt da korundu.
+  - **İlker'e not:** `people/mustafa_ilker_cinar/PROFILE.md` başında (AI oturumu ilk orayı okur) ve `_shared` HANDOFF'ta. İçerik: PR sonucu, kapanış teslimi kapandı, GOOSE notu alındı, TBD kapısı sorusu P1'le cevaplanacak.
+- Güncel (2026-12-15 05:50) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
+  - **EXP_SURVEY_009 C** (`623e2b6`, 0,15 m açıklık; bilgi):
+    - survey 3/4, bölge ihlali 0 (önceki 0,15 m verisinde 4 koşunun 2'si), lidar 2/2, hazard 1/1.
+    - Düşen koşu yeni bir hatadan: geri çıkış mesafeleri tam uzunluktan 0,1'er azaltılarak deneniyordu (2,05 → … → 0,15 → 0,05). Sığan 0,10 m hiç denenmedi, sonuç `reverse_refused` oldu.
+    - Düzeltme `fecb6ae`: mesafeler sıfırdan tam adımlarla. Kural aynı; `rover_survey` 91/91, yeni test düzeltmesiz düşüyor.
+  - **Survey düşüşlerinin üçüncü türü: kutu dibi kilidi.** Tarama ağacındaki düz Nav2 `BackUp`, gövde ölümcül hücreye değerken hiç başlamıyor. Düşen 8 koşunun 4'ünde toplam 76 kez görüldü, geçen 28 koşuda 3 kez.
+    - Aday `c77b2fe`: tarama ağacında da `EscapeBackUp`.
+    - **Önerilen ADR eki** DECISIONS.md 2026-12-15 (`9172bad`). Ön kayıt EXP_SURVEY_010 (×6 survey 6/6). Sahip onayı bekliyor.
+  - **NAT_026 ön kaydı** (`80f3269`): aday `3a52d5e` = survey düzeltmeleri + `fecb6ae` + açıklık 0,15 m.
+    - Ölçütler: B (survey ×3 3/3), A (gerileme yok) ve A9: 0,10–0,15 m taş yanında ≥ 60 s takılma yok.
+  - **`sim-v0.6` listesi** 05:47:57'de başladı (`ead227b`, ~12 saat).
+  - **Kuyruk** (`v06/chain4.sh`): sim-v0.6 → NAT_026 → SURV010 → NAT_025 → NAT_024 → `diagw`. NAT_024/025 için sıra eki yazıldı.
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6`:** liste geçerse `main`/etiket için açık onay.
+    2. **Survey'de kaçış hareketi (ADR eki):** SURV010 geçerse girsin mi?
+    3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı.
+- Güncel (2026-12-15 04:00) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
+  - **EXP_SURVEY_009 S** (`cdc1d46`) alınmadı (`8ee78cc`):
+    - S1 `test_sim_survey` **3/4** (ölçüt 4/4); `reverse_refused` 0. Çizgiye dönüş dalı koşu başına 3–7 kez çalıştı.
+    - Düşen koşu: `r13-box-small` `partial`. Sondaj 8'den sonra geri çıkış 0,11 m'ye kısaldı, ardından "RPP collision ahead". Aynı kip daha önce `v04c` ve `diag020`'de de görülmüş; adaya özgü görünmüyor, ama ölçüt kesin.
+    - S2 lidar 5/5, S3 6/6, S4 hazard_approach 2/3 (bilinen `s_south_of_pit` iptali).
+    - Aşama C (`623e2b6`, 0,15 m açıklık) 03:54'ten beri yalnız bilgi için koşuyor.
+  - **EXP_RELEASE_008 ön kaydı** (`ead227b`): `sim-v0.6` adayı kontrol listesi. Kod `3698103` (NAT_017 paketi). Aday kuyrukta (`v06/CANDIDATE`); C bitince başlar.
+  - **Doğal dünyalardaki takılmaların büyük kısmı taştan** (çevrimdışı, `nat026/tools/stuck_rocks.py`, nat003–021 A/W koşuları):
+    - `hills` (−20,3; 4,9) 0,121 m'lik taş: 6 koşu (nat006/012/014/015/017/021). Araç gövdesiyle taşa oturuyor (yatma 10–15°, sonra hiç kıpırdamıyor).
+    - `hills` (3,8; −0,1) 0,111 m'lik taş: 3 koşu; `gullies` 0,114 ve 0,124 m'lik taşlar: 2 koşu.
+    - Neden: 0,10–0,15 m taşlar engel eşiğinin (0,15 m) altında, yani bilerek geçilebilir sayılıyor; ama gövde açıklığı 0,10 m. Sahibin 12-14'te onayladığı 0,15 m açıklık bu tutarsızlığı doğrudan kapatıyor.
+    - İkinci grup: 0,15–0,20 m taşlar (`rocky` 0,151 m'lik taş 9 koşu, `mountain` 0,183 m) — bunlar taş yakalama sorunu (NAT_025 A3 ölçüyor).
+  - **Kuyruk yeniden kuruldu** (`v06/chain3.sh`): SURV009 C → `sim-v0.6` listesi → **NAT_026** (açıklık 0,15 m + survey düzeltmeleri, doğal dünyalarda; ön kaydı C sonucundan sonra yazılacak) → NAT_025 → NAT_024 → `diagw`.
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6` sürümü:** liste koşacak (~12 saat). Geçerse `main`/etiket için açık onay gerekir.
+    2. **Açıklık 0,15 m:** SURV009 S düştüğü için o deneyle girmedi; NAT_026 ile doğal arazide de sınanacak.
+    3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı.
+- Güncel (2026-12-15 01:37) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
+  - **NAT_023** (kurtarmada global temizlik yok, `5bf407f`) alınmadı (`ed13e2a`):
+    - B'de `test_sim_survey` düştü: `pillar` "back-out 0.15 m refused … −8.9 deg off the probe line". Bu, EXP_SURVEY_009'un düzelttiği hatanın aynısı ve adaydan bağımsız.
+    - Ön kayda göre ölçüt düşüşü sayıldı; ikinci deneme hakkı yok. Koşu 01:23:34'te A'dan önce elle durduruldu.
+    - B'nin geri kalanı: dokuz ×5 testin hepsi 5/5; hendek zarf kuralıyla 2/3.
+  - **Sırt dünyasındaki kilitlenmenin nedeni bulundu** (NAT_017 `ridge` dökümleri):
+    - Zirve hedefinin yanında ölümcül bir "engel" lekesi var (19 hücre). Dünyanın listesine göre zirvenin 3,5 m çevresinde taş yok.
+    - Neden: NAT_008'in taş yakalamak için kullandığı 1,4 m'lik sağlam yerel düzlem, yuvarlak bir tepenin altında 0,15 m'ye kadar kalıyor. Tepe de engel bandına giriyor.
+  - **NAT_025 adayı** (`feature/nav-crest-quad` `032f531`; ön kayıt `ebaab0b`):
+    - Engel bandının yerel zemini 1,8 m'lik sağlam ikinci dereceden yüzeyle hesaplanıyor (yeni parametre `plane_ground_degree: 2`).
+    - Çevrimdışı 26 koşu: taş yakalama neredeyse aynı (0,15–0,20 m: %44,2 → %43,2; 0,20–0,25 m: %74,1 → %73,6). Sırttaki kilit noktalarında sahte engel 12/19 → 0/1. Hesap süresi 147 → 103 ms.
+    - `rover_navigation` 94/94.
+  - **Kuyruk** (`v06/chain2.sh`): EXP_SURVEY_009 (01:23:56'dan beri) → `sim-v0.6` sürüm listesi (EXP_RELEASE_008; aday, survey birleştirmelerinden sonra yazılacak) → NAT_025 → NAT_024 → `diagw`.
+    - NAT_024 veri öncesi eki: sıra değişti. Survey düzeltmesi girerse aday yeni `develop` üstüne taşınacak.
+    - NAT_024 ve NAT_025 betikleri B ölçütlerini kendileri denetliyor (hendek zarf kuralıyla). Biri düşerse A atlanıyor.
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6` sürümü:** tam sürüm listesi survey düzeltmesinden sonra koşacak. Geçerse `main`/etiket için açık onay gerekir.
+    2. **Açıklık 0,15 m:** EXP_SURVEY_009 aşama C'de sınanıyor. Geçerse `develop`'a girer (sahip 12-14'te "15 cm yap" dedi).
+    3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı sunulacak.
+- Güncel (2026-12-14 22:03) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
+  - **NAT_022** (geniş global pay + global temizlik yok, `3f7ef0e`) alınmadı (`a58e431`):
+    - B'de yalnız `test_sim_survey` düştü (`pillar` "reverse_refused"); hendek zarf kuralıyla 3/3; diğer her şey geçti.
+    - Bu survey düşüşü adaydan bağımsız. Aynı hata `develop`'ta da var: son 28 koşunun 3'ü (`v05/s3`, `nav009`).
+  - **Survey geri çıkış düzeltmesi** (`feature/survey-backout-short` `228edcd`, ön kayıt EXP_SURVEY_009 `0c04ea8`):
+    - Kök neden: kısa sondajda kontrolcü aracı çizgiye çekerken ~7,5° döndürüyor. Düz geri çıkışta arka köşe taranmamış zemine taşıyor. "Çizgiye dön, sonra geri çık" seçeneği ise 0,2 m kazanç eşiği yüzünden 0,15 m'lik geri çıkışta hiç denenmiyordu.
+    - Düzeltme: dönüş, geri çıkışın tamamını sağlıyorsa kabul edilir. Yanal sapma ≤ 0,10 m ise sondaj aracın içinden paralel çizgide koşar. Ret satırı dönüş iznini de yazar.
+    - Güvenlik kuralı değişmedi: geri çıkış yalnız taranmış zemine ya da kendi izine.
+    - Birim testi düzeltmesiz düşüyor, düzeltmeyle geçiyor; `rover_survey` 90/90.
+  - **`gullies` gölge adayı** (`feature/nav-shadow-near` `5303c7a`, ön kayıt NAT_024 `b579683`):
+    - Gerçek arazi incelemesi: başlangıcın doğusunda 40–45°'lik duvar var; temiz yol güneyde. Güneye inen yamacın dudağını 0,59 m yükseklikteki LiDAR ancak 1,4–1,7 m'den görür.
+    - Aday: gölge yalnız 1,2 m içinde ölümcül; daha uzakta "gözlenmemiş" yayımlanır.
+    - Çevrimdışı NavFn tezgâhı: başlangıçtan zirveye plan kuzey çıkmazı yerine güneyden.
+    - Güvenlik zinciri değişikliği: iyi sonuç çıksa bile `develop`'a ADR ve sahip onayıyla girer.
+  - **Kuyruk:** NAT_023 (21:56'dan beri, önce B) → EXP_SURVEY_009 → NAT_024 (zincirler kurulu).
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6` sürümü:** `develop` `887f97f`. `main`/etiket için açık onay gerekir.
+    2. **Açıklık 0,15 m:** (a) 0,10 m'de kal; (b) 0,15 m + survey incelemesi; (c) 0,12–0,13 m. Öneri: (b).
+    3. **`gullies` gölge kuralı:** NAT_024 sonucu ile ADR taslağı sunulacak.
 - Güncel (2026-12-14 18:08) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
   - **NAT_021** (yalnız global haritada geniş engel payı + kurtarmada global temizlik yok) alınmadı (`759c570`):
     - Sonuç: 22/30, zirve 6/6, kilitlenme 0; `gullies` dışında 24'te 22.

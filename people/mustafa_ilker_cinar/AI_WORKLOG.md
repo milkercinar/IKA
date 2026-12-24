@@ -58,6 +58,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Açık riskler ve TBD: GOOSE alan farkı (Alman orman yolları); su/çamur sınıfları nadir; SAM/MobileSAM lisansı kullanım anında yeniden kontrol.
 - Sonraki adım: GOOSE 2B indir, veri seti kartı, sınıf eşlemesi, `EXP_AI_011` ön kaydı. Öncelik yine I19 (W10, 31 Aralık).
 
+## 2026-12-14 19:00 +03 — AI-SHUTDOWN-CHECK-001 — 11 günlük değişiklik incelemesi; Oğuzhan'ın kapanış düzeltmesi denemesi 5/5
+
+- Kayıt durumu: COMPLETED (terrain/zemin türü yönü İlker'in kararında)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "son değişiklikleri incele ve yapmamız gereken bir şey var mı söyle" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: develop senkronu ve inceleme; bize açık istekler.
+- Başlangıç durumu: `origin/develop` `8b6ed48` (2026-12-14). `90d6be3`'ten beri Oğuzhan 507 commit; `sim-v0.4` `4a3c667` (12-06), `sim-v0.5` `eaf81f3` (12-12) = main; ROS sözleşmesi 1.6.0, MQTT 1.2.0. Zeynep #64–#67 (çanta etiketi "Sırt çantası", canlı 3B harita, ölçüm, rapor dışa aktarma). PR #63 incelenmemiş ve çakışmalı; #47 hâlâ CHANGES_REQUESTED.
+- Ayrıntılı yapılanlar: (1) `_shared` HANDOFF'ta İlker'e iki istek: kapanış çökmesi düzeltmesi denemesi (EXP_SHUTDOWN_001) ve "Algı yönü: ot/zemin türü görüntü işlemeyle" görüş isteği (`docs/13_roadmap/PERCEPTION_DIRECTION_2026-12.md`, ADR 2026-12-04). (2) `test_sim_colorized_points` ×5 konteynerde, güncel develop, symlink-install: 5/5 OK, −11 yok. Sonuç `_shared` HANDOFF'a yazıldı; AI HANDOFF'taki bilgi kaydı kapatıldı. (3) PR #63'e develop birleştirildi; AI_WORKLOG çakışması yeni-önce sırasıyla çözüldü (İlker'in 2026-12-09 sponsor kaydı korunarak).
+- Değiştirilen/oluşturulan dosyalar: `workspaces/_shared/HANDOFF.md` (yalnız yanıt satırları), `workspaces/ai_perception/HANDOFF.md`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`. Repo dışı: `~/ika_data/shutdown_check/`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: 5/5 kapanış temiz; validatörler geçti.
+- Çalıştırılmayanlar: zemin türü işi (karar bekliyor).
+- Git teslimi: `feature/ai-host-network-and-profiles` (PR #63) ile.
+- Handoff ve bağımlılıklar: Oğuzhan — kapanış sonucu yazıldı; PR #63 incelemesi; algı yönü görüşü İlker'in kararından sonra.
+- Açık riskler ve TBD: PR #63 on bir gündür incelenmedi.
+- Sonraki adım: İlker'in zemin türü yönü kararı; Oğuzhan'ın #63 incelemesi.
+
 ## 2026-12-09 16:30 +03 — OPS-SPONSOR-BRIEF-001 — Sponsor için proje bilgilendirme metni (Mustafa İlker Çınar Doc)
 
 - Kayıt durumu: COMPLETED
@@ -75,6 +93,42 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Handoff ve bağımlılıklar: Ekip — iletişim bilgileri, üniversite/bölüm adı ve "sponsorlara sunabileceklerimiz" satırı köşeli parantezle boş; doldurulmalı. Belgenin paylaşımı İlker'in kararı.
 - Açık riskler ve TBD: Sponsor kurumu ve istenen destek türü kayıtlı değil (`sponsor_outreach_template.md` TBD). Belge 2026-12-09 durumunu yansıtır; fiziksel kabul veya donanım seçimi değişirse güncellenmeli.
 - Sonraki adım: İlker boş alanları doldurup belgeyi gözden geçirir; gerekirse sponsor kaydı `docs/12_operations_competitions/` altında açılır.
+
+## 2026-12-03 22:30 +03 — AI-FULLCHECK-001 — PR #63 hali üzerinde tam test; kapanış çöküşü teşhisi
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "testleri yapar mısın her şey tam mı oluyor mu ve en son yaptıklarımızı develop branchına mı yollamalıyız" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: `feature/ai-host-network-and-profiles` (develop `90d6be3` + host ağı) üzerinde tam doğrulama.
+- Başlangıç durumu: PR #62 merge edilmiş, #63 açık (Oğuzhan incelemesinde).
+- Ayrıntılı yapılanlar: (1) Tam betik `~/ika_data/full_check/run.sh`. (2) `test_sim_colorized_points` kapanış kontrolünde `lidar_scan_container` (LidarSelfFilter) SIGSEGV. (3) A/B: aynı test host ×2, bridge ×2 (compose değişikliği geçici olarak stash edilerek). (4) Oğuzhan'a bilgi HANDOFF'u.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/ai_perception/HANDOFF.md`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`. Repo dışı: `~/ika_data/full_check/`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: `rover_perception` 33/33 ×2; araç testleri 16 + 1 atlandı; symlink-install 12 paket; `rover_gateway` 62/62; `test_sim_detections` OK ("expect detector True"); `test_sim_colorized_points` renklendirme OK ama kapanış çöküşü (5 koşuda 4: host 1/2, bridge 2/2, ilk koşu); W08 durağan 261/262, dönüş 248/249, şema hatası 0, aktarım p95 126/103 ms, kamera→MQTT p95 0.57/0.59 s; validatörler geçti.
+- Çalıştırılmayanlar: native ROS ↔ ai konteyneri.
+- Git teslimi: `feature/ai-host-network-and-profiles` (PR #63).
+- Handoff ve bağımlılıklar: Oğuzhan — kapanış çöküşü (bilgi); PR #63 incelemesi.
+- Açık riskler ve TBD: çöküş develop'ta önceden var; PR #63 kaynaklı değil.
+- Sonraki adım: Oğuzhan'ın #63 onayı ve çöküş incelemesi.
+
+## 2026-12-03 21:00 +03 — AI-PLATFORM-001 — Oğuzhan'ın isteği: AI konteyneri host ağında; algılama sim/real anahtar listesi
+
+- Kayıt durumu: COMPLETED (PR Oğuzhan'ın incelemesinde)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker Oğuzhan'ın yanıtını yapıştırdı ("Bu değişikliği sen yapar mısın?" host ağı; "Senin kısmını sen hazırlarsan çok iyi olur" anahtar listesi). Önceki adımda Oğuzhan'ın native Humble geçişi ve profil tasarımı incelenmiş, ona mesaj metni verilmişti.
+- Kişinin bu görevdeki rolü: owner (compose dosyası Rover Core'un; değişiklik sahibin isteğiyle ve incelemesine)
+- İstek ve kapsam: (1) `ai` servisine `network_mode: host`, `ipc: host`, aynı RMW/DOMAIN/cyclonedds; (2) algılama düğümleri ve sim/real'de farklılaşan anahtarlar listesi.
+- Başlangıç durumu: `origin/develop` `90d6be3`.
+- Ayrıntılı yapılanlar: (1) RMW/DOMAIN/CYCLONEDDS_URI zaten `x-common` ortamında. `ai` yalnız host'a alınırsa konteyner yolu (sim konteyneri + ai konteyneri) bozulacağı için host ağı `x-common`'a kondu (ros/sim/ai). (2) İlk denemede sim konteyneri kapandı: `~/ika_data/demo_ws`'de `rover_localization` eski kurulum artığı (sürümler arası paylaşımlı derleme); temiz yeniden derleme. (3) Çapraz konteyner testi, GS demosu, birim testleri. (4) Dedektör 333–353 ms/kare (Kasım ~100 ms): A/B ile ağ etkisi yok, CPU doygunluğu. (5) `PLATFORM_PROFILE_KEYS.md`: düğümler, common/platform anahtarları, sim değerleri ve kaynakları, real TBD, TBD kapısı önerisi (`profile_status` salt-okunur parametre; sözleşme değişmez), P2 doğrulayıcı listesi; Baran'ın düğümü için not. (6) HANDOFF, ACTIVE_TASK, WORKLOG.
+- Değiştirilen/oluşturulan dosyalar: `docker/docker-compose.yml`, `ai/tools/demo_ground_station.sh`, `docs/06_ai_perception/PLATFORM_PROFILE_KEYS.md`, `workspaces/ai_perception/{HANDOFF,ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`.
+- Kararlar ve contract etkisi: none (öneri: `profile_status` parametresi).
+- Doğrulama: yukarıdaki; validatörler geçti.
+- Çalıştırılmayanlar: native ROS ↔ ai konteyneri.
+- Git teslimi: Branch `feature/ai-host-network-and-profiles`; `develop`a PR, Oğuzhan inceleyici. LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — native doğrulama, P1 iskeleti, TBD kapısı biçimi onayı.
+- Açık riskler ve TBD: host ağında DDS çok-noktaya yayını LAN'a da çıkar; izolasyon kişisel `ROS_DOMAIN_ID`/`GZ_PARTITION` ile (native ROS'ta da aynı).
+- Sonraki adım: P1 sonrası AI değerlerini taşıma + TBD kapısı (testli).
 
 ## 2026-12-03 19:15 +03 — AI-SIMV03UI-001 — `sim-v0.3` üzerinde model indirme ve Ground Station ekranı
 

@@ -219,6 +219,23 @@ def consistent(candidates, max_m: float, max_rad: float) -> bool:
     return True
 
 
+def reanchor_after_silence(relocking: bool, rejections: int, accept_after: int, candidates, max_m: float,
+                           max_rad: float, moved_m: float, max_moved_m: float) -> bool:
+    """After a GLIM silence, GLIM came back in another frame: re-anchor it on the EKF estimate.
+
+    The corrections after the silence agree with each other (accept_after of them within max_m /
+    max_rad, so GLIM tracks the rover again) but are too far from the held one to be plausible:
+    during the silence GLIM integrated the IMU alone and its pose ran away. sim-v0.6 EXP_RELEASE_008
+    negative run 5: a 115 s LiDAR outage, GLIM returned 103.8-104.4 m off and steady; every later
+    correction was rejected, so the map -> odom stayed frozen on the EKF and no /localization/pose was
+    published for the rest of the run. Re-anchoring keeps the dead-reckoned pose (its error is not
+    removed, GNSS may bound it) and lets GLIM's relative motion correct the EKF again. Only when the
+    EKF drove at most max_moved_m since the last accepted correction (beyond it the dead-reckoned
+    pose is not trusted, like degeneracy_dead_reckoning_m)."""
+    return (relocking and rejections >= accept_after and len(candidates) >= accept_after
+            and consistent(candidates, max_m, max_rad) and moved_m <= max_moved_m)
+
+
 class DegeneracyGate:
     """R18.2: GLIM's corrections are held while the scans do not pin x, y and yaw.
 
@@ -566,6 +583,12 @@ class LioMapBridge(Node):
         self.suspended = bool(self.declare_parameter("suspend_corrections", False).value)
         self.level = bool(self.declare_parameter("level_correction", True).value)
         self.anchor_to_start = bool(self.declare_parameter("anchor_map_to_start", True).value)
+        # GLIM back in another frame after a silence: re-anchor it on the EKF (reanchor_after_silence);
+        # needs anchor_map_to_start (the fixed map <- GLIM-world transform is what is re-anchored).
+        self.silence_reanchor = bool(self.declare_parameter("reanchor_after_silence", True).value)
+        self.silence_reanchor_max_m = float(self.declare_parameter("reanchor_after_silence_max_dead_reckoning_m",
+                                                                   10.0).value)
+        self.silence_reanchored = 0
         self.degeneracy = DegeneracyGate(float(self.declare_parameter("degeneracy_min_eig", 0.0).value))
         if self.degeneracy.min_eig > 0.0:
             self.create_subscription(Vector3Stamped, "/glim_ros/observability", self.on_observability, 10)
@@ -836,6 +859,7 @@ class LioMapBridge(Node):
                 self.start_fix = start_anchor(map_to_base, held)
                 self.consecutive_rejections, self.rejected_candidates, self.relocking = 0, [], False
                 self.get_logger().warn("re-anchored GLIM on the EKF estimate after degeneracy")
+        glim_map_to_base = map_to_base  # GLIM's own pose (before the start anchor), for re-anchoring
         if self.anchor_to_start:
             if self.start_fix is None:
                 self.start_fix = start_anchor(map_to_base, odom_to_base)
@@ -958,6 +982,21 @@ class LioMapBridge(Node):
                         + (", back to the correction before the last jump)" if back else ")"),
                         throttle_duration_sec=2.0)
                     self.publish_pose(msg.header.stamp, self.map_to_odom @ odom_to_base)
+                    return
+                if not settled and self.silence_reanchor and self.anchor_to_start and reanchor_after_silence(
+                        self.relocking, self.consecutive_rejections, self.accept_after, self.rejected_candidates,
+                        self.max_jump_m, self.max_jump_rad, moved, self.silence_reanchor_max_m):
+                    held = self.map_to_odom @ odom_to_base
+                    self.start_fix = start_anchor(glim_map_to_base, held)
+                    self.consecutive_rejections, self.rejected_candidates, self.relocking = 0, [], False
+                    self.accepted_odom_xy = odom_to_base[:2, 3].copy()
+                    self.accepted_map_to_odom = self.map_to_odom
+                    self.silence_reanchored += 1
+                    self.get_logger().warn(
+                        f"re-anchored GLIM on the EKF estimate after a silence: GLIM came back {jump_m:.2f} m, "
+                        f"{math.degrees(jump_rad):.1f} deg off in steady corrections; {moved:.1f} m dead reckoned "
+                        f"({self.silence_reanchored} re-anchored)")
+                    self.publish_pose(msg.header.stamp, held)
                     return
                 if not settled:
                     self.rejected += 1

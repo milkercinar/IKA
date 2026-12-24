@@ -16,14 +16,31 @@ Kamera: MediaMTX (WebRTC) -> tarayıcı doğrudan (MQTT'ye video girmez)
 - **Backend:** `ground_station/backend`, tek `RoverTransport` ile broker'a bağlanır; komutları şemaya göre doğrular, rover mesajlarını ekrana iletir, olay kaydını tutar.
 - **Rover tarafı:** üç kaynaktan biri. Ekran ve backend kodu kaynağa göre **değişmez**; yalnız Gateway dosyası değişir (`GS_GATEWAY=fake|gazebo|physical`).
 
-## 2. Kurulum (bir kez, Mac)
+## 2. Kurulum (bir kez)
 
-1. Homebrew ile: `brew install mosquitto uv node ffmpeg mediamtx`
+1. Araçlar. Mac: `brew install mosquitto uv node ffmpeg mediamtx`. Ubuntu: `uv` (astral.sh/uv), `sudo apt install mosquitto nodejs npm ffmpeg`. Windows: `winget install astral-sh.uv`, `winget install OpenJS.NodeJS.LTS`, `winget install EclipseFoundation.Mosquitto` (kamera isteğe bağlı: MediaMTX + `winget install Gyan.FFmpeg`).
 2. Depo: `~/Projects/IKA` (develop dalı). Depo kökünde `.env` yoksa: `cp compatibility/env/zeynep.env.example .env`
 3. Backend bağımlılıkları: `ground_station/backend` klasöründe `uv sync --locked`
 4. Ekran bağımlılıkları: `ground_station/frontend` klasöründe `npm ci`
 
 ## 3. Başlatma (her seferinde)
+
+### Kısa yol: tek komut, her bilgisayarda (Mac, Linux, Windows)
+
+Depo kökünde (Mac/Linux Terminal, Windows PowerShell aynı komut):
+
+| Ne | Komut |
+|---|---|
+| Fake Rover ile aç | `uv run --no-project python ground_station/tools/gs_start.py` |
+| Sunum düzeni (şüpheli noktalı tarama, 2x hız, RTK varsa) | `uv run --no-project python ground_station/tools/gs_start.py --sunum` |
+| Gazebo makinesinde ya da Gazebo'ya bağlanarak | `uv run --no-project python ground_station/tools/gs_start.py --gateway gazebo` (broker başka makinedeyse `--broker ADRES`) |
+| Tüm testler | `uv run --no-project python ground_station/tools/gs_test.py` |
+
+- `gs_start.py` broker'ı (yalnız Fake ve 127.0.0.1 ise), Fake Rover'ı, kamerayı (MediaMTX kuruluysa), backend'i ve ekranı açar, tarayıcıyı açar. Zaten açık olanı yeniden açmaz; 8000'de backend varsa onu kullanır (aynı rover için ikinci backend açılmaz). Gazebo'da ROS, Gazebo ya da Docker'a dokunmaz. Kapatma: aynı pencerede `Ctrl+C` (yalnız kendi açtıklarını kapatır). Her parçanın çıktısı `logs/gs_start/<parça>.log`.
+- `gs_test.py` doğrulayıcıları, Fake Rover, backend ve ekran testlerini ve build'i sırayla çalıştırır, sonunda GEÇTİ/KALDI tablosu verir; ayrıntı `logs/gs_test/`. Broker açıksa MQTT testleri de koşar.
+- İkisi de yalnız Python standart kitaplığını kullanır; `uv` ve `npm` yeterli.
+
+### Uzun yol: parça parça (Mac)
 
 Her satır ayrı bir Terminal sekmesinde. Yeni sekme önceki klasörde açılır; o yüzden tam yolla başla.
 
@@ -57,7 +74,7 @@ Sekmeler:
 |---|---|
 | Operasyon | Tek ekranda her şey: rover kartı, hızlı komutlar, ön kamera + tespitler, 2B harita + görev komutları, 3B harita, görev durumu, katmanlar, uyarılar |
 | Görev Planlama | Büyük harita, görev komutları, tarama paneli (şüpheli noktalar), görev listesi |
-| 3B Harita | Canlı 3B harita (roverdan 5 sn'de bir, `mapping/cloud`) ya da kayıtlı renkli örnek bulut; 2B ile aynı katmanlar (alan, rota, iz, şüpheli noktalar). "Canlı" yanında harita yaşı yazar; 15 sn'den eskiyse "bayat" ve noktalar soluk. Boş görünen yer haritalanmamış demektir, güvenli değildir. **Ölç** düğmesi: haritada noktalara tıklayarak mesafe ve alan ölçer (aşağıda) |
+| 3B Harita | Canlı 3B harita (roverdan 5 sn'de bir, `mapping/cloud`) ya da kayıtlı renkli örnek bulut; 2B ile aynı katmanlar (alan, rota, iz, şüpheli noktalar). "Canlı" yanında harita yaşı yazar; 15 sn'den eskiyse "bayat" ve noktalar soluk. Boş görünen yer haritalanmamış demektir, güvenli değildir. **Ölç** düğmesi: haritada noktalara tıklayarak mesafe ve alan ölçer; **Alan çiz**: tarama alanının köşelerini 3B haritada seçer (aşağıda). Sağda Görev komutları |
 | Modüller | Modül bilgisi (tanıma protokolü TBD) ve donanım teslim durumu (`config/hardware/bom.yaml`) |
 | Veri & Raporlar | **Görev raporu** (PDF / CSV indir), tam olay kaydı (filtre, CSV indir), görev geçmişi, bag kayıtları (CSV/Excel) |
 | Ayarlar | Bağlantı, Gateway, video, **veri kaynakları** listesi. Ayarlar ekrandan değiştirilmez |
@@ -70,6 +87,13 @@ Sekmeler:
 - Nokta, fareye en yakın harita noktasına oturur (sarı). Orada harita noktası yoksa z = 0 zeminine konur (gri) ve kutu bunu yazar.
 - **Geri al** son noktayı siler, **Temizle** hepsini, **Kapat** aracı kapatır. Ölçüm yalnız ekrandadır: rovera bir şey gitmez, kaydedilmez. Canlı harita yenilense de noktalar yerinde kalır (aynı `map` çerçevesi).
 - Canlı harita 0,2 m vokseldir: ölçüm de yaklaşık bu kadar hassastır.
+
+3B haritada tarama alanı çizme (**Alan çiz**, Operasyon ve 3B Harita sekmesinde):
+
+- **Alan çiz**'e bas; sol üstte turuncu kutu açılır. Haritada köşelere **tıkla** (sürüklemek görünümü döndürür). Köşe, ölçmedeki gibi en yakın harita noktasına ya da z = 0 zeminine oturur; yüksekliği atılır, 0,1 m'ye yuvarlanır.
+- Çizim 2B haritadaki çizimle **aynıdır**: köşeler iki haritada da görünür, Görev komutları "Bölge Taraması"na geçer ve köşe sayısı ile alanı orada da yazar.
+- Kutu köşe sayısını ve alanı yazar; eksik ya da kesişen kenar varsa söyler. **Geri al**, **Temizle**, **Kapat**.
+- Çizmek **hiçbir şey göndermez**. Görev yalnız Görev komutları'ndaki "Görevi Oluştur ve Başlat" ile gider (3B Harita sekmesinin sağında da bu kutu var).
 
 Panel etiketleri:
 
@@ -94,6 +118,19 @@ Harita tıklaması **komut göndermez**; yalnız seçer. Komut yalnız düğmeyl
 - **Durdur:** görev sürerken her zaman çalışır, hiçbir kilit onu engellemez.
 - **Eve dön:** rover'ın bildiği eve döner (ev tanımlı değilse rover reddeder).
 
+**Fake Rover senaryoları** (Fake Rover'ı başlatırken `--scenario ...` ile seçilir, ekran bunu göndermez):
+
+| Senaryo | Ne görürsün |
+| --- | --- |
+| `no_indication` (varsayılan) | Belirti yok, görev tamamlanır |
+| `repeated_anomaly` | Ortada bir şüpheli nokta; etrafına yasak bölge konur, rota yenilenir |
+| `unreachable_island` | Bir köşe ulaşılamaz; "kısmen bitti" |
+| `noisy_duplicate` | Aynı mesaj iki kez gelir (backend kopyayı atar), bir kerelik sahte okuma 6 sn sonra listeden çıkar |
+| `degraded_detector` | Alanın ortasında dedektör bozuk: rover kartında "Dedektör bozuk ölçüyor", sonuç "kısmen bitti", "Düşük kaliteli taranan alan" dolu |
+| `localization_loss` | %40'ta konum kaybı: rover durur, kartta "Konum kaybı", sonra rota yenilenir ve devam eder |
+
+Bağlantı kopması için Fake Rover'ı kapatıp aç; iptal için "Durdur".
+
 Tarama sonucu dili: yalnız **"şüpheli"** (suspected hazard) ve **"belirti yok"** (scanned, no indication). Ekran hiçbir alana "güvenli" demez; taranmış olmak o alanın tehlikesiz olduğu anlamına gelmez.
 
 ## 6. Bir şey koptuğunda ne görürsün
@@ -115,14 +152,27 @@ Bu davranışların ekran kaydı: `ground_station/tools/gs_screen_record.py` (EX
 
 - Gateway adı `physical` ile başlıyorsa ya da rover `runtime_mode: real` bildiriyorsa git / tara / eve dön ve onaylı taslaklar Ground Station'da **reddedilir** (409). Durdur serbesttir.
 - Kilit yalnız elektrik/araç güvenlik kabulünden sonra, kabukta `GS_PHYSICAL_MOTION=allowed` ile açılır (dosyaya yazılmaz).
+- "Yanıt yok" uyarısı varsayılan 10 sn sonra gelir. Gazebo gibi yavaş bir roverda yanlış alarm olursa `.env`'e `GS_NO_ANSWER_S=25` yaz (3–120 sn), backend'i yeniden başlat.
+- Backend'de giriş/yetki yok. Bu yüzden yalnız bu bilgisayarda dinler; `GS_HTTP_HOST` başka bir adres olursa açılmaz. Bilerek açmak gerekirse kabukta `GS_HTTP_REMOTE=allowed` (dosyaya yazılmaz) ve yalnız kapalı ağda.
 - Bu kilit rover tarafındaki güvenlik kapılarının yerine geçmez; ek bir kilittir.
 
 ## 8. Kanıt toplamak
 
 - **Olay kaydı:** "Veri & Raporlar" -> "İndir" (CSV). Her satırda `source` sütunu var (`fake` / `gazebo` / `physical` / `unknown`, ekranın kendi satırları `ekran`). Backend ayrıca `ground_station/backend/logs/events.jsonl` dosyasına yazar (git dışı).
-- **Görev raporu:** "Veri & Raporlar" -> "Görev raporu" kutusunda görevi seç (en üstte sürmekte olan ya da en yeni görev), **PDF indir** ya da **CSV indir**. Rapor şunları içerir: künye (rapor zamanı UTC, veri kaynağı/mod, Gateway, harita çerçevesi `map`, coğrafi referans durumu, yazılım sürümü ve git revizyonu, MQTT/şema sürümü), görev özeti (durum, ilerleme, süre, Türkçe başarısızlık nedeni), komut ayrıntısı (hedef ya da tarama köşeleri, alan, çevre), tarama sonucu (alanlar m², şüpheli bölge sayısı), şüpheli noktalar (aday; rover listesinden çıkanlar da) ve o görevin olayları. Her raporda "Rover kanıtı arazi temizleme sertifikası değildir." cümlesi vardır. Rapor yalnız bu backend çalışmasındaki görevleri bilir (görevler bellekte; backend yeniden başlarsa liste boşalır, olay kaydı dosyada kalır). CSV Excel'de Türkçe harflerle açılır; her satırın ilk sütunu bölüm adıdır.
+- **Görev raporu:** "Veri & Raporlar" -> "Görev raporu" kutusunda görevi seç (en üstte sürmekte olan ya da en yeni görev), **PDF indir** ya da **CSV indir**. Rapor şunları içerir: künye (rapor zamanı UTC, veri kaynağı/mod, Gateway, harita çerçevesi `map`, coğrafi referans durumu, yazılım sürümü ve git revizyonu, MQTT/şema sürümü), görev özeti (durum, ilerleme, süre, Türkçe başarısızlık nedeni), komut ayrıntısı (hedef ya da tarama köşeleri, alan, çevre), tarama sonucu (alanlar m², şüpheli bölge sayısı), şüpheli noktalar (aday; rover listesinden çıkanlar da), rota revizyonları (rover rotayı kaç kez yeniden planladı, her birinin uzunluğu), şüpheli nokta geçmişi (ilk bildirim, güven değişimleri, listeden çıkma/dönme; tamamı veritabanında saklanır, raporda özeti) ve o görevin olayları. Her raporda "Rover kanıtı arazi temizleme sertifikası değildir." cümlesi vardır. Görevler ve olaylar veritabanı dosyasında (`ground_station/backend/logs/missions.sqlite3`) saklanır: backend yeniden başlasa da görev listesi ve eski görevlerin raporu yerindedir. Boş bir geçmişle başlamak için backend'i kapat, dosyayı masaüstüne taşı (`mv ground_station/backend/logs/missions.sqlite3 ~/Desktop/`). CSV Excel'de Türkçe harflerle açılır; her satırın ilk sütunu bölüm adıdır.
 - **Bag kayıtları:** `~/ika_bags` altındaki rosbag'ler "Veri & Raporlar"da listelenir; CSV/Excel'e çevirmek: `ground_station/tools/bag_to_csv.py`.
 - **Ölçümler:** `tools/gs_e2e_check.py` (EXP_GCS_006), `tools/gcs_latency.py` (EXP_GCS_004/005), `tools/gateway_check.py` (EXP_GCS_007), `tools/gs_screen_record.py` (EXP_GCS_008). Sonuçlar `workspaces/ground_station/experiments/`.
+
+### TURAN günü (Gazebo tekrarları, tek komut)
+
+Gazebo + `rover_gateway` çalışan bir makine açıkken (TURAN ya da Oğuzhan'ın bilgisayarı), Mac'te:
+
+1. `ground_station/gateways/gazebo.env` dolu olsun (`MQTT_HOST` = o makinenin adresi, `ROVER_ID` = simülasyondaki rover).
+2. Her zamanki backend'i kapat (Ctrl+C). Aynı rover için iki backend birbirini broker'dan düşürür; araç 8000'de backend görürse durur.
+3. Depo kökünde: `uv run --project ground_station/backend python ground_station/tools/turan_day.py`
+4. Sonunda bir tablo ve "Önerilen ayar: `GS_NO_ANSWER_S=...`" yazar. Sonuçlar `workspaces/ground_station/experiments/raw/turan_day_gazebo_<tarih>/` altında.
+
+Araç TURAN'da hiçbir şeyi durdurmaz, yeniden başlatmaz, ayarını değiştirmez; yalnız küçük simülasyon komutları gönderir (her biri yanıt gelince durdurulur).
 
 ## 9. Sık sorunlar
 

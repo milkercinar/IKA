@@ -95,7 +95,8 @@ controller_server:
     failure_tolerance: 0.3
     progress_checker_plugin: progress_checker
     goal_checker_plugins: [general_goal_checker, precise_goal_checker]
-    controller_plugins: [FollowPath]
+    # RetreatPath (EXP_SURVEY_012): rover_survey only, a probe back-out along the probe's own track.
+    controller_plugins: [FollowPath, RetreatPath]
     # Tracked base: an in-place turn is progress too (PoseProgressChecker, Humble).
     # The simple checker aborted precise survey goals while the rover turned to
     # the goal heading within 0.1 m of it (EXP_SURVEY_003 run 1).
@@ -170,6 +171,33 @@ controller_server:
       # binds inside its +/-0.8 rad/s envelope and can reverse a runaway turn.
       max_angular_accel: 20.0
       max_robot_pose_search_dist: 10.0
+      use_interpolation: true
+    # EXP_SURVEY_012: rover_survey's back-out along a probe's own recorded track, when a straight
+    # BackUp would leave the scanned strip (the probe ended off its line: EXP_SURVEY_010 run 6,
+    # 26.7 deg). Reverses along the given path, the body keeping its heading (settings from the
+    # EXP_NAV_017 RetreatPath; shorter lookahead so it cuts the track's bends less). Its own
+    # collision check is off: like BackUp it would refuse while the present footprint touches the
+    # obstacle that stopped the probe. rover_survey drives only the part whose footprints newly cover
+    # scanned ground or own track; every reverse command still passes rover_vehicle (reverse only over
+    # observed, non-lethal ground; tilt) and the Collision Monitor.
+    RetreatPath:
+      plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+      desired_linear_vel: 0.2
+      lookahead_dist: 0.4
+      min_lookahead_dist: 0.3
+      max_lookahead_dist: 0.5
+      lookahead_time: 1.5
+      use_velocity_scaled_lookahead_dist: false
+      transform_tolerance: 0.3
+      min_approach_linear_velocity: 0.2  # FollowPath: slower does not move the tracks after halving
+      approach_velocity_scaling_dist: 0.3
+      use_collision_detection: false
+      use_regulated_linear_velocity_scaling: false
+      use_cost_regulated_linear_velocity_scaling: false
+      allow_reversing: true
+      use_rotate_to_heading: false  # Humble: exclusive with allow_reversing
+      max_angular_accel: 20.0
+      max_robot_pose_search_dist: 3.0
       use_interpolation: true
 
 local_costmap:
@@ -345,7 +373,7 @@ behavior_server:
     footprint_topic: local_costmap/published_footprint
     cycle_frequency: 10.0
     # No assisted_teleop: operator teleop enters only /cmd_vel_teleop -> twist_mux.
-    behavior_plugins: [spin, backup, escape_backup, drive_on_heading, wait]
+    behavior_plugins: [spin, backup, escape_backup, escape_forward, drive_on_heading, wait]
     spin:
       plugin: nav2_behaviors/Spin
     backup:
@@ -356,6 +384,11 @@ behavior_server:
     # footprint newly covers; rover_vehicle's reverse map gate stays in force.
     escape_backup:
       plugin: rover_navigation/EscapeBackUp
+    # EXP_NAV_077 (DECISIONS 2026-12-20 "İleri kaçış"): the same newly-covered check driving forwards. The operator
+    # trees try it only when escape_backup is refused (tail at a wall foot, EXP_NAV_076 slopes 9); rover_vehicle's
+    # forward map gate and front stop zone stay in force.
+    escape_forward:
+      plugin: rover_navigation/EscapeDriveOnHeading
     drive_on_heading:
       plugin: nav2_behaviors/DriveOnHeading
     wait:

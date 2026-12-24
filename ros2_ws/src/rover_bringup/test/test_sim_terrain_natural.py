@@ -12,7 +12,8 @@ Thresholds (fixed before the first run, 2026-12-12; the same as the R16 mountain
   b) over the run, |roll| and |pitch| never above the tilt guard stop_deg;
   c) base_link never over ground whose 1 m-scale truth slope exceeds MAX_GT_SLOPE_DEG (map lethal 27 + 2).
 Diagnostics only: wall time, driven length, climb, localization error per goal, closest approach to stones,
-boulders and trees. Simulation placeholders only; not a terrain capability claim.
+boulders and trees, tilt episodes >= 24 deg with their pose, slope and nearest stone (2026-12-16). Simulation
+placeholders only; not a terrain capability claim.
 """
 
 import importlib.util
@@ -103,6 +104,54 @@ def truth_slope():
     smooth = MANIFEST["truth"]["slope_smooth_m"]
     gy, gx = np.gradient(gaussian_filter(GRID["heights"].astype(float), smooth / step), step)
     return np.degrees(np.arctan(np.hypot(gx, gy)))
+
+
+TILT_REPORT_DEG = 24.0           # diagnostics only: tilt episodes at or above this are printed (stop_deg is the bar)
+
+
+def tilt_episodes(track, heights, step, x0, y0, smooth_cells, stones, report_deg=TILT_REPORT_DEG, gap_s=1.0,
+                  max_items=8):
+    """Episodes of max(|roll|, |pitch|) >= report_deg in the ground-truth track (rows: sim s, x, y, z, roll, pitch,
+    yaw), merged when less than gap_s apart. For each, at its peak: pose, truth slope under base_link, the angle
+    between the heading and the uphill direction (0 = straight up, 90 = across, 180 = straight down) and the
+    closest stone (edge distance, height). Diagnostics only (EXP_TERRAIN_NAT_026 follow-up: the 5 s pose lines
+    placed the stops only to 1-2 m)."""
+    track = np.asarray(track, dtype=float)
+    if track.size == 0:
+        return []
+    tilt = np.degrees(np.maximum(np.abs(track[:, 4]), np.abs(track[:, 5])))
+    idx = np.flatnonzero(tilt >= report_deg)
+    if idx.size == 0:
+        return []
+    groups, cur = [], [idx[0]]
+    for k in idx[1:]:
+        if track[k, 0] - track[cur[-1], 0] < gap_s:
+            cur.append(k)
+        else:
+            groups.append(cur)
+            cur = [k]
+    groups.append(cur)
+    gy, gx = np.gradient(gaussian_filter(np.asarray(heights, dtype=float), smooth_cells), step)
+    out = []
+    for g in groups:
+        k = g[int(np.argmax(tilt[g]))]
+        t, x, y, z, roll, pitch, yaw = track[k]
+        ij = [[(y - y0) / step], [(x - x0) / step]]
+        sx = float(map_coordinates(gx, ij, order=1, mode="nearest")[0])
+        sy = float(map_coordinates(gy, ij, order=1, mode="nearest")[0])
+        slope = math.degrees(math.atan(math.hypot(sx, sy)))
+        rel = abs((math.degrees(yaw - math.atan2(sy, sx)) + 180.0) % 360.0 - 180.0) if slope > 0.5 else float("nan")
+        stone = "none"
+        if stones:
+            xy = np.array([r["xy"] for r in stones], dtype=float)
+            d = np.hypot(xy[:, 0] - x, xy[:, 1] - y) - np.array([r["radius_m"] for r in stones], dtype=float)
+            j = int(np.argmin(d))
+            stone = f"{d[j]:.2f} m (h {stones[j].get('height_m', float('nan')):.2f})"
+        out.append({"t": float(t), "dur": float(track[g[-1], 0] - track[g[0], 0]), "tilt": float(tilt[k]),
+                    "roll": math.degrees(roll), "pitch": math.degrees(pitch), "x": float(x), "y": float(y),
+                    "z": float(z), "slope": slope, "heading_vs_uphill": rel, "stone": stone})
+    out.sort(key=lambda e: -e["tilt"])
+    return out[:max_items]
 
 
 class TestNatural(unittest.TestCase):
@@ -275,6 +324,13 @@ class TestNatural(unittest.TestCase):
         print(f"{TAG}: highest base z {track[:, 3].max():.2f} m; steepest truth slope under base_link {under.max():.1f} deg "
               f"at ({track[worst, 1]:.1f}, {track[worst, 2]:.1f}); max |roll|/|pitch| {max_tilt:.1f} deg (stop {STOP_DEG}); "
               f"closest base_link-to-edge: {', '.join(near)}", flush=True)
+        for e in tilt_episodes(track, GRID["heights"], step, float(GRID["x0"]), float(GRID["y0"]),
+                               MANIFEST["truth"]["slope_smooth_m"] / step,
+                               [r for r in TERRAIN["rocks"] if r["kind"] == "stone"]):
+            print(f"{TAG} tilt sim {e['t']:.1f} s ({e['dur']:.1f} s >= {TILT_REPORT_DEG:.0f}): peak {e['tilt']:.1f} deg "
+                  f"(roll {e['roll']:.1f}, pitch {e['pitch']:.1f}) at ({e['x']:.2f}, {e['y']:.2f}, z {e['z']:.2f}); "
+                  f"truth slope {e['slope']:.1f} deg, heading vs uphill {e['heading_vs_uphill']:.0f} deg; "
+                  f"closest stone edge {e['stone']}", flush=True)
         for label, status, err in results:
             self.assertEqual(status, GoalStatus.STATUS_SUCCEEDED, label)
             self.assertLessEqual(err, MAX_GOAL_ERROR_M, label)

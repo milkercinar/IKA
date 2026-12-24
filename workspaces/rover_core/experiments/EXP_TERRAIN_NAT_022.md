@@ -55,4 +55,25 @@ Tehlike (6/6), tarama (69/69) ve contract testleri geçti. Açıklık değişikl
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: alınmadı** (B düştü; A koşulmadı, `stop_before_a.sh` 21:56:28'de durdurdu). Aday `3f7ef0e` `develop`'a girmez.
+
+Aşama B (18:07–21:56):
+
+| Test | Sonuç | Ölçüt |
+|---|---|---|
+| `slopes`, `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar` | her biri 5/5 | geçti |
+| `hazard_approach` | 4/5 | geçti; 5. koşuda Gazebo çöktü (exit −11), "no ground truth" |
+| `ditch` ×3 (zarf kuralı) | 3/3 (x−137 = 7.67 / 7.47 / 7.57, \|y−44\| = 0.24 / 0.17 / 0.22) | geçti |
+| `test_sim_survey` | **FAILED** | düştü |
+| `colorized_points`, `navigation`, `hazard` | geçti | geçti |
+| `ramp_over` ×2 | 2/2 | geçti |
+| `nav_escape` ×2 | 2/2 (bilgi) | — |
+
+`test_sim_survey` r13-pillar'da `reverse_refused` ile düştü (1506 s). Tanı satırında:
+
+- 0.15 m'lik bir sondaj, hattından 7.5° sapmış olarak bitti.
+- Düz geri çıkışta gövdenin arka sol köşesi, poligon dışında kanıtsız bir hücreye (2.00, −3.40) girecekti.
+
+Bu düşüş adaydan bağımsız. Aynı hata `develop`'ta da görüldü: `v05/s3` koşu 2 ve `nav009`, son 28 koşunun 3'ü. Kökü sondaj sırasındaki yön sapması ve `back_out_plan`'deki 0.2 m'lik kazanç eşiği. Düzeltme ayrı deneyde: EXP_SURVEY_009, aday `228edcd`. Ön kayıt kuralı gereği aday yine de alınmadı; ölçüt değiştirilmedi.
+
+Sonraki adım: genişletilmiş global inflation'ı (`cost_scaling` 2.0, yarıçap 1.6) içermeyen, yalnız "global temizleme yok" adayı NAT_023 (`5bf407f`), 21:56:32'de başladı.

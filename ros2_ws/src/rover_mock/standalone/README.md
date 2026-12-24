@@ -2,7 +2,7 @@
 
 This is the platform-neutral Gateway-boundary emulator used by Ground Station development. Zeynep's `GS-FAKE-001` v0.1 implemented navigate/stop/return-home plus five outward MQTT streams. `GS-FAKE-002` v0.2 adds `command/survey_area` and the three survey outputs (`mission/survey_status`, `navigation/survey_route`, `perception/ground_anomalies`). This is still not full Fake/Gazebo/Physical parity.
 
-## Survey scenarios (v0.2)
+## Survey scenarios (v0.2, v0.3 adds three)
 
 The scenario is provider configuration chosen when the process starts; the Ground Station never sends it and must not branch on it. The same `--seed` always produces the same mission.
 
@@ -11,6 +11,11 @@ The scenario is provider configuration chosen when the process starts; the Groun
 | `no_indication` (default) | Lawnmower lanes over the polygon, no synthetic indication. | `completed` / `completed` |
 | `repeated_anomaly` | One hidden synthetic target near the middle. Every observation updates the same `anomaly_id`; the first one adds a keep-out, publishes `route_revision` 2 and the rover drives around it. Route points inside the keep-out move to its edge; a rover that is inside when the keep-out appears leaves it first. | `completed` / `completed` if the ground around the keep-out was covered, else `partial`; keep-out area counted as `unreachable` |
 | `unreachable_island` | A corner subarea is unreachable from the start; the rover covers the rest. | `completed` / `partial`, `completion_code` `PARTIAL_UNSCANNED_OR_UNREACHABLE` |
+| `noisy_duplicate` | Same target as `repeated_anomaly`, plus noise: every `perception/ground_anomalies` message is published twice with the same `message_id` (the Ground Station must drop the copy), and one one-off reading `anomaly-0002` appears once and leaves the list after 6 s (`GHOST_DROP_S`) because it is never seen again. It gets no keep-out. | as `repeated_anomaly` |
+| `degraded_detector` | The detector is degraded while the rover is in the middle band of the field (40–60 % of its width, `DEGRADED_BAND`). `telemetry/status` health is `warning` with `DETECTOR_DEGRADED`; cells driven there are `degraded` (not valid evidence) and no anomaly is reported there. | `completed` / `partial`, `PARTIAL_UNSCANNED_OR_UNREACHABLE`, `detail` says how many m² need a rescan |
+| `localization_loss` | At 40 % progress (`LOC_LOSS_AT`) localization is lost for 15 s (`LOC_LOSS_S`, scaled by `--time-scale`): the rover holds position, publishes no pose, health `warning` with `LOCALIZATION_LOST`, no scanning; then it relocalizes, phase `replanning`, publishes `route_revision` + 1 and continues. | `completed` / `completed` |
+
+Reconnect and cancellation, the last two scenarios in `docs/07_ground_station/GROUND_SURVEY_UI.md`, need no flag: stop and restart `rover-mock` (retained messages, `tests/test_reconnect.py`) and `rover-mock-send stop` (`cancelled` / `cancelled`). All 8 listed scenarios are now covered (GS-FAKE-SCENARIOS-002).
 
 Completion rule (same as Gazebo `rover_survey` `coverage.completion`, GS-PARITY-LATENCY-001): when the route is used up, `completed` + `ALL_REACHABLE_CELLS_VISITED` only if no subarea was unreachable and unscanned reachable ground is at most 2 % of the reachable area; otherwise `partial` + `PARTIAL_UNSCANNED_OR_UNREACHABLE` with the reason in `detail`. Before this fix the Fake Rover said "all visited" with unscanned ground left (EXP_GCS_003 finding 1).
 

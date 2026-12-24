@@ -196,6 +196,13 @@ class MapProjection(Node):
         # used for new anchors (its heights are off by about the residual; a few such scans won the
         # lowest-voxel vote on the 25 deg down ramp and made it lethal). 0 = write every scan.
         self.anchor_write_max = float(param("anchor_write_max_m", 0.0))
+        # EXP_NAV_076: a registered scan is written at its own measured height (z_offset minus this scan's anchor
+        # residual), not at the gain-smoothed z_offset. z_offset still moves by anchor_gain. With the smoothed offset a
+        # scan was written off by (1 - gain) x its residual: GLIM's height swung +0.09 / -0.06 m on the 25 deg down
+        # ramp, scans up to 0.1 m off were written, the lowest return kept them and the ramp read 27-33 deg there
+        # (EXP_RELEASE_011 slopes, diag076 run 5: a too-steep strip on the ramp and the rover stuck at its foot).
+        self.anchor_write_aligned = bool(param("anchor_write_aligned", False))
+        self.write_shift = 0.0
         self.unregistered_skipped = 0
         self.ground_band = param("ground_band_m", 0.12)  # returns this close above the near lowest: ground
         self.z_offset = 0.0
@@ -223,6 +230,32 @@ class MapProjection(Node):
         # most this wide (th.narrow_pair_segments): offset clusters no row/column/diagonal joins (mountain run 10 of
         # EXP_NAV_053). 0 = off.
         self.narrow_pair_max_width = float(param("narrow_passage_pair_max_width_m", 0.0))
+        # EXP_NAV_071: an obstacle cell that is not standing (no returns in the obstacle band above its own lowest, as
+        # a trunk, pillar or box side has), lies level with free observed ground beside it and has a drop (a cell more
+        # than narrow_passage_edge_drop_m lower) within narrow_passage_edge_drop_radius_m does not end a closed
+        # opening: the side band
+        # of a ramp, plateau or pit edge, which the 2026-12-10 decision does not let bound an opening. It closed the
+        # 1.2 m middle of the plateau access ramp and cut the plateau off (EXP_RELEASE_009 battery c2, diagbat).
+        # Without the drop condition (EXP_NAV_069) pillar gaps on flat survey ground reopened. False: old behaviour.
+        self.narrow_standing_bounds = bool(param("narrow_passage_standing_bounds", False))
+        # EXP_NAV_073: the ramp surface beside a vertical side edge reads as obstacle band (its local ground is pulled
+        # down by the lower ground beside it); the 3 m plateau access ramp kept ~1.2 m and the padded body touched the
+        # band and stalled on the ramp (EXP_RELEASE_010 battery c1, diagbat d2). Such cells (not standing, within
+        # edge_band_radius_m of a rim more than edge_band_drop_m high, continuing free ground of at least
+        # edge_band_min_slope_deg within edge_band_level_m plus its slope) are ground on traversability
+        # (th.edge_band_cells). The rim stays lethal. False: old behaviour. Decision 2026-12-18.
+        self.edge_band_clear = bool(param("edge_band_clear", False))
+        self.edge_band_drop = float(param("edge_band_drop_m", 0.5))
+        self.edge_band_radius = max(0, int(round(param("edge_band_radius_m", 0.8) / self.res)))
+        self.edge_band_min_tan = math.tan(math.radians(float(param("edge_band_min_slope_deg", 5.0))))
+        self.edge_band_level = float(param("edge_band_level_m", 0.05))
+        self.edge_band_passes = int(param("edge_band_passes", 4))
+        # EXP_NAV_076: a band cell clears only where no observed neighbour differs from it by more than this (a rock
+        # or box face is no ramp surface); <= 0 turns the check off. Cleared cells are ground on /mapping/map too.
+        step_gate = float(param("edge_band_max_step_m", 0.0))
+        self.edge_band_max_step = step_gate if step_gate > 0.0 else math.inf
+        self.narrow_edge_drop_radius = max(0, int(round(param("narrow_passage_edge_drop_radius_m", 0.8) / self.res)))
+        self.narrow_edge_drop = float(param("narrow_passage_edge_drop_m", 0.5))
         # EXP_NAV_023 (owner 2026-12-08): extra lethal margin around negative hazards only (th.negative_margin);
         # 0 = off (old behaviour).
         self.negative_margin = float(param("negative_hazard_margin_m", 0.0))
@@ -375,17 +408,18 @@ class MapProjection(Node):
         xyz = xyz[kept]
         close = np.hypot(in_base[kept, 0], in_base[kept, 1]) <= self.step_range
         in_map = xyz @ map_from_sensor[:3, :3].T + map_from_sensor[:3, 3]
+        self.write_shift = 0.0
         if self.anchor_on and not self.register_height(in_map[close]):
             self.unregistered_skipped += 1
             self.get_logger().warn(f"scan not written: its height disagrees with the ground anchors by more than "
                                    f"{self.anchor_write_max:.2f} m ({self.unregistered_skipped} skipped so far)",
                                    throttle_duration_sec=5.0)
             return
-        in_map[:, 2] += self.z_offset
+        in_map[:, 2] += self.z_offset + self.write_shift
         if self.cover is not None:
             self.cover_scans += 1
             if self.cover_scans % self.cover_stride == 0:
-                sensor = map_from_sensor[:3, 3] + np.array([0.0, 0.0, self.z_offset])
+                sensor = map_from_sensor[:3, 3] + np.array([0.0, 0.0, self.z_offset + self.write_shift])
                 self.cover.add_scan(sensor, in_map, (bx, by, self.base_z))
 
         ix = np.floor((in_map[:, 0] - self.origin) / self.res).astype(int)
@@ -438,13 +472,15 @@ class MapProjection(Node):
                                            f"(adopted after {self.anchor_rejected} scans, {used} cells)")
                     step, self.anchor_rejected = -residual, 0
         self.z_offset += step
+        if self.anchor_write_aligned and residual is not None and abs(residual) <= self.anchor_max_jump:
+            self.write_shift = -residual - step  # written at z_offset - residual (before this step)
         if self.debug_dir:
             self.debug_registration.append((self.get_clock().now().nanoseconds * 1e-9, self.z_offset,
                                             np.nan if residual is None else residual, used))
         if self.anchor_write_max > 0 and residual is not None and abs(residual) > self.anchor_write_max:
             return False
         flat_sum, flat_n = self.anchor_sum.reshape(-1), self.anchor_n.reshape(-1)
-        flat_sum[ids[fresh]] += ground[fresh] + step
+        flat_sum[ids[fresh]] += ground[fresh] + step + self.write_shift
         flat_n[ids[fresh]] += 1
         return True
 
@@ -561,6 +597,24 @@ class MapProjection(Node):
         smooth = np.where(weight > 0.2, mean / np.maximum(weight, 1e-6), np.nan)
         gy, gx = np.gradient(smooth, self.res)
         slope = np.arctan(np.hypot(np.nan_to_num(gx), np.nan_to_num(gy)))
+        edge_band = np.zeros(obstacle.shape, dtype=bool)
+        if self.edge_band_clear:
+            # EXP_NAV_073: the ramp surface beside a vertical edge is ground (see __init__).
+            standing_e = self.confirmed(self.band_scans(np.where(np.isfinite(lowest), lowest, np.nan),
+                                                        self.obstacle_min + span, self.obstacle_max))
+            tan_slope = np.tan(slope)
+            edge_band = th.edge_band_cells(lowest, obstacle & ~standing_e, ground_seen & (tan_slope >= self.edge_band_min_tan),
+                                           tan_slope, self.res, self.edge_band_drop, self.edge_band_radius,
+                                           self.edge_band_passes, self.edge_band_level, self.edge_band_max_step)
+            obstacle = obstacle & ~edge_band
+            ground_seen = ground_seen | edge_band
+            if edge_band.any():
+                # EXP_NAV_074: their own slope spans the drop beside them and made them too steep at the ramp crest
+                # (diagbat2 d2: the band turned from obstacle to too-steep); they take the ramp's slope, the least of
+                # the true ground cells within one ground window.
+                ramp_slope = minimum_filter(np.where(ground_seen & ~edge_band, slope, np.inf), size=self.ground_window,
+                                            mode="nearest")
+                slope = np.where(edge_band & np.isfinite(ramp_slope), ramp_slope, slope)
         # R16: the slope cost is scaled below 1 (lethal stays at max_slope): at full scale a 15 deg ramp
         # cost more than a few unknown cells and the planner went round it into an unseen wall
         # (EXP_TERRAIN_003 r3).
@@ -634,9 +688,12 @@ class MapProjection(Node):
             climbable = th.drains_to_ground(lowest, climbable, seen_map, self.max_step, self.climb_drain_steps,
                                             self.climb_drain_any_downhill, self.climb_drain_cone_deg,
                                             self.climb_drain_min_grade_deg, self.res)
-        traversability[obstacle_map & ~climbable] = 100
+        traversability[obstacle_map & ~climbable & ~edge_band] = 100
         # /mapping/map follows: a climbable slope is ground there too, so every mapped obstacle is lethal.
         occupancy[climbable] = 0
+        # ... and so is a cleared ramp edge band (EXP_NAV_076; EXP_RELEASE_011 test_sim_mapping found mapped
+        # obstacles that were not lethal).
+        occupancy[edge_band & obstacle_map] = 0
         cover_state = None
         if self.cover is not None:
             # Only cells made lethal by the obstacle band can open; steps, shadows and steep slopes stay lethal.
@@ -647,18 +704,26 @@ class MapProjection(Node):
             if self.uninspected_cost >= 0.0:
                 pending = (cover_state == th.PermeableCover.UNSEEN) | (cover_state == th.PermeableCover.UNDECIDED)
                 traversability[band_lethal & pending] = int(round(99 * self.uninspected_cost))
+        bounds = None
+        if self.narrow_standing_bounds:
+            # EXP_NAV_071: a non-standing band cell level with free observed ground beside it and near a drop (the
+            # side band of a ramp, plateau or pit edge) does not bound.
+            free = ground_seen & (traversability >= 0) & (traversability < 100)
+            edge_band = (~standing & th.level_with_free_ground(lowest, free, self.obstacle_min)
+                         & th.near_drop(lowest, self.narrow_edge_drop_radius, self.narrow_edge_drop))
+            bounds = ~edge_band
         if self.narrow_passage_max_width > 0.0:
             # EXP_NAV_053: an opening the padded body cannot follow is closed before the planner aims for it.
             # Observed ground only; ground the body has stood on stays open (it fits there). Only standing obstacles
             # (obstacle band, still lethal) bound an opening: ramp edges, shadows and pit margins do not, the slopes
             # ramp corridor narrows to 1.2 m between them and the rover drives it (EXP_NAV_053 offline check).
             narrow = th.narrow_passages(obstacle & (traversability >= 100), self.res, self.narrow_passage_max_width,
-                                        self.narrow_passage_min_cells)
+                                        self.narrow_passage_min_cells, bound=bounds)
             traversability[narrow & (traversability >= 0) & ~self.driven] = 100
         if self.narrow_pair_max_width > 0.0:
             # EXP_NAV_054: the same closure between offset clusters (closest-cell segment), same bounds and exceptions.
             pair = th.narrow_pair_segments(obstacle & (traversability >= 100), self.res, self.narrow_pair_max_width,
-                                           self.narrow_passage_min_cells)
+                                           self.narrow_passage_min_cells, bound=bounds)
             traversability[pair & (traversability >= 0) & ~self.driven] = 100
         if self.clear_own_margin >= 0.0 and self.base_pose is not None:
             th.release_own_footprint(traversability, self.cx, self.cy, self.base_pose, self.self_box_min[:2],

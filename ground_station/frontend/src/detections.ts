@@ -5,6 +5,9 @@
 //   field a real bag must not look like our test object. In a simulated run
 //   (Fake / Gazebo) the label adds "(test işaret nesnesi)", because there the bag
 //   is our harmless marker. It is never called a mine or a hazard on screen.
+// - dog is "Köpek", its own "animal" kind (İlker adds the class to the model; the
+//   schema's class_id is free text, so nothing else changes). Added before the model
+//   has it, so the first real detection is already labelled (GS-DOG-LABEL-001).
 // - An empty list is valid and means "şu an tespit yok".
 // - The model can be wrong for a single frame (the sample has one truck that
 //   is not in the scene). An object counts as "doğrulandı" only when its class
@@ -17,13 +20,14 @@ export const CONFIRM_FRAMES = 3;
 export const CONFIRM_MIN = 2;
 export const DETECTIONS_STALE_MS = 3000; // no message for 3 s -> "yayın yok"
 
-export type ClassKind = "person" | "vehicle" | "marker" | "unknown";
+export type ClassKind = "person" | "animal" | "vehicle" | "marker" | "unknown";
 
 export const CLASS_INFO: Record<string, { label: string; kind: ClassKind }> = {
   person: { label: "İnsan", kind: "person" },
   car: { label: "Araba", kind: "vehicle" },
   truck: { label: "Kamyon", kind: "vehicle" },
   backpack: { label: "Sırt çantası", kind: "marker" },
+  dog: { label: "Köpek", kind: "animal" },
 };
 
 export function classInfo(classId: string): { label: string; kind: ClassKind } {

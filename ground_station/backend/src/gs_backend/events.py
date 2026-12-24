@@ -9,6 +9,8 @@ an event; only *changes* are, so the list stays readable during a long run.
   so it is the evidence after a field test. A write error never stops the backend.
   On start the last events in the file are read back, so after a backend
   restart the screen still shows what happened before it (ids keep counting).
+  With a mission database (store.py) every event is also written there, so a
+  mission report finds its events even when they are older than the last 500.
 - RoverWatch turns accepted/rejected rover messages and the clock into events
   (state changes, silence, rejected messages). `tick()` is called once a second.
 
@@ -27,7 +29,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from .failures import failure_text
+from .failures import failure_text, fault_text
+from .store import MissionStore
 from .gnss import gnss_guard
 
 log = logging.getLogger("gs_backend.events")
@@ -69,8 +72,10 @@ class EventLog:
         size: int = 500,
         path: Path | None = None,
         clock: Callable[[], float] = time.time,
+        store: MissionStore | None = None,
     ):
         self.path = path
+        self.store = store
         self.clock = clock
         self._events: deque[dict] = deque(maxlen=size)
         self._next_id = 1
@@ -84,6 +89,9 @@ class EventLog:
         self.gateway_kind = ""
         self.runtime_mode: str | None = None
         self._load_previous()
+        if store is not None:
+            # The database may know more events than the file (e.g. the file was deleted).
+            self._next_id = max(self._next_id, store.last_event_id() + 1)
 
     def _load_previous(self) -> None:
         """Read the tail of the file from earlier runs; a broken line is skipped."""
@@ -126,6 +134,8 @@ class EventLog:
             self._next_id += 1
             self._events.append(event)
             self._write(event)
+            if self.store is not None:
+                self.store.add_event(event)
         log.log(logging.WARNING if level != "info" else logging.INFO, "event %s: %s", kind, text)
         for listener in self.listeners:
             listener(event)
@@ -242,6 +252,23 @@ class RoverWatch:
         self._gnss_warned = False  # one "absolute position blocked" warning per data streak
         # mission_id -> {anomaly_id: (confidence, listed)}; points are never forgotten (W07)
         self._anomalies: dict[str, dict[str, tuple[float, bool]]] = {}
+
+    def remember(self, records: list[dict]) -> None:
+        """GS-MISSION-DB-001: after a restart, start from what the database already knows
+        (state.restored_records), so the rover's retained messages about an old mission
+        (same state, same survey phase, same points) do not log the same changes twice."""
+        with self._lock:
+            for r in records:
+                mid = r["mission"]["mission_id"]
+                if r["mission"].get("state"):
+                    self._mission_state[mid] = r["mission"]["state"]
+                if r.get("survey"):
+                    d = r["survey"]["data"]
+                    self._survey[mid] = (d["phase"], int(d.get("suspected_hazard_count", 0)))
+                if r.get("anomalies"):
+                    self._anomalies[mid] = {
+                        a["anomaly_id"]: (float(a["confidence"]), a.get("listed", True)) for a in r["anomalies"]
+                    }
 
     # ---- messages ------------------------------------------------------------
 
@@ -379,7 +406,7 @@ class RoverWatch:
         state, health = now
         text = f"Rover durumu: {OPERATING_STATES.get(state, state)}, sağlık {HEALTH.get(health, health)}"
         if data.get("fault_codes"):
-            text += f" ({', '.join(data['fault_codes'])})"
+            text += f": {'; '.join(fault_text(c) for c in data['fault_codes'])}"
         level = "error" if state == "fault" or health == "error" else "warn" if health == "warning" else "info"
         self.events.add("rover_status", text, category="data", level=level)
 
