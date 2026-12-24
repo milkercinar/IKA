@@ -1,5 +1,12 @@
 # Worklog - Rover Core
 
+## 2026-12-24 03:58 – 05:24 - DD provaları (12/12)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_dd.sh`: dd1–dd4 `GUI=1 WORLD=survey tarama` 2/2 ×4 (Nav2 12 s, küme 1, ret 0, tarama 244,0–280,1 s), dd5–dd12 `RETRY_WAIT=180 guvenli` 4/4 ×8 (Nav2 15 s; çukur ≥ 3,88 m, hendek ≥ 2,83 m, en uzun adım 136,6 s, 1 s düşüş ≤ 0,06 m, ret 0). 03:58–05:23. dd2–dd12 videoları silindi, dd1 yedek olarak kaldı. Son 90 dakikada 5 MB'tan büyük yeni dosya yok (disk kayması küçük); disk 2,8 GB boş.
+- `sunum/batch_ee.sh` (ön kayıt 05:24) başladı.
+
 ## 2026-12-24 02:34 – 03:58 - CC provaları (12/12); yedek video denetimi
 
 - İnsan sorumlu: Oğuzhan Elmas

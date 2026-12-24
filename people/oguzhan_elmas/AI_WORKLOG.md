@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 03:58 – 05:24 - Gazebo pencereli tarama ilk kez denendi: provalar 12/12
+
+- Kayıt durumu: DONE (bu adım); EE provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; kod değişmedi.
+- Başlangıç durumu: canlı tur 62/62, gösterim taraması 19/19; Gazebo pencereli tarama hiç denenmemişti.
+- Ayrıntılı yapılanlar:
+  - Gazebo penceresi açıkken alan taraması 4/4 geçti (her birinde 1 şüpheli küme). Canlı tur 8/8 geçti.
+  - Toplam: canlı tur **70/70**, gösterim taraması **23/23**; yeniden deneme hiç gerekmedi. Hendeğe en yakın geçiş 2,83 m oldu (şimdiye kadarki en yakın, sınır 0,81 m).
+  - Gazebo pencereli taramanın videosu (`prova/dd1`) yedek olarak saklandı.
+  - Sonraki seri EE: Gazebo penceresi baştan sona açık, canlı tur ×8 + tarama ×4.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/batch_ee.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: DD 12/12; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yok (bu adım için).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 2,8 GB boş).
+- Açık riskler ve TBD: disk az; yedekler yalnız bu dizüstünde.
+- Sonraki adım: EE sonucu; 25 Aralık prova seti.
+
 ## 2026-12-24 02:34 – 03:58 - Provalar 12/12; yedek videolar denetlendi
 
 - Kayıt durumu: DONE (bu adım); DD provaları koşuyor.
