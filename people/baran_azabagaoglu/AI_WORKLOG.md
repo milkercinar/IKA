@@ -4,6 +4,81 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-08 19:20 +03 — AI-GROUND-003 — PR #47 review düzeltmeleri: `rover_ground_anomaly` paketi ve gecikmeli TF kuyruğu (MVP B4)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Baran Azabağaoğlu
+- İşi yapan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Baran'ın "başlayalım" onayıyla İlker'in PR #47 üzerindeki 2 engelleyici inceleme maddesini (1: `rover_perception`'ın `ika-dev-ai`'da kırılması, 2: canlı Gazebo'da TF `extrapolation into the future` düşüşleri) çözmek ve dalı güncel `origin/develop` (`b497d03`) ile senkronize etmek.
+- Başlangıç durumu: PR #47 OPEN ve `changes requested` durumundaydı; `rover_perception`'a eklenen `rover_interfaces` bağımlılığı `ika-dev-ai` imajını kırıyor, tek thread'li `lookup_transform` canlı Gazebo'da okumaların düşmesine yol açıyordu.
+- Ayrıntılı yapılanlar:
+  - `origin/develop` (`b497d03`) merge edildi; `workspaces/ai_perception/WORKLOG.md` çakışması çözüldü.
+  - `ros2_ws/src/rover_perception/` `origin/develop` haline geri döndürüldü (`rover_interfaces` bağımlılığı kaldırıldı).
+  - Yeni `ros2_ws/src/rover_ground_anomaly/` paketi (`package.xml`, `CMakeLists.txt`, `README.md`, `rover_ground_anomaly/ground_clustering.py`, `scripts/ground_anomaly_node.py`, `config/ground_anomaly_node.yaml`, `launch/ground_anomalies.launch.py`, `test/test_ground_{clustering,anomaly_node}.py`) oluşturuldu.
+  - `ai/eval/ground_clustering.py` sarmalayıcısı `rover_ground_anomaly.ground_clustering` modülüne yönlendirildi.
+  - `ground_anomaly_node.py` içinde `TransformListener(..., spin_thread=True)` ve 20 ms periyotlu engellemesiz bekleyen okuma kuyruğu (`tf_wait_timeout_s=0.5`, `max_pending_readings=200`) uygulandı.
+  - `test/test_ground_anomaly_node.py` içine dinamik `/tf`'yi okumadan 20 ms sonra yayınlayan `test_ground_anomaly_node_delayed_tf` sözleşme testi eklendi.
+  - `workspaces/ai_perception/HANDOFF.md` içinde `duplicate_cluster_ratio <= 0.10` hedefinin B5 ölçümünden önce belirlendiği not edildi.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ros2_ws/src/rover_ground_anomaly/*` (yeni paket)
+  - `ros2_ws/src/rover_perception/*` (`origin/develop` haline döndürüldü)
+  - `ai/eval/ground_clustering.py`
+  - `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md`
+  - `people/baran_azabagaoglu/AI_WORKLOG.md`
+- Kararlar ve contract etkisi: none (ROS/MQTT/JSON contract değişmedi; yalnız paket sınırı `rover_perception` -> `rover_ground_anomaly` olarak ayrıldı).
+- Doğrulama:
+  - `test_ground_clustering.py`: 3/3 birim test geçti.
+  - `py_compile`: `ground_anomaly_node.py`, `ground_anomalies.launch.py`, `test_ground_anomaly_node.py` geçti.
+  - `eval_ground_anomaly_baseline.py --split val`: yeni paket üzerinden birebir aynı metrikleri üretti.
+  - `validate_repository.py`, `validate_person_history.py`, `validate_hardware_state.py`: tam geçti.
+- Çalıştırılmayanlar: Jammy/Humble konteynerinde `colcon test --packages-select rover_ground_anomaly` (`test_ground_anomaly_node_delayed_tf` dahil) ve canlı Gazebo sürüş testi (Windows hostta ROS 2 yok).
+- Git teslimi: `feature/ai-ground-anomaly-node` dalına commitlenip `origin/feature/ai-ground-anomaly-node` üzerine pushlanıyor (PR #47).
+- Handoff ve bağımlılıklar: Mustafa İlker Çınar (PR #47 tekrar inceleme ve canlı Gazebo testi bekleniyor); Oğuzhan Elmas (R14 `rover_ground_anomaly` handoff'u güncellendi).
+- Açık riskler ve TBD: Canlı Gazebo'da gecikmeli TF kuyruğunun sim saati altında sıfır düşüşle anomali yayınladığının teyidi.
+- Sonraki adım: PR #47 onayı ve merge'i; ardından B5 canlı Gazebo testi.
+
+## 2026-11-27 20:55 +03 — AI-GROUND-003 — `/perception/ground_anomalies` ROS 2 node'u ve paylaşılan modül (MVP B4)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Baran Azabağaoğlu
+- İşi yapan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Baran'ın "b4 ile devam edelim" talimatıyla, PR #19'un `develop` (`e57a72e`) merge'i sonrasında Hat B MVP B4 adımını uygulamak: paylaşılan `rover_perception.ground_clustering` modülü, `/sensors/ground_detector/reading` → `/perception/ground_anomalies` ROS 2 düğümü, launch/config, birim/sözleşme testleri ve Oğuzhan R14 handoff'u.
+- Başlangıç durumu: PR #19 (`e57a72e`) `develop`a merge edilmişti; `ground_clustering.py` yalnız `ai/eval/` altında yaşıyordu ve `rover_survey/anomaly.py` içinde Oğuzhan'ın geçici R14 baseline stand-in'i çalışıyordu.
+- Ayrıntılı yapılanlar:
+  - `feature/ai-ground-anomaly-node` dalı `origin/develop` (`e57a72e`) üzerinden açıldı.
+  - `ros2_ws/src/rover_perception/rover_perception/ground_clustering.py` oluşturularak tek doğruluk kaynağı `rover_perception` altına taşındı; `ai/eval/ground_clustering.py` geriye dönük re-export sarmalayıcısına dönüştürüldü.
+  - Canlı akış için durumlu `IncrementalAnomalyTracker` sınıfı eklendi (kararlı `anom-####` kimlikleri, sinyal karesi ağırlıklı merkez, 2-sigma belirsizlik, `suspected_hazard` etiketi).
+  - `ros2_ws/src/rover_perception/scripts/ground_anomaly_node.py` yazıldı: `topic_contract.yaml` ve `qos_profiles.yaml` üzerinden `/sensors/ground_detector/reading` dinler, TF2 ile `map <- ground_detector_link` dönüşümünü yapar, `/perception/ground_anomalies` (`GroundAnomalyArray`, `frame_id: map`) yayınlar.
+  - `config/ground_anomaly_node.yaml`, `launch/ground_anomalies.launch.py`, `CMakeLists.txt` ve `package.xml` güncellendi.
+  - `test/test_ground_clustering.py` (3 birim test) ve `test/test_ground_anomaly_node.py` (in-process ROS 2 contract testi) eklendi.
+  - `workspaces/ai_perception/HANDOFF.md` üzerinden Oğuzhan'a R14 `rover_survey/anomaly.py` stand-in geçişi için handoff açıldı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ros2_ws/src/rover_perception/rover_perception/ground_clustering.py`
+  - `ros2_ws/src/rover_perception/scripts/ground_anomaly_node.py`
+  - `ros2_ws/src/rover_perception/config/ground_anomaly_node.yaml`
+  - `ros2_ws/src/rover_perception/launch/ground_anomalies.launch.py`
+  - `ros2_ws/src/rover_perception/test/test_ground_clustering.py`
+  - `ros2_ws/src/rover_perception/test/test_ground_anomaly_node.py`
+  - `ros2_ws/src/rover_perception/{CMakeLists.txt,package.xml}`
+  - `ai/eval/ground_clustering.py`
+  - `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md`
+  - `people/baran_azabagaoglu/AI_WORKLOG.md`
+- Kararlar ve contract etkisi: none (mevcut `GroundDetectorReading`, `GroundAnomalyArray`, `topic_contract.yaml` ve `qos_profiles.yaml` sözleşmelerini birebir uygular).
+- Doğrulama:
+  - `test_ground_clustering.py`: 3/3 test geçti (sağlık/kalite/eşik filtresi, tekil spike bastırma ve kararlı ID güncellemesi, `suspected_hazard` payload şema kontrolü).
+  - `py_compile`: `ground_anomaly_node.py`, `ground_anomalies.launch.py`, `test_ground_anomaly_node.py` geçti.
+  - `python ai/eval/eval_ground_anomaly_baseline.py --split val` (exit 0; re-export sarmalayıcısı ile aynı metrikler).
+  - `python interfaces/tests/validate_repository.py` (exit 0; 115 JSON, 52 YAML, 16 XML, 524 link).
+  - `python interfaces/tests/validate_person_history.py` (exit 0; 9 profil).
+  - `python interfaces/tests/validate_hardware_state.py` (exit 0).
+- Çalıştırılmayanlar: Jammy/Humble ROS 2 konteynerinde `colcon build/test`, `test_ground_anomaly_node.py` (`rclpy` Windows hostta kurulu değil) ve Gazebo R3/R14 canlı testi (B5 adımı).
+- Git teslimi: `feature/ai-ground-anomaly-node` dalı commitlenip GitHub'a pushlanıyor ve PR açılıyor.
+- Handoff ve bağımlılıklar: Oğuzhan Elmas (`HANDOFF.md`: B4 `/perception/ground_anomalies` düğümü `rover_survey/anomaly.py` stand-in'inin yerini almaya hazır; `rover_bringup` ve `colcon test` doğrulaması B5'te).
+- Açık riskler ve TBD: Çoklu hat geçişinde 0.50 m şerit aralığı nedeniyle oluşan mükerrer kümeler için B5'te canlı Gazebo üzerinde `duplicate_cluster_ratio <= 0.10` doğrulaması yapılacak.
+- Sonraki adım: B4 PR'ının merge edilmesi ve Jammy/Humble konteynerinde B5 Gazebo canlı sentetik dedektör + R14 keep-out testi.
+
 ## 2026-11-27 20:20 +03 — AI-GROUND-002 — PR #19 review düzeltmeleri ve origin/develop senkronizasyonu (MVP B3)
 
 - Kayıt durumu: COMPLETED

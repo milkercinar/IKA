@@ -55,6 +55,18 @@
 - Kabul ölçütü: Oğuzhan native makinede `ai` ↔ host ROS'u doğrular; anahtar listesi P1'e alınır.
 - Sonraki adım: P1 iskeleti gelince AI değerleri `common/sim/real`'e taşınır ve TBD kapısı testlerle eklenir.
 
+### 2026-11-27 - B4 `/perception/ground_anomalies` ROS 2 node'u hazır -> Rover Core (R14 stand-in geçişi)
+
+- Status: OPEN
+- Gönderen: Baran Azabağaoğlu (Hat B, `AI-GROUND-003`)
+- Beklenen alıcı: Oğuzhan Elmas (Rover Core, R14 `rover_hazard` / `rover_survey`)
+- Görev sahibi: Baran Azabağaoğlu (node), Oğuzhan Elmas (bringup/entegre kabul)
+- İstenen eylem veya karar: Ayrı `rover_ground_anomaly` paketinde (`ros2_ws/src/rover_ground_anomaly/`) yer alan `ground_anomaly_node.py` (`launch/ground_anomalies.launch.py`, `config/ground_anomaly_node.yaml`) `/sensors/ground_detector/reading` dinleyip TF2 (`map <- ground_detector_link`, `spin_thread=True` + gecikmeli TF kuyruğu) ile `/perception/ground_anomalies` (`GroundAnomalyArray`) yayınlar. `rover_survey/anomaly.py` içindeki geçici `anomaly_baseline` stand-in'inin kapatılıp B4 düğümünün R14 keep-out zincirine bağlanması için Jammy/Humble konteynerinde `colcon build/test` ve B5 Gazebo canlı denemesi beklenmektedir.
+- İlgili model/dataset/config/interface: `ros2_ws/src/rover_ground_anomaly/scripts/ground_anomaly_node.py`, `ros2_ws/src/rover_ground_anomaly/rover_ground_anomaly/ground_clustering.py`, `ros2_ws/src/rover_ground_anomaly/launch/ground_anomalies.launch.py`, `ros2_ws/src/rover_survey/rover_survey/anomaly.py`, `compatibility/topic_contract.yaml`.
+- Mevcut doğrulama: `test_ground_clustering.py` (3/3), `py_compile`, `eval_ground_anomaly_baseline.py --split val`, `validate_repository.py`, `validate_person_history.py` geçti; ROS 2 Humble konteyner (`test_ground_anomaly_node.py` + gecikmeli TF testi, `colcon test`) ve canlı Gazebo doğrulaması tekrarlanacak.
+- Kabul ölçütü: Gazebo'da `anomaly_baseline:=false` + `ros2 launch rover_ground_anomaly ground_anomalies.launch.py use_sim_time:=true` ile R14 `hazard_zone_manager` keep-out üretir. `duplicate_cluster_ratio <= 0.10` hedefi, `EXP_GROUND_001` offline gözleminden sonra ancak B5 canlı Gazebo ölçümünden **önce** (ön-kayıtlı hedef olarak) belirlenmiştir.
+- Sonraki adım: PR #47 review onayı ve merge sonrası Jammy/Humble konteynerinde B5 canlı Gazebo testi.
+
 ### 2026-11-25 - Algılama nodları rover akışında çalışmıyor: başlatma, model dosyası ve imaj kararı (R11/R15 öncesi)
 
 - Status: CLOSED (2026-11-26; İlker tarafı uygulandı ve doğrulandı)

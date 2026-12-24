@@ -25,15 +25,15 @@ Status: ACTIVE
 
 Status: ACTIVE
 
-- Son güncelleme: 2026-11-27
+- Son güncelleme: 2026-12-08
 - Görev sahibi: Baran Azabağaoğlu
 - Çalışan AI/kişi: ekip, Baran'ın talebi ve onayıyla
-- Görev kimliği: AI-GROUND-002 (MVP B3)
-- Branch: `feature/ai-ground-anomaly-baseline`
-- Amaç: Deterministik zemin anomalisi filtreleme ve uzamsal-zamansal kümeleme baseline algoritması ve değerlendirme çerçevesi (`EXP_GROUND_001`).
-- Ortak bileşen: Yok (bu görev yalnız Hat B zemin anomalisi filtreleme/kümeleme algoritması ve deney çıktısını kapsar).
-- Planlanan dosyalar: `ai/eval/ground_clustering.py`, `ai/eval/eval_ground_anomaly_baseline.py`, `ai/experiments/EXP_GROUND_001/*`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `people/baran_azabagaoglu/AI_WORKLOG.md`.
-- Mevcut kontrol noktası: PR #19 review maddeleri (1–8) ve `origin/develop` merge çakışmaları çözüldü; PR #19 merge'e hazır.
-- Son doğrulama: 2026-11-27 `eval_ground_anomaly_baseline.py --split all`, `--data-root`, `validate_repository.py` (115 JSON, 51 YAML, 16 XML, 527 link), `validate_person_history.py`, `validate_hardware_state.py` tam geçti.
-- Sonraki adım: PR #19'un `develop`a merge edilmesi; ardından B4 `/perception/ground_anomalies` ROS 2 node'u (`rover_perception`) ve Oğuzhan R14 handoff'u.
-- Çakışma kontrolü: `origin/develop` (`3d95ec3`) ile senkronize; dosya çakışması yok.
+- Görev kimliği: AI-GROUND-003 (MVP B4)
+- Branch: `feature/ai-ground-anomaly-node`
+- Amaç: Ayrı `rover_ground_anomaly` paketi içinde paylaşılan `ground_clustering` modülü, `/sensors/ground_detector/reading` → `/perception/ground_anomalies` ROS 2 düğümü (`ground_anomaly_node.py`), TF kuyruk/thread düzeltmesi, launch/config ve sözleşme testleri.
+- Ortak bileşen: Yok (`rover_perception` paketine dokunulmadı; yeni `rover_ground_anomaly` paketi ayrıldı).
+- Planlanan dosyalar: `ros2_ws/src/rover_ground_anomaly/*`, `ai/eval/ground_clustering.py`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md`, `people/baran_azabagaoglu/AI_WORKLOG.md`.
+- Mevcut kontrol noktası: İlker'in PR #47 review maddeleri (1: ayrı `rover_ground_anomaly` paketi, 2: `spin_thread=True` + gecikmeli TF kuyruğu ve testi, 3: `origin/develop` senkronizasyonu) tamamlandı; yeniden incelemeye hazır.
+- Son doğrulama: 2026-12-08 `test_ground_clustering.py` (3/3), `py_compile`, `eval_ground_anomaly_baseline.py --split val`, `validate_repository.py`, `validate_person_history.py`, `validate_hardware_state.py` tam geçti; ROS 2 Humble/Gazebo canlı doğrulaması konteynerde tekrarlanacak.
+- Sonraki adım: PR #47'nin İlker tarafından canlı Gazebo'da tekrar denenip onaylanması ve `develop`a merge edilmesi; ardından B5.
+- Çakışma kontrolü: `origin/develop` (`b497d03`) ile senkronize; `rover_perception` dokunulmamış.
