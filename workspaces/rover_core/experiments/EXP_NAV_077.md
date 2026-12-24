@@ -59,4 +59,20 @@
 
 ## Sonuç
 
-(koşudan sonra)
+**Düştü (B, hendek).** Koşu 2026-12-20 20:26'da başladı, B 2026-12-21 01:46'da bitti. Aday `develop`'a alınmadı.
+
+- **M:** `test_sim_mapping` 5/5, "ölümcül değil" satırı 0; `slopes` **10/10**.
+  - e bitişleri 3.69–4.16 m (sınır 4.5).
+  - İleri kaçış 6 koşuda çalıştı; koridor ve doğu köşesi takılması görülmedi.
+- **S:** 3/3; "collision ahead" 10/13/16.
+- **E:** G1 18/18, G2 9/9, G3 ve L1 geçti (PASS). Rampa sondası 12/12 + ev.
+- **B:**
+  - `mountain` 10/10, `negative` 5/5, `hazard_approach` 3/3, `test_sim_hazard` `PASSED`, `ramp_over` 2/2;
+  - **`ditch` zarfla 0/3** (ölçüt ≥ 2/3): x−137 = 2.15 / 6.67 / 7.19 (zarf 7.2–8.1).
+- **Hendek nedeni:**
+  - Koşu 2 ve 3'te araç kenara eskisi gibi yaklaştı (gerçek x 7.94 / 7.96). Sonra hedefin ötesine hiç yol bulunamadığı için her kurtarma turunda EscapeBackUp 0.3 m geri gitti; araç 7.37–7.46'ya çekildi ve yeniden ilerlemedi.
+  - EXP_NAV_075 ve v08'de aynı geri kaçışlar `rover_vehicle`'ın "mapped obstacle behind" kapısıyla ya da EscapeBackUp'ın kendi denetimiyle reddediliyordu; araç 7.7–7.9'da kalıyordu.
+  - Bu adayda arkadaki sahte hücre yok (yükseklik yazımı düzeldi), bu yüzden geri kaçış artık başarılı. `a_lane_end` sırasında ileri kaçış çalışmadı.
+  - Koşu 1: başlangıçta harita konumu ~0.96 m kaymış (en büyük hata 1.35 m). Aynı tür daha önce `ditch067/b062_l3`'te görüldü; aday kodu konumlamaya dokunmuyor. Koşu 2 ve 3 tek başına ölçütü düşürüyor.
+- **A:** B düştüğü için zaman kazanmak üzere durduruldu (sonuç yazılmadı).
+- **Sonraki:** EXP_NAV_078. Kaçış, araç son kaçıştan beri ilerlemediyse tekrarlanmaz.

@@ -1,0 +1,16 @@
+# Training input for EXP_AI_013 (built by ai/datasets/tools/export_rfdetr_mix.py). EXP_AI_008 mix plus
+# dataset_v0.3 (natural terrain) train/val; same v0.1 photo subset seed so the photo part is unchanged.
+name: exp_ai_013_v03_v02_plus_v01subset
+seed: 20261105
+output_dir: experiments/EXP_AI_013/rfdetr_mix
+folders:
+  train:
+    - {definition: ai/datasets/dataset_v0.3, split: train, take: all}
+    - {definition: ai/datasets/dataset_v0.2, split: train, take: all}
+    - {definition: ai/datasets/dataset_v0.1, split: train, take: 2000}
+  valid:
+    - {definition: ai/datasets/dataset_v0.3, split: val, take: all}
+    - {definition: ai/datasets/dataset_v0.2, split: val, take: all}
+    - {definition: ai/datasets/dataset_v0.1, split: val, take: 200}
+  test:
+    - {definition: ai/datasets/dataset_v0.3, split: test, take: all}

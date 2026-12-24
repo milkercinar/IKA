@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-22 — GS-ANY-COMPUTER-001 — Ground Station her bilgisayarda tek komutla açılır ve test edilir
+
+- Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Araçları, testi ve belgeleri Zeynep Çakır yazdı (develop 3934f17 üstünde). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep 2026-12-22: 28 Aralık sunumu Oğuzhan'ın bilgisayarında yapılacak; "testleri çalışmayı her bilgisayarda olacak şekilde yapalım", en geç 3 günde bitsin.
+- Başlangıç durumu: Başlatma Mac'e özel (Terminal sekmeleri, `brew --prefix`); testler dört klasörde ayrı komutlar. `turan_day.py` Fake Rover ile denenince EXP_GCS_005 "14 rover messages never reached the WebSocket" ile KALDI.
+- Ayrıntılı yapılanlar: `ground_station/tools/gs_start.py`: denetim (uv, npm, .env, gateway dosyası örnekten), broker (yalnız Fake + 127.0.0.1, `mosquitto_dev.conf`), Fake Rover (`--sunum`: repeated_anomaly, 2x, RTK varsa), MediaMTX + sahte kamera (kuruluysa), backend (8000 açıksa yeniden kullanır), ekran (`npm ci` gerekirse), tarayıcı; Ctrl+C/kapatma yalnız kendi açtıklarını durdurur (POSIX süreç grubu, Windows `taskkill /T`). `ground_station/tools/gs_test.py`: 6 doğrulayıcı, Fake Rover pytest, backend pytest, vitest, build; özet tablo, `logs/gs_test/`. Hata: canlı 3B harita (`mapping_cloud`) tasarım gereği WebSocket'e gitmez (GET /api/map/live), parity aracı onu kayıp sayıyordu; `HTTP_ONLY_TOPICS` ile ayrı sayılır, test eklendi. Kılavuz: üç işletim sistemi kurulumu, "Kısa yol" tablosu; TURAN günü Gazebo açık herhangi bir makine. TESLIM H11 notu, FREEZE araç listesi.
+- Değiştirilen/oluşturulan dosyalar: ground_station/tools/gs_start.py, gs_test.py, gcs_latency.py; ground_station/backend/tests/test_gcs_latency.py; ground_station/KULLANIM_KILAVUZU.md, TESLIM.md, UI_CONTRACT_FREEZE.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Yalnız geliştirme araçları ve ölçüm aracının sayımı. MQTT 1.2.0, şemalar, HTTP/WS uçları değişmedi. Gazebo makinesinde ROS, Gazebo, Docker'a dokunulmaz; broker yalnız Fake modunda ve yerelde açılır.
+- Doğrulama: Bulut (Linux): `gs_test.py` 10/10 (backend 267, Fake Rover 50, ekran 149 + build); `gs_start.py --sunum` açıldı (gateway fake, RTK fixed), Ctrl+C ve SIGTERM ile hepsi kapandı; `turan_day.py` Fake Rover (repeated_anomaly) ile 6/6 GEÇTİ. Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Windows'ta deneme (Windows makine yok); Gazebo'da `turan_day.py` (Oğuzhan'ın bilgisayarında yapılacak).
+- Git teslimi: Branch feature/gs-any-computer; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan: sunum makinesinde `gs_start.py --gateway gazebo` ve `turan_day.py` için broker adresi + ROVER_ID.
+- Açık riskler ve TBD: Windows'ta ilk çalıştırma denenmedi. EXP_GCS_006 D5 şüpheli nokta ister: Gazebo dünyasında şüpheli işaret yoksa D5 KALDI yazar (araç hatası değil).
+- Sonraki adım: PR merge; Gazebo ölçümleri ve sunum provası (26–27 Aralık).
+
 ## 2026-12-17 — GS-HANDOFF-UPDATE-001 — Teslim paketi yazılım dondurmasından önce güncellendi
 
 - Kayıt durumu: REVIEW

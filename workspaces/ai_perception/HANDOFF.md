@@ -2,6 +2,19 @@
 
 ## Açık Teslimler
 
+
+### 2026-12-24 - İstek: Ground Station'daki "Köpek" (`dog`) etiketini kaldır -> Zeynep
+
+- Status: OPEN
+- Gönderen: Mustafa İlker Çınar (AI-W10-FREEZE-001; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Zeynep Çakır
+- Görev sahibi: Zeynep Çakır (`ground_station/`)
+- İstenen eylem veya karar: İlker'in 2026-12-24 kararı: modele hayvan sınıfı eklenmeyecek (MVP I12 plandan çıkarıldı). Dondurulan model yalnız `person`, `car`, `truck`, `backpack` gönderir; `dog` hiç gelmeyecek. GS-DOG-LABEL-001 ile eklenen `dog → "Köpek"` (`animal` türü) eşlemesinin ve testinin kaldırılması isteniyor. Bilinmeyen bir sınıf gelirse mevcut "(tanımsız sınıf)" davranışı yeterli.
+- İlgili model/dataset/config/interface: `ground_station/frontend/src/detections.ts` (`CLASS_INFO.dog`), `detections.test.ts` (GS-DOG-LABEL-001), `types.ts` yorum satırı; model kartı `ai/models/rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2.yaml` (`logit_index_to_class` dört sınıf). Şema değişmez.
+- Mevcut doğrulama: W10 dondurmasında (`develop` `3fc827e`) TURAN Ground ekranında yalnız İnsan ve Sırt çantası görüldü (`docs/06_ai_perception/W10_FREEZE.md`).
+- Kabul ölçütü: `dog` eşlemesi ve testi `develop`'tan kalkar; GS testleri geçer; Zeynep kaydına yazar.
+- Sonraki adım: Zeynep kaldırır ve bu kaydı kapatır.
+
 ### 2026-12-03 - Bilgi: `lidar_scan_container` kapanışta ara sıra çöküyor (SIGSEGV), `test_sim_colorized_points` "exit cleanly" kalıyor
 
 - Status: CLOSED (2026-12-14). Rover Core EXP_SHUTDOWN_001 ile düzeltti (`scan_container`: yürütücü önce yıkılıyor). İlker'in konteynerinde `develop` `8b6ed48` üzerinde 5/5 kapanış temiz (`_shared` HANDOFF 2026-12-04).

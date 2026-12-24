@@ -117,8 +117,9 @@ def detection_run(folder: Path, scenario: dict) -> dict:
         classes = rec["det_class"].tolist()
         scores = rec["det_score"].tolist()
         matched = set()
-        for cls, (x, y) in scenario["objects"].items():
-            ground = transform(world_to_base, np.array([[x, y, 0.0]]))[0]
+        for cls, obj in scenario["objects"].items():
+            x, y, gz = obj[0], obj[1], (obj[2] if len(obj) > 2 else 0.0)   # ground z on uneven terrain (EXP_AI_012)
+            ground = transform(world_to_base, np.array([[x, y, gz]]))[0]
             height = scenario["models"][cls]["height_m"]
             ends = np.array([ground, ground + [0, 0, height], ground + [0, 0, REFERENCE_HEIGHT_M[cls]]])
             uv, inside = project(transform(base_to_camera, ends), intr, 0.1)
@@ -149,10 +150,10 @@ def detection_run(folder: Path, scenario: dict) -> dict:
         false_alarms += [{"class": classes[i], "score": round(scores[i], 3), "scan": path.name}
                          for i in range(len(classes)) if i not in matched]
         if edge_cfg:
-            projected = {cls: projected_box(transform(world_to_base, np.array([[x, y, 0.0]]))[0],
+            projected = {cls: projected_box(transform(world_to_base, np.array([[o[0], o[1], o[2] if len(o) > 2 else 0.0]]))[0],
                                             scenario["models"][cls]["half_width_m"], scenario["models"][cls]["height_m"],
                                             base_to_camera, intr)
-                         for cls, (x, y) in scenario["objects"].items()}
+                         for cls, o in scenario["objects"].items()}
             edge_fa += [{**fa, "scan": path.name} for fa in edge_false_alarms(
                 boxes, classes, scores, projected, edge_cfg["min_inside_share"], intr.width, intr.height)]
     result = {"scans": len(files), "motion": motion(poses), "by_class": {},

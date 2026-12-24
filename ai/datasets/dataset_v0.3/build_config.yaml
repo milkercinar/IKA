@@ -1,0 +1,116 @@
+# Reproducible build parameters for dataset_v0.3 (Gazebo-rendered natural terrain, simulation only; MVP I22,
+# EXP_AI_012 decision rule). Run inside ika-dev-sim (ROS sourced), with the data root mounted:
+#   python3 ai/datasets/tools/build_natural_dataset.py render   ai/datasets/dataset_v0.3/build_config.yaml
+#   python3 ai/datasets/tools/build_natural_dataset.py assemble ai/datasets/dataset_v0.3/build_config.yaml
+dataset_version: dataset_v0.3
+seed: 20261214
+classes_file: metadata/classes.yaml
+licenses:
+  1: Creative Commons Zero v1.0 Universal
+  2: Creative Commons Attribution 4.0 International
+allowed_license_ids: [1, 2]
+# Test: only sim_pool_test models (never rendered in train/val, as in v0.2) AND only test regions (terrains,
+# or the west half of the forest, never rendered for train/val). The test regions contain the three EXP_AI_012
+# scenes (hills, rocky, forest start).
+splits:
+  test:
+    from: sim_pool_test
+    images: 300
+  train_val:
+    from: sim_pool_train
+    total_images: 1200
+    val_images: 200
+output:
+  dataset_dir: datasets/dataset_v0.3   # relative to the data root (IKA_DATA_ROOT; /data/ika in the containers)
+  jpeg_quality: 95
+fuel_cache: fuel_cache
+# Rover Core's natural-terrain worlds, generated read-only at render time with their unmodified generator
+# (textured world for the image, manifest + height grids for placement). Config sha256 in stats.yaml.
+worlds:
+  nt1: {config: ros2_ws/src/rover_simulation/config/natural_terrain.yaml,
+        textured_sdf: natural_terrain_textured.sdf, manifest: natural_terrain_manifest.yaml}
+  nt2: {config: ros2_ws/src/rover_simulation/config/natural_terrain_2.yaml,
+        textured_sdf: natural_terrain_2_textured.sdf, manifest: natural_terrain_2_manifest.yaml}
+  nt3: {config: ros2_ws/src/rover_simulation/config/natural_terrain_3.yaml,
+        textured_sdf: natural_terrain_3_textured.sdf, manifest: natural_terrain_3_manifest.yaml}
+# Sampling regions: a square of half_m around the terrain origin (terrains are 90 m squares with a 14 m edge
+# taper), or explicit x_rel_m/y_rel_m. Scenes go round-robin over the entries, each repeated `weight` times.
+# The forest (160 trees, where EXP_AI_012 saw trunk false alarms) is the only dense wood: its east half is in
+# train/val (weight 2, more trunk negatives), its west half (EXP_AI_012 start at x = -22) in test, 8 m apart.
+# A train camera in the east half may still see west-half trees in the background (same tree meshes).
+regions:
+  sim_pool_train:
+    - {name: mountain, world: nt1, terrain: mountain, half_m: 31}
+    - {name: gullies, world: nt1, terrain: gullies, half_m: 31}
+    - {name: scree, world: nt2, terrain: scree, half_m: 31}
+    - {name: saddle, world: nt2, terrain: saddle, half_m: 31}
+    - {name: forest_east, world: nt2, terrain: forest, x_rel_m: [4, 31], y_rel_m: [-31, 31], weight: 2}
+    - {name: ridge, world: nt3, terrain: ridge, half_m: 31}
+    - {name: basin, world: nt3, terrain: basin, half_m: 31}
+    - {name: benches, world: nt3, terrain: benches, half_m: 31}
+  sim_pool_test:
+    - {name: hills, world: nt1, terrain: hills, half_m: 31}
+    - {name: rocky, world: nt1, terrain: rocky, half_m: 31}
+    - {name: forest_west, world: nt2, terrain: forest, x_rel_m: [-31, -4], y_rel_m: [-31, 31]}
+# Front camera as in dataset_v0.2 (config/simulation/sensor_models.yaml camera_front, simulation-only mount
+# 0.52 m). On a slope the camera takes the ground attitude under a vehicle-scale footprint (placeholder
+# length x width, not a measured vehicle) plus the v0.2 jitter; any heading. Positions steeper than the
+# limits are resampled (placeholders near the map's 27 deg lethal slope, not a vehicle capability).
+camera:
+  sensor_models: config/simulation/sensor_models.yaml
+  height_m: 0.52
+  footprint_m: [1.2, 0.9]
+  max_pitch_deg: 25
+  max_roll_deg: 20
+  pitch_stddev_deg: 2.0
+  roll_stddev_deg: 1.5
+  clearance_m: 1.0
+  update_rate_hz: 5
+chunks:
+  scenes_per_chunk: 100
+  sun_elevation_deg: [25, 75]
+scene:
+  objects_per_scene: [1, 5]
+  # Backpack up-weighted from v0.2's 0.10: it is the class EXP_AI_012 missed on natural terrain.
+  class_weights: {person: 0.35, car: 0.2, truck: 0.2, backpack: 0.25}
+  max_bearing_deg: 42
+  feature_margin_m: 0.3            # to manifest stones, boulders and tree trunks (pebbles ignored)
+  distance_m:
+    person: [3.0, 22.0]
+    car: [4.0, 20.0]
+    truck: [5.0, 22.0]
+    backpack: [2.5, 12.0]
+  footprint_radius_m:
+    person: 0.4
+    car: 2.2
+    truck: 3.0
+    backpack: 0.3
+  tilt_with_ground: [car, truck, backpack]
+  max_tilt_deg: 20
+  max_plane_residual_m: {car: 0.15, truck: 0.2, backpack: 0.05}
+  max_relief_m: {person: 0.15}
+  copies_per_model: 2
+  max_placement_attempts: 300
+  max_scene_attempts: 20
+labels:
+  min_box_width_px: 4
+  min_box_height_px: 8
+# Fuel models and pools unchanged from dataset_v0.2 (same pinned versions).
+models:
+  - {class_id: person, pool: sim_pool_train, owner: OpenRobotics, name: Standing person, version: 3, license_id: 1}
+  - {class_id: person, pool: sim_pool_train, owner: OpenRobotics, name: Walking person, version: 3, license_id: 1}
+  - {class_id: person, pool: sim_pool_train, owner: OpenRobotics, name: FemaleVisitor, version: 2, license_id: 2}
+  - {class_id: person, pool: sim_pool_train, owner: OpenRobotics, name: Scrubs, version: 2, license_id: 2}
+  - {class_id: person, pool: sim_pool_test, owner: OpenRobotics, name: Casual female, version: 4, license_id: 1}
+  - {class_id: person, pool: sim_pool_test, owner: OpenRobotics, name: Nurse, version: 2, license_id: 2}
+  - {class_id: car, pool: sim_pool_train, owner: OpenRobotics, name: SUV, version: 4, license_id: 1}
+  - {class_id: car, pool: sim_pool_train, owner: OpenRobotics, name: Hatchback, version: 3, license_id: 1}
+  - {class_id: car, pool: sim_pool_test, owner: OpenRobotics, name: Prius Hybrid, version: 3, license_id: 1}
+  - {class_id: truck, pool: sim_pool_train, owner: OpenRobotics, name: Pickup, version: 4, license_id: 1}
+  - {class_id: truck, pool: sim_pool_train, owner: OpenRobotics, name: TruckBox, version: 2, license_id: 2}
+  - {class_id: truck, pool: sim_pool_test, owner: OpenRobotics, name: Fire truck, version: 3, license_id: 1}
+  - {class_id: truck, pool: sim_pool_test, owner: OpenRobotics, name: TruckDelivery, version: 2, license_id: 2}
+  - {class_id: backpack, pool: sim_pool_train, owner: OpenRobotics, name: Backpack, version: 3, license_id: 1}
+  - {class_id: backpack, pool: sim_pool_train, owner: GoogleResearch, name: Jansport_School_Backpack_Blue_Streak, version: 1, license_id: 2}
+  - {class_id: backpack, pool: sim_pool_test, owner: OpenRobotics, name: JanSport Backpack Red, version: 6, license_id: 1}
+  - {class_id: backpack, pool: sim_pool_test, owner: GoogleResearch, name: Olive_Kids_Trains_Planes_Trucks_Bogo_Backpack, version: 1, license_id: 2}
