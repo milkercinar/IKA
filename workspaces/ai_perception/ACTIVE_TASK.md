@@ -9,7 +9,7 @@ Status: ACTIVE
 - Son güncelleme: 2026-12-24
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip
-- Görev kimliği: AI-W10-FREEZE-001 tamamlandı (MVP I19, `develop` `3fc827e` dondurma). Sıradaki: I20 zemin türü (Ocak); I12 kararı İlker'de.
+- Görev kimliği: AI-W10-FREEZE-001 tamamlandı (MVP I19, `develop` `3fc827e` dondurma). Sıradaki: I20 zemin türü (Ocak). I12 hayvan sınıfları İlker kararıyla kaldırıldı; Zeynep'e etiket kaldırma isteği HANDOFF'ta.
 - Branch: `feature/ai-i19-w10-freeze`
 - Amaç: W10 dondurma kaydı: [W10_FREEZE.md](../../docs/06_ai_perception/W10_FREEZE.md).
 - Ortak bileşen: None (`docs/06_ai_perception/`).

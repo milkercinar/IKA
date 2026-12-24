@@ -19,7 +19,10 @@ def test_payload_matches_schema():
     payload = detection_payload([("person", 0.951, 640.0, 360.0, 120.0, 280.0), ("backpack", 0.92, 1.0, 2.0, 3.0, 4.0)],
                                 1280, 720, "model-x", "dataset_v0.2", "ika-dev-ilker", WHEN)
     schema = json.loads((ROOT / "interfaces/schemas/perception_detections.schema.json").read_text(encoding="utf-8"))
-    validator = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
+    # jsonschema 3.2 (ROS Humble / ika-dev-sim) has no Draft202012Validator; fall back to Draft 7 as
+    # rover_gateway/contract.py does (the schema uses no 2020-12-only keyword).
+    validator_class = getattr(jsonschema, "Draft202012Validator", None) or jsonschema.Draft7Validator
+    validator = validator_class(schema, format_checker=jsonschema.FormatChecker())
     assert not list(validator.iter_errors(payload))
     assert payload["timestamp"] == "2026-11-25T12:00:00.000Z"
     assert payload["data"]["detections"][0]["bbox_px"] == {"center_x": 640.0, "center_y": 360.0, "width": 120.0, "height": 280.0}

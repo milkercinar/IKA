@@ -3,6 +3,11 @@
 
 
 
+## 2026-12-24 - AI-FULLTEST-001 dondurma sonrası tüm testler
+
+- 13 paket derlendi; 12 paket hatasız; `rover_bringup` 33 testten 26 ilk koşuda, Gateway 4/4 aracıyla yeniden koşuda geçti; kalan terrain hataları Rover Core'un bilinen sınırda testleri (`hazard_approach` tek başına 2/2, `natural` hills değişken, `tall_grass` keşif, `ditch` zarfla geçti).
+- `test_ground_station_sample.py` jsonschema 3.2 uyumu (Draft 7'ye geri düşer). GS: backend 262 + 4 atlandı, frontend 149/149.
+
 ## 2026-12-24 - AI-W10-FREEZE-001 W10 dondurması (MVP I19 DONE)
 
 - Dondurma noktası `develop` `3fc827e`; model `rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2` (sha256 `3d5ab2c9…`, eşik 0.40); veri v0.1/v0.2/v0.3. Kayıt: `docs/06_ai_perception/W10_FREEZE.md`.

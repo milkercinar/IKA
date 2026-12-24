@@ -85,10 +85,10 @@ The frozen report is [AI_METRICS_REPORT_W09.md](AI_METRICS_REPORT_W09.md) (all E
 ## 7. Known limits at the freeze
 
 - Simulation and internet photos only; one laptop; no Jetson timing (I7 is gated).
-- Only four classes. An unknown upright object can be reported as `person`: a toy dog model was reported as `person` in Gazebo (exploratory). The Ground Station has a `Köpek` label (PR #77), but the frozen model has no dog class (MVP I12).
+- Only four classes. An unknown upright object can be reported as `person`: a toy dog model was reported as `person` in Gazebo (exploratory, AI-PROBE-001). Animal classes are not planned (owner decision 2026-12-24); the Ground Station's `Köpek` label is asked to be removed.
 - Natural terrain: one backpack pose per terrain was missed in EXP_AI_012; tree trunks gave `person` false alarms in the forest. EXP_AI_013 tried retraining and was not adopted.
 - Colorized cloud transport to the Ground Station is not defined (TBD).
 
 ## 8. After the freeze
 
-Open, by owner decision: terrain classes from the camera (I20, GOOSE, January), animal classes (I12), a new natural-terrain training attempt. Each one gets a new pre-registered experiment and, if adopted, a new model card and `ai-models-v2`.
+Open, by owner decision: terrain classes from the camera (I20, GOOSE, January), a new natural-terrain training attempt. Each one gets a new pre-registered experiment and, if adopted, a new model card and `ai-models-v2`.
