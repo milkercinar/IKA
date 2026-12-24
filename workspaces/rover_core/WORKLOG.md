@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-24 19:13 – 22:25 - JJ: 30 dk boşta bekleme 4/4; kod dondurma; KK ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_jj.sh` (ön kayıt 19:12): jj1–jj4 `rehearse_idle.sh IDLE=1800` 4/4 (çukur ≥ 3,97 m, hendek ≥ 3,20 m, en uzun adım 140,9 s, düşüş ≤ 0,06 m, hedefe kalan ≤ 0,45 m; `free -m` kullanılan bellek boşta −48…+232 MB); jj5–jj8 `RETRY_WAIT=180 guvenli` 4/4 (çukur ≥ 3,89 m, hendek ≥ 3,12 m, en uzun adım 134,8 s); jj9–jj10 `WORLD=survey tarama` 2/2 (küme 1). Yeniden deneme 0, "restarting once" yok, Gazebo kapanışı 1 s. 19:12–22:23.
+- Kılavuz: "Önceden açmak" maddesi (30 dk), jj satırı, 117/117.
+- Kod dondurma 22:24: `sim-v0.6` sabit; depo dışı sunum betiklerine yalnız sunumu bozacak arıza için dokunulur.
+- `sunum/batch_kk.sh` (ön kayıt 22:24) başladı: kk1–kk2 `IDLE=3600`, kk3–kk10 `guvenli`, kk11–kk14 tarama. Bekleyici: bitiş, 80 dk ilerlemesizlik, disk < 600 MB.
+
 ## 2026-12-24 17:12 – 19:13 - II: aynı oturumda iki tur 6/6; JJ ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

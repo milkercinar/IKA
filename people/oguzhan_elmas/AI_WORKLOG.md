@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 19:13 – 22:25 - Sistem 30 dk önceden açılabiliyor (4/4); kod donduruldu
+
+- Kayıt durumu: DONE (bu adım); KK provaları koşuyor (gece).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et"; onaylı plan: kod dondurma 24 Aralık akşamı.
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu değişmedi.
+- Başlangıç durumu: aynı oturumda ikinci tur 6/6 doğrulanmıştı; önceden açıp bekletmek sınanmamıştı.
+- Ayrıntılı yapılanlar:
+  - Sistem açılıp 30 dakika boşta bekletildikten sonra koşulan tur 4 provanın 4'ünde geçti; rover çukur ve hendekten her zamanki kadar uzak durdu, bellek kullanımı değişmedi. Kılavuza "gösterimden 30 dakikaya kadar önce açılabilir" girdi.
+  - Toplam: canlı tur **117/117** (başlayan), gösterim taraması **39/39**.
+  - Kod dondurma 22:24'te başladı: sunum sürümü `sim-v0.6`, robot koduna dokunulmuyor.
+  - Gece serisi KK: 60 dakika bekletme (2/2 olursa sınır 60 dakikaya çıkar) ve olağan tur/tarama provaları.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, `sunum/batch_kk.sh`.
+- Kararlar ve contract etkisi: kod dondurma (onaylı plana göre). Contract etkisi yok.
+- Doğrulama: JJ 10/10; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: 30 dakikadan uzun bekleme (KK sınıyor).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kılavuzla kendi provası.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi (yakalanıp yeniden başlatılıyor).
+- Sonraki adım: KK sonucu; 25–27 Aralık günlük provalar.
+
 ## 2026-12-24 17:12 – 19:13 - Tur yeniden başlatmadan ikinci kez gösterilebiliyor (6/6)
 
 - Kayıt durumu: DONE (bu adım); JJ provaları koşuyor.

@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-24 19:13
+Son güncelleme: 2026-12-24 22:25
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-24 19:13
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-24 22:25):
+  - JJ (ön kayıt 19:12, penceresiz): **30 dk boşta bekleyip `guvenli` 4/4** (ön kayıtlı kural 4/4) → kılavuza "sistem gösterimden 30 dakikaya kadar önce açılabilir" girdi. Bekleyenler: çukura en yakın 3,97 m, hendeğe 3,20 m, en uzun adım 140,9 s, hedefe kalan en çok 0,45 m; kullanılan bellek boşta en çok +0,24 GB. jj5–jj8 `guvenli` 4/4, jj9–jj10 tarama 2/2 (1 küme). 10/10 ilk denemede başladı. Toplam: canlı tur **117/117** (başlayan), gösterim taraması **39/39**.
+  - **Kod dondurma 2026-12-24 22:24'ten itibaren** (plan: 24 Aralık akşamı): sunum sürümü `sim-v0.6` (`af44364`, `IKA-wt-lock`), robot kodunda değişiklik yok. Depo dışı sunum betiklerinde yalnız provada sunumu bozacak bir arıza çıkarsa düzeltme yapılır ve kayda geçer; yeni soru için yeni prova betiği eklenebilir.
+  - KK koşuyor (ön kayıt 22:24): kk1–kk2 60 dk boşta bekleyip `guvenli` (2/2 olursa kılavuzdaki sınır 60 dk'ya çıkar), kk3–kk10 `guvenli`, kk11–kk14 tarama. Bekleyicinin ilerlemesizlik eşiği bu seride 80 dk (60 dk bekleme beklenen).
 - Güncel (2026-12-24 19:13):
   - II (ön kayıt 17:11, penceresiz): **aynı oturumda iki `guvenli` tur 6/6** (ön kayıtlı kural 6/6) → kılavuza "seyirci isterse yeniden başlatmadan tekrar" girdi. İkinci turlar: çukura en yakın 3,94 m, hendeğe 3,06 m, en uzun adım 142,8 s, hedefe kalan en çok 0,36 m. ii7–ii10 `guvenli` 4/4, ii11–ii12 tarama 2/2 (1 küme). 12/12 ilk denemede başladı, yeniden deneme 0. Toplam: canlı tur **109/109** (başlayan), gösterim taraması **37/37**.
   - JJ koşuyor (ön kayıt 19:12, penceresiz): jj1–jj4 hazır olduktan sonra 30 dk boşta bekleyip `guvenli` (yeni depo dışı `sunum/rehearse_idle.sh`; kılavuza "30 dk önceden açılabilir" yalnız 4/4 olursa girer), jj5–jj8 `guvenli`, jj9–jj10 tarama.
