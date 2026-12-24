@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 22:45 +03 — AI-FULLTEST-001 — Dondurma sonrası tüm testler + `test_ground_station_sample.py` uyumluluk düzeltmesi
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "tüm testleri yap bittiğinden emin ol yanlış bir şey kalmasın" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Dondurma (`develop` `c192d7c`) + PR #85 üstünde bütün depo testlerini koşmak; bulunan hatayı düzeltmek, diğer hatlarınkini raporlamak.
+- Başlangıç durumu: branch `feature/ai-drop-animal-classes` (`aed7c15`).
+- Ayrıntılı yapılanlar: (1) Depo validatörleri 6/6; veri seti validatörleri v0.1/v0.2/v0.3 ve `ground_anomaly_dataset_v0.1` geçti. (2) `ika-dev-sim` içinde temiz `colcon build` (13 paket) ve sıralı `colcon test`: 12 paket hatasız (colorization 49, description 17, gateway 72, hazard 10, localization 9, navigation 131, perception 33, simulation 60, survey 97, vehicle 47). (3) `rover_bringup` 33 başlatma testi: 26 geçti. Kalanlar: Gateway testleri (`survey`, `reconnect`, `stop`) MQTT aracısı olmadan başlatıldığı için düştü; aracıyla (ve `reconnect` için kesinti betiğiyle) yeniden koşuldu: 4/4 geçti. `terrain_hazard_approach` çukura 0.90 m (sınır 0.92): tek başına 2/2 geçti. `terrain_natural` hills: iki koşuda farklı hedefte durdu (zirve; dönüşte bilinen taş (−20, 5)). `terrain_tall_grass` keşif testi (sürüm listesinde koşulmaz). `terrain_ditch` çıkış koduyla hep düşer; zarf kuralı (≥ 7.2 m) 7.83 m ile geçti. (4) AI araç testleri: `test_ground_station_sample.py::test_payload_matches_schema` `ika-dev-sim` içinde (jsonschema 3.2) `Draft202012Validator` olmadığı için düşüyordu; `rover_gateway/contract.py` gibi Draft 7'ye geri düşecek şekilde düzeltildi: sim 17/17, ai imajı 16 + 1 atlandı, jsonschema 4.26 ile 4/4. (5) Bilgi: Zeynep'in Ground Station testleri: backend 262 geçti + 4 atlandı (1 hata yalnız test kabında `git` olmamasından; aynı kontrol makinede geçiyor), frontend 149/149.
+- Değiştirilen/oluşturulan dosyalar: `ai/tools/test_ground_station_sample.py`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`, `workspaces/ai_perception/WORKLOG.md`. Repo dışı: `~/ika_data/fulltest/` (build/test günlükleri, `rerun/`, `gs/`).
+- Kararlar ve contract etkisi: none. Yalnız test kodu; şema, topic ve model değişmedi.
+- Doğrulama: yukarıdaki.
+- Çalıştırılmayanlar: Jetson/gerçek donanım; pencereli demo; `terrain_natural` çoklu tekrar.
+- Git teslimi: PR #85 (`feature/ai-drop-animal-classes`) üstüne commit.
+- Handoff ve bağımlılıklar: Oğuzhan'a bilgi (Rover Core): `terrain_natural` hills ve `hazard_approach` sınırda/değişken; bilinen açık işler.
+- Açık riskler ve TBD: tam koşu betiği Gateway testleri için aracıyı kendisi başlatmıyor (testlerin docstring'i gereği elle).
+- Sonraki adım: İlker PR #85'i merge eder; Ocak: I20.
+
 ## 2026-12-24 20:45 +03 — AI-W10-FREEZE-001 — W10 dondurması: model, veri sürümleri, rapor, demo (MVP I19)
 
 - Kayıt durumu: COMPLETED
