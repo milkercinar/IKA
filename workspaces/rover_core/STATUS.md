@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-24 15:47
+Son güncelleme: 2026-12-24 17:12
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,9 @@ Son güncelleme: 2026-12-24 15:47
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-24 17:12):
+  - HH (ön kayıt 15:46, Gazebo penceresiz, düzeltilmiş betikler): **12/12 başlatma hazır, yeniden başlatma gerekmedi, takılma yok**. `guvenli` 4/4 ×8, `WORLD=survey` tarama 2/2 ×4 (her birinde 1 şüpheli küme, ret 0). Rover 3–6 s'de eklendi, Nav2 6–12 s'de etkin, Gazebo kapanışı 1 s. Çukura en yakın 3,81 m, hendeğe 3,20 m, en uzun adım 138,7 s, 1 s düşüş en çok 0,06 m, yeniden deneme 0. Toplam: canlı tur **93/93** (başlayan), gösterim taraması **35/35**.
+  - II serisi koşuyor (ön kayıt 17:11, penceresiz): soru "seyirci tekrar görmek isterse tur yeniden başlatmadan ikinci kez koşar mı?" ii1–ii6 aynı oturumda `guvenli` iki kez (yeni depo dışı betik `sunum/rehearse2.sh`), kılavuza yalnız 6/6 olursa girer; ii7–ii10 `guvenli`, ii11–ii12 tarama.
 - Güncel (2026-12-24 15:47):
   - GG (ön kayıt 14:14, `GUI=1` ×12, düzeltilmiş betikler): **12/12 başlatma hazır, takılma yok** → düzeltme ölçütü geçti. gg10'da rover ekleme yine zaman aşımına uğradı; `start.sh` "rover spawn failed … restarting once" ile kendini yeniden başlattı, prova geçti. Tur 4/4 ×8, tarama 2/2 ×4. Toplam: canlı tur **85/85** (başlayan), gösterim taraması **31/31**.
   - Rover ekleme zaman aşımı: Gazebo pencereli 47 başlatmada 2 (ff4, gg10), penceresiz 102 başlatmada 0 → kılavuz önerisi: sunumda Gazebo penceresi kapalı.

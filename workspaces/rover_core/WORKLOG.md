@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-24 15:47 – 17:12 - HH 12/12 penceresiz; II ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_hh.sh` (ön kayıt 15:46): hh1–hh8 `RETRY_WAIT=180 guvenli` 4/4 (çukur ≥ 3,81 m, hendek ≥ 3,20 m, en uzun adım 138,7 s, düşüş ≤ 0,06 m, ret 0), hh9–hh12 `WORLD=survey tarama` 2/2 (küme 1). `start.log`: rover 3–6 s, Nav2 6–12 s, "restarting once" yok; `stop.log` "gazebo gone after 1 s" ×12. 15:46–17:10. Geçen provaların videoları silindi.
+- Kılavuz: hh satırı, güvenilirlik cümlesi 93/93 (dağınık cümle sadeleştirildi).
+- Yeni depo dışı `sunum/rehearse2.sh` (aynı oturumda `guvenli` iki kez, 20 s ara, ikinci tur `prova/NAME/tur2`). `sunum/batch_ii.sh` (ön kayıt 17:11) başladı; bekleyici bitiş, 50 dk ilerlemesizlik ve disk < 600 MB'ı izliyor.
+
 ## 2026-12-24 14:15 – 15:47 - GG 12/12; disk temizliği
 
 - İnsan sorumlu: Oğuzhan Elmas
