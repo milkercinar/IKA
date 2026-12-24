@@ -2,4 +2,7 @@
   <class name="rover_navigation/EscapeBackUp" type="rover_navigation::EscapeBackUp" base_class_type="nav2_core::Behavior">
     <description>Nav2 BackUp that refuses only newly covered lethal/unknown cells (ADR 2026-12-10, sıkışmadan kaçış).</description>
   </class>
+  <class name="rover_navigation/EscapeDriveOnHeading" type="rover_navigation::EscapeDriveOnHeading" base_class_type="nav2_core::Behavior">
+    <description>The same escape forwards (DriveOnHeading action), tried only when EscapeBackUp is refused (DECISIONS 2026-12-20, ileri kaçış).</description>
+  </class>
 </library>
