@@ -22,6 +22,7 @@ Son güncelleme: 2026-12-24
   - AI-GSSAMPLE-001 (I11): Ground Station örnek paketi `ai/samples/ground_station_v0.1`, PR #28.
   - AI-PROBE-001: oyuncak köpek modeli 228/228 karede `person` (keşif), PR #29.
   - AI-MODELDIST-001 (I13): `ai/tools/fetch_models.sh` + `ai/models/README.md`, PR #30; Release yüklemesi Oğuzhan onayında.
+  - AI-W10-FREEZE-001 (I19): W10 dondurması `develop` `3fc827e` (`docs/06_ai_perception/W10_FREEZE.md`): model kartı + sha256, veri sürümleri, kontroller, demo komutları, rapor.
   - AI-NATTERRAIN-001 (I21): `EXP_AI_012` doğal arazide kişi %100; çanta tepeler/orman tek pozda %0; ormanda ağaç gövdesi alarmları (PR #70).
   - AI-DATASET-003 (I22): `dataset_v0.3` doğal arazi (1500 render) ve `EXP_AI_013` yeniden eğitim **olumsuz** (kural 1, 2, 5 kaldı; kamyon yanlış alarmı arttı): dağıtılmış model kalır. Dağıtılmış model doğal arazi testinde çantaların %83'ünü buluyor.
   - AI-MOTION-001 (I14): `EXP_FUSION_003` hareket halinde; düz sürüş 0.27/0.54 m/s'de tespit, konum ve renklendirme statikle aynı (21 hedefin 20'si), PR #31.

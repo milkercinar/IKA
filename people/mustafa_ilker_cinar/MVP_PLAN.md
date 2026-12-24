@@ -1,6 +1,6 @@
 # Mustafa İlker Çınar — MVP Planı
 
-Current MVP: I19
+Current MVP: I20
 Son güncelleme: 2026-10-21
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; Jetson reported-present/unverified, cameras/LiDAR/detector absent ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -24,6 +24,7 @@ Ortak kurallar: her iki kişi diğerinin PR'ını review eder; `docker/Dockerfil
 - 2026-11-05 — İlker onayıyla ("senin dediğin sırada devam edelim", EXP_AI_007 sonrası öneri): yeni I8 `dataset_v0.2` ile fine-tune (`EXP_AI_008`) I6'dan önce çalışır; eğitim GPU'da arka planda sürerken I6 için yalnız okuma/araştırma yapılır, I8 kapanınca I6 IN_PROGRESS olur. Kabul kriterleri eğitimden önce `EXP_AI_008` içinde sabitlendi.
 - 2026-11-07 — İlker onayıyla ("senin dediğin gibi devam edelim", I8 sonrası öneri): yeni I9 fine-tune modelinin node'a dağıtımı (ONNX + eşdeğerlik + model kartı ile sınıf eşleme + val'de eşik) I6'dan önce; I6 kararı (yalnız renkli noktalar `x,y,z,rgb`) korunur.
 - 2026-11-25 — İlker onayıyla ("senin dediğin sıradan devam edelim"; önerilen sıra: PR'lar, rehber, W05): yeni I10, `deadlines.pdf` AI W05 hedefi "renkli bulut ve görsel tespiti aynı 3B sahnede tutarlılık açısından ölç" (`EXP_FUSION_002`). Yalnız ölçüm; tespit konumunu yayınlamak ADR/şema değişikliği gerektirdiği için kapsam dışı (HANDOFF ile öneri). C2 NEXT olarak kalır.
+- 2026-12-24 — I19 DONE: W10 dondurması `develop` `3fc827e` ([W10_FREEZE.md](../../docs/06_ai_perception/W10_FREEZE.md)). Sıradaki I20 (zemin türü, Ocak); I12 hayvan sınıfları İlker'in kararında.
 - 2026-12-24 — I22 DONE (olumsuz, `EXP_AI_013`): dağıtılmış model W10'a girer. Sıradaki I19 W10 dondurma (31 Aralık). Yeni bir eğitim denemesi ancak İlker'in kararıyla ve dondurmadan sonra.
 - 2026-12-14 — İlker kararı "Önce yeniden eğitim": I22 IN_PROGRESS (`dataset_v0.3` + `EXP_AI_013`), bitince I20 Faz 0, sonra W10.
 - 2026-12-14 — İlker onayıyla ("dediğin sırada yap": önce doğal arazide ölçüm, sonra zemin türü, sonra W10): I21 `EXP_AI_012` eklendi ve aynı gün DONE. Ön kayıtlı karar kuralı gereği I22 (yeniden eğitim) TODO olarak önerildi; başlatma İlker'in kararında.
@@ -69,8 +70,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I16 | R11 AI payı: `/perception/detections` → MQTT `perception/detections` çeviri fonksiyonu ve testleri (`rover_gateway`) | DONE | I11, I13 | ADR 2026-11-24 iş bölümü; Oğuzhan inceler ve Gateway'e bağlar; W08 kritik yolu |
 | I17 | W09 metrik raporu taslağı (EXP_AI + EXP_FUSION, sunum tablosu) | DONE | I14, I15 | İlker "sonra yapacağız" dedi (2026-11-25) |
 | I18 | Kenarı dikkate alan yanlış alarm ölçüsü (`EXP_FUSION_005`) | DONE | I15 | Ön kayıtlı F1e; taze kayıt; 3/3 geçti |
-| I19 | W10 dondurma (31 Aralık): model kartı, veri sürümleri, rapor, demo komutları | NEXT | I17 | `deadlines.pdf` AI W10 |
-| I20 | Kameradan zemin türü araştırması (ot/toprak/taş/su-çamur), Faz 0 offline | TODO | I9 | Rover Core 2026-12-04 isteği; `docs/06_ai_perception/TERRAIN_CLASS_RESEARCH.md`; ön kayıtlı `EXP_AI_011` |
+| I19 | W10 dondurma (31 Aralık): model kartı, veri sürümleri, rapor, demo komutları | DONE | I17 | 2026-12-24 `develop` `3fc827e`; [W10_FREEZE.md](../../docs/06_ai_perception/W10_FREEZE.md) |
+| I20 | Kameradan zemin türü araştırması (ot/toprak/taş/su-çamur), Faz 0 offline | NEXT | I9 | Rover Core 2026-12-04 isteği; `docs/06_ai_perception/TERRAIN_CLASS_RESEARCH.md`; ön kayıtlı `EXP_AI_011` |
 | I21 | Doğal arazi + dokulu zemin ölçümü (`EXP_AI_012`) | DONE | I9 | Kişi 3/3 arazide %100; çanta tepeler/orman %0; ormanda ağaç gövdesi alarmları |
 | I22 | `dataset_v0.3` doğal arazi render'ları + yeniden fine-tune (çanta, ağaç gövdesi negatifleri) | DONE | I21 | `EXP_AI_013` olumsuz (kural 1, 2, 5 kaldı): dağıtılmış model kalır; aday çantada daha iyi ama kamyon yanlış alarmı arttı |
 | I12 | Hayvan sınıfları (ör. `dog`), İlker'in ileride kararıyla | TODO | I11 | Ekip kararı + Zeynep sınıf listesi; `dataset_v0.3`; yeniden fine-tune ve ölçüm |
@@ -281,16 +282,17 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I19 — W10 dondurma (31 Aralık)
 
-- Durum: NEXT
+- Durum: DONE
 - Bağımlılık: I17.
 - Kapsam: `deadlines.pdf` AI W10 "31 Aralık'a kadar model, dataset sürümü, demo ve ölçüm raporunu dondur".
 - Kabul kriterleri:
-  - [ ] Dondurulan commit'te model kartı + `ai-models-v1` sha256, veri sürümleri, W09 raporu "son hal", demo komutları denendi ve kaydedildi.
-- Son oturum: —
+  - [x] Dondurulan commit (`develop` `3fc827e`) belgede: model kartı + `ai-models-v1` sha256 (temiz klasöre indirme ile doğrulandı), veri sürümleri v0.1/v0.2/v0.3 checksums, W09 raporu "frozen", demo komutları.
+  - [x] Denendi ve kaydedildi: temiz derleme 13 paket; `rover_perception` 33/33, `rover_gateway` 72/72; W08 yolu gerçek Gateway ile (0 şema hatası, 5 Hz, kamera→MQTT p95 ~0.40 s duvar saati); TURAN Ground ekranında İnsan %95, Sırt çantası %91. Pencereli `demo_perception.sh` dondurmada yeniden koşulmadı (kayıtta).
+- Son oturum: 2026-12-24 `AI-W10-FREEZE-001` (AI_WORKLOG).
 
 ### I20 — Kameradan zemin türü araştırması (Faz 0)
 
-- Durum: TODO
+- Durum: NEXT
 - Bağımlılık: I9 (ONNX/model kartı yolu).
 - Kapsam: `docs/06_ai_perception/TERRAIN_CLASS_RESEARCH.md` Faz 0: lisans kontrolü, GOOSE (CC BY-SA 4.0) 2B veri seti kartı, sınıf eşlemesi, ön kayıtlı `EXP_AI_011` (LR-ASPP-MobileNetV3 temel çizgisi). Dağıtım yok; yeni topic yok.
 - Kabul kriterleri:
