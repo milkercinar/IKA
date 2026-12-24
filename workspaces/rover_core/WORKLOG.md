@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-24 22:25 – 2026-12-25 02:05 - KK: 60 dk bekleme 2/2; internet incelemesi; LL ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_kk.sh` (ön kayıt 22:24): kk1–kk2 `rehearse_idle.sh IDLE=3600` 4/4 (çukur ≥ 4,16 m, hendek ≥ 3,01 m, en uzun adım 146,8 s, düşüş ≤ 0,05 m, hedefe kalan ≤ 0,40 m; `free -m` kullanılan +305 / +702 MB); kk3–kk10 `RETRY_WAIT=180 guvenli` 4/4 (çukur ≥ 3,89 m, hendek ≥ 3,14 m, en uzun adım 136,8 s, hedefe kalan ≤ 0,49 m); kk11–kk14 tarama 2/2 (küme 1). Yeniden deneme 0, "restarting once" yok, Gazebo kapanışı 1 s. 22:24–02:02.
+- İnceleme: `sunum/*.sh|*.py|rig.yaml`, `IKA-wt-lock/ground_station/frontend/{index.html,src}`, `ground_station/backend/src`, `r17_live_colorize.py` içinde `127.0.0.1`/`localhost` dışı `http(s)://` yok; `docker image inspect eclipse-mosquitto:2.0.18` yerel; `systemctl is-enabled docker` enabled.
+- Kılavuz: önceden açma 60 dk, kk satırı, 127/127; "İnternet gerekmez", "yeniden başlatmak sorun değil", "silinmemesi gereken klasörler" maddeleri.
+- `sunum/batch_ll.sh` (ön kayıt 02:04) başladı; bekleyici bitiş, 50 dk ilerlemesizlik, disk < 600 MB.
+
 ## 2026-12-24 19:13 – 22:25 - JJ: 30 dk boşta bekleme 4/4; kod dondurma; KK ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

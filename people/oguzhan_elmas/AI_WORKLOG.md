@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 22:25 – 2026-12-25 02:05 - Sistem 60 dk önceden açılabiliyor; gösterim internete bağlı değil
+
+- Kayıt durumu: DONE (bu adım); LL provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: sunum provaları ve sunum günü riskleri. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: 30 dakika önceden açma 4/4 doğrulanmıştı.
+- Ayrıntılı yapılanlar:
+  - Sistem 60 dakika boşta bekletilip koşulan tur 2/2 geçti; sunum gecikirse sistem açık bekleyebilir. Kılavuzdaki sınır 60 dakika oldu; daha uzunsa kapatıp açmak (1 dakikadan kısa) yazıldı.
+  - Toplam: canlı tur **127/127** (başlayan), gösterim taraması **43/43**.
+  - Salonda internet olmazsa: kodda ve betiklerde dışarıya bağlanan bir yer bulunmadı, MQTT imajı makinede. Ağ kapatılarak denenemedi (Oğuzhan Elmas'ın oturumu ağ istiyor); Oğuzhan'ın kendi provasını Wi-Fi kapalı yapması önerildi.
+  - Kılavuzda yedek olarak önerilen "renklendirme kapalı" (`COLOR=0`) seçeneği hiç denenmemişti; LL serisi deniyor.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, `sunum/batch_ll.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: KK 14/14; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında); 60 dakikadan uzun bekleme.
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kılavuzla, Wi-Fi kapalı kendi provası.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi (yakalanıp yeniden başlatılıyor).
+- Sonraki adım: LL sonucu; 25–27 Aralık günlük provalar.
+
 ## 2026-12-24 19:13 – 22:25 - Sistem 30 dk önceden açılabiliyor (4/4); kod donduruldu
 
 - Kayıt durumu: DONE (bu adım); KK provaları koşuyor (gece).
