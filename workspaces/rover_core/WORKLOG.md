@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-24 14:15 – 15:47 - GG 12/12; disk temizliği
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_gg.sh`: gg1–gg8 `GUI=1 RETRY_WAIT=180 guvenli` 4/4 (rover 6 s, Nav2 6–9 s; çukur ≥ 3,92 m, hendek ≥ 3,18 m, en uzun adım 160,9 s, düşüş ≤ 0,05 m, ret 0), gg9–gg12 `GUI=1 WORLD=survey tarama` 2/2 (küme 1, ret 0, tarama 253,1–286,2 s). gg10 `start.log`: "rover spawn failed (spawn request timed out) 15:25:37", "restarting once", "rover spawned after 3 s"; ilk denemenin günlüğü `sunum/log/sim_startfail_152537.log`. `stop.log` Gazebo kapanışı 1–10 s. 14:14–15:46.
+- Sayım (`prova/*/sim.log`, `spawn_rover` zaman aşımı satırı): `GUI=1` 45 klasörde 1 (ff4) + gg10 ilk denemesi; penceresiz 102 klasörde 0.
+- `~/ika_r18_runs/temizle_eski_testler.sh`: `! -name color017` eklendi; kuru deneme (hayir) sonra "evet": 21 Aralık'tan eski klasörlerde >1 MB `.db3/.npz/.npy/.ply/.crash`; disk 2,6 → 25 GB boş (%93). En büyükler diagbat*, diag30, nat0xx.
+- Kılavuz: tablo satırı gg, güvenilirlik cümlesi 85/85, "sunumda Gazebo penceresini açmayın" önerisi. `sunum/batch_hh.sh` (ön kayıt 15:46) başladı.
+
 ## 2026-12-24 06:26 – 14:15 - FF: ff4 takılması; başlatma öz denetimi
 
 - İnsan sorumlu: Oğuzhan Elmas

@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-24 14:15
+Son güncelleme: 2026-12-24 15:47
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,11 @@ Son güncelleme: 2026-12-24 14:15
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-24 15:47):
+  - GG (ön kayıt 14:14, `GUI=1` ×12, düzeltilmiş betikler): **12/12 başlatma hazır, takılma yok** → düzeltme ölçütü geçti. gg10'da rover ekleme yine zaman aşımına uğradı; `start.sh` "rover spawn failed … restarting once" ile kendini yeniden başlattı, prova geçti. Tur 4/4 ×8, tarama 2/2 ×4. Toplam: canlı tur **85/85** (başlayan), gösterim taraması **31/31**.
+  - Rover ekleme zaman aşımı: Gazebo pencereli 47 başlatmada 2 (ff4, gg10), penceresiz 102 başlatmada 0 → kılavuz önerisi: sunumda Gazebo penceresi kapalı.
+  - Disk: Oğuzhan'ın izniyle ("önceki testleri gereksizse silebilirsin") `temizle_eski_testler.sh` çalıştı; 21 Aralık'tan eski klasörlerdeki büyük ham veri silindi, `color017` (R17 kaynak bag'leri, 49 GB) hariç tutuldu → 2,6 GB'tan 25 GB'a.
+  - HH serisi koşuyor (ön kayıt 15:46): penceresiz `guvenli` ×8 + `WORLD=survey` tarama ×4, yeni betiklerle.
 - Güncel (2026-12-24 14:15):
   - FF (ön kayıt 06:25): ff1–ff3 `GUI=1 guvenli` 4/4; bekleme düzeltmesi çalıştı (Gazebo 1/6/8 s'de kapandı, başlatma reddi yok). **ff4 7 saat takıldı** (06:54–14:11): Gazebo pencereliyken rover ekleme isteği 5 s'de zaman aşımına uğradı (`ros_gz create` buna rağmen "OK creation of entity" yazıyor), rover hiç oluşmadı, Nav2 hiç etkinleşmedi (controller "odom yok"); `start.sh` 240 s sonra yine READY dedi; `tour.py` gerçek konumu süresiz bekledi, `timeout` SIGTERM'ü rclpy yakaladı, süreç ölmedi; kayıt 1,6 GB'a büyüdü (silindi, disk 1 GB'a inmişti). Bekleyici yalnız bitişi izlediği için takılmayı Oğuzhan Elmas fark etmedi; Oğuzhan "durum ne" diye sordu. ff5–ff12 koşmadı.
   - Düzeltmeler (depo dışı sunum betikleri): `start.sh` rover ekleme zaman aşımında ya da Nav2 240 s'de etkin değilse kapatıp bir kez kendini yeniden başlatır; `tour.py` 180 s gerçek konum yoksa çıkar; `rehearse.sh` `timeout -k 30`. GG (ön kayıt 14:14, `GUI=1` ×12) sınıyor; bekleyici artık 50 dk ilerlemesizlikte ve disk < 600 MB'ta da haber veriyor.

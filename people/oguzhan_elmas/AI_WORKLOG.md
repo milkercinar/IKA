@@ -4,6 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 14:15 – 15:47 - Başlatma düzeltmesi 12/12 doğrulandı; disk açıldı; sensör tutucu görsel promptu
+
+- Kayıt durumu: DONE (bu adım); HH provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-24): "tamam durmadan devam et"; "önceki testleri gereksizse silebilirsin. yer kalmamış gözüküyor"; tank üstündeki LiDAR ve kameralarla tutucu parçanın görseli için kopyalanabilir prompt.
+- İstek ve kapsam: sunum provaları, disk temizliği, görsel promptu. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu değişmedi.
+- Başlangıç durumu: başlatma öz denetimi yeni yazılmıştı, sınanmamıştı; disk 2,6 GB boş.
+- Ayrıntılı yapılanlar:
+  - Gazebo pencereli 12 provanın 12'si düzgün başladı ve geçti. Birinde rover yine eklenemedi; başlatma bunu yakalayıp kendini yeniden başlattı ve prova geçti. Düzeltme gerçek bir arızada çalıştı.
+  - Toplam: canlı tur **85/85** (başlayan), gösterim taraması **31/31**.
+  - Rover eklenememesi yalnız Gazebo penceresi açıkken görüldü (47 başlatmada 2, penceresiz 102'de 0). Kılavuza öneri: sunumda Gazebo penceresi kapalı.
+  - Disk: 21 Aralık'tan eski denemelerin büyük ham verisi silindi; 25 GB boş. `color017` (R17 için kaynak kayıtlar, 49 GB) silinmedi; gerekirse sıradaki aday, Oğuzhan'a soruldu.
+  - Görsel promptu (İngilizce) verildi: Airy LiDAR'ın tankın ön üstündeki dik plakaya kubbesi öne bakacak biçimde vidalanması, iki IMX219-200 balıkgözü kameranın ±8 cm yanlarda ±45° dışa dönük olması (C2q). Plakanın ölçü ve biçiminin kayıtlarda olmadığı, görsel için tahmin edildiği söylendi.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/temizle_eski_testler.sh`, `sunum/batch_hh.sh`, `sunum/KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok. Sunum önerisi (Gazebo penceresiz) Oğuzhan'ın kararına bırakıldı.
+- Doğrulama: GG 12/12; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yok (bu adım için).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; sunumda Gazebo penceresi kararı.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığının kendisi çözülmedi (yalnız yakalanıp yeniden başlatılıyor).
+- Sonraki adım: HH sonucu; kod dondurma bu akşam, sonra yalnız prova.
+
 ## 2026-12-24 06:26 – 14:15 - Bir prova 7 saat takıldı: nedeni bulundu, başlatma kendini denetler oldu
 
 - Kayıt durumu: IN_PROGRESS (düzeltmeler GG serisinde sınanıyor).

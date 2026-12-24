@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-24 14:15 — FF'de ff4 7 saat takıldı (rover eklenmedi); başlatma kendini denetleyip yeniden başlıyor, GG sınıyor
+- Son güncelleme: 2026-12-24 15:47 — GG 12/12 (başlatma öz denetimi canlı çalıştı); canlı tur 85/85, tarama 31/31; sunum önerisi Gazebo penceresiz; HH koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
