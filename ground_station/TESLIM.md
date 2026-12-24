@@ -41,7 +41,7 @@ Hepsi UI sözleşmesine yalnız ekleme ya da yalnız ekran değişikliğidir; MQ
 | GS-FAKE-SCENARIOS-002 | #74 | Fake Rover'da 8 senaryonun hepsi (gürültülü/çift mesaj, bozuk dedektör, konum kaybı eklendi); sağlık kodları Türkçe |
 | GS-AREA-3D-001 | #75 | Tarama alanını 3B haritada çizme |
 | GS-TURAN-DAY-001 | #76 | TURAN uyanınca Gazebo tekrarları tek komut (`tools/turan_day.py`), EXP_GCS_009 |
-| GS-DOG-LABEL-001 | #77 | Tespit panelinde `dog` = "Köpek" |
+| GS-DOG-LABEL-001 | #77 | Tespit panelinde `dog` = "Köpek" (2026-12-24 kaldırıldı: AI sınıfı plandan çıktı, GS-DOG-LABEL-REMOVE-001) |
 | GS-HANDOFF-UPDATE-001 | bu PR | Bu sayfa, demo paketi, kılavuz ve teslim klasörü güncel |
 
 ## 2. UI/backend şeması

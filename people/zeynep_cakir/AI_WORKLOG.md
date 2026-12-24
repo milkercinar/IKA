@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-22 — GS-ANY-COMPUTER-001 — Ground Station her bilgisayarda tek komutla açılır ve test edilir
+## 2026-12-24 — GS-DOG-LABEL-REMOVE-001 — "Köpek" etiketi kaldırıldı (AI sınıfı plandan çıktı)
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Değişikliği Zeynep Çakır hazırladı. Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: İlker 2026-12-24: köpek (hayvan) sınıfı plandan çıktı, model köpek tespit etmeyecek; GS'deki "Köpek" etiketi kaldırılsın (`workspaces/ai_perception/HANDOFF.md` 2026-12-24). 28 Aralık sunumu öncesi olduğu için yalnız istenenler.
+- Başlangıç durumu: GS-DOG-LABEL-001 (#77) ile `dog` "Köpek" olarak gösteriliyordu.
+- Ayrıntılı yapılanlar: `detections.ts` `CLASS_INFO.dog` ve başlık yorumu silindi; `detections.test.ts` köpek testi silindi (bilinmeyen sınıf testi `cat` ile kalıyor); `types.ts` yorumu eski haline döndü; frontend README'den köpek satırları çıktı; UI_CONTRACT_FREEZE'e kaldırma notu; TESLIM tablosunda satıra "kaldırıldı" notu. Gelirse `dog` yine "dog (tanımsız sınıf)" görünür. `animal` ekran türü ve rengi (styles.css, scene3d.ts) dokunulmadan duruyor, artık hiçbir sınıf kullanmıyor.
+- Değiştirilen/oluşturulan dosyalar: ground_station/frontend/src/detections.ts, detections.test.ts, types.ts; ground_station/frontend/README.md; ground_station/UI_CONTRACT_FREEZE.md; ground_station/TESLIM.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Yalnız ekran. Şema, MQTT, HTTP/WS uçları değişmedi.
+- Doğrulama: Mac sonuçları PR açıklamasında (ekran testleri bir eksik: köpek testi silindi).
+- Çalıştırılmayanlar: Yok.
+- Git teslimi: Branch feature/gs-dog-label-remove; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: İlker'e bilgi: GS tarafı tamam.
+- Açık riskler ve TBD: Yok.
+- Sonraki adım: PR merge.
+
+## 2026-12-22 — GS-ANY-COMPUTER-001 — Ground Station her bilgisayarda tek komutla açılır ve test edilir
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Araçları, testi ve belgeleri Zeynep Çakır yazdı (develop 3934f17 üstünde). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,14 +35,14 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Yalnız geliştirme araçları ve ölçüm aracının sayımı. MQTT 1.2.0, şemalar, HTTP/WS uçları değişmedi. Gazebo makinesinde ROS, Gazebo, Docker'a dokunulmaz; broker yalnız Fake modunda ve yerelde açılır.
 - Doğrulama: Bulut (Linux): `gs_test.py` 10/10 (backend 267, Fake Rover 50, ekran 149 + build); `gs_start.py --sunum` açıldı (gateway fake, RTK fixed), Ctrl+C ve SIGTERM ile hepsi kapandı; `turan_day.py` Fake Rover (repeated_anomaly) ile 6/6 GEÇTİ. Mac sonuçları PR açıklamasında.
 - Çalıştırılmayanlar: Windows'ta deneme (Windows makine yok); Gazebo'da `turan_day.py` (Oğuzhan'ın bilgisayarında yapılacak).
-- Git teslimi: Branch feature/gs-any-computer; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-any-computer; PR #82 (merge edildi).
 - Handoff ve bağımlılıklar: Oğuzhan: sunum makinesinde `gs_start.py --gateway gazebo` ve `turan_day.py` için broker adresi + ROVER_ID.
 - Açık riskler ve TBD: Windows'ta ilk çalıştırma denenmedi. EXP_GCS_006 D5 şüpheli nokta ister: Gazebo dünyasında şüpheli işaret yoksa D5 KALDI yazar (araç hatası değil).
 - Sonraki adım: PR merge; Gazebo ölçümleri ve sunum provası (26–27 Aralık).
 
 ## 2026-12-17 — GS-HANDOFF-UPDATE-001 — Teslim paketi yazılım dondurmasından önce güncellendi
 
-- Kayıt durumu: REVIEW
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Belge değişikliklerini Zeynep Çakır yazdı. Zeynep Mac'te betikle uyguladı; betik EXP_GCS_008 ekran kaydını yeniden yaptı, teslim klasörünü ve zip'i Masaüstüne yazdı, PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -35,7 +53,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Yalnız belge. Kod, sözleşme ve şemalar değişmedi. Video ve resimler git'e girmez (boyut); teslim klasöründe.
 - Doğrulama: Bulut: belgeler denetlendi (validate_person_history, validate_team_workflow). Mac: EXP_GCS_008 ekran kaydı ve test sayıları PR açıklamasında.
 - Çalıştırılmayanlar: Gazebo kanıtlarının yenilenmesi (TURAN uyanınca `turan_day.py`).
-- Git teslimi: Branch feature/gs-handoff-update; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-handoff-update; PR #78 (merge edildi).
 - Handoff ve bağımlılıklar: Teslim zip'i ekiple paylaşılır (Zeynep).
 - Açık riskler ve TBD: TESLIM H4, H5, H7–H11 açık (Rover Core, donanım, TURAN).
 - Sonraki adım: PR merge; TURAN uyanınca `turan_day.py` ve teslim paketine Gazebo satırları.
