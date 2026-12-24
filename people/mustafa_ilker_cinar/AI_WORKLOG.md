@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 20:45 +03 — AI-W10-FREEZE-001 — W10 dondurması: model, veri sürümleri, rapor, demo (MVP I19)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "tamam w10 dondurmasına başla" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: `deadlines.pdf` W10: model, veri seti sürümü, demo ve ölçüm raporunu dondurmak. Yeni geliştirme yok.
+- Başlangıç durumu: `origin/develop` `3fc827e` (PR #83 merge); `sim-v0.6` = `af44364` (main).
+- Ayrıntılı yapılanlar: (1) `ai-models-v1`'den temiz klasöre indirme: iki ONNX kart sha256'sıyla aynı (asıl model ilk denemede GitHub akış hatası, ikinci denemede indi). (2) `ika-dev-sim` imajı güncel `Dockerfile.sim` ile yeniden derlendi (yalnız OpenBLAS ayarı farkı). (3) Temiz `colcon build --symlink-install` 13 paket; `rover_perception` 33/33, `rover_gateway` 72/72. (4) W08 yolu gerçek Gateway ile 60 s: 311 MQTT mesajı, 0 şema hatası, 5.01 Hz, Gateway p95 127 ms, kamera→MQTT p95 302 ms sim / ~403 ms duvar. (5) TURAN Ground ekranı (Zeynep, güncel): İnsan %95, Sırt çantası %91, reddedilen 0; ekran görüntüsü. (6) `docs/06_ai_perception/W10_FREEZE.md`; W09 raporu "frozen"; plan I19 DONE, Current MVP I20.
+- Değiştirilen/oluşturulan dosyalar: `docs/06_ai_perception/{W10_FREEZE.md,w10_freeze_path_static.json,AI_METRICS_REPORT_W09.md}`, `people/mustafa_ilker_cinar/sunum_gorselleri/8_turan_ground_w10_canli_tespit.png`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`. Repo dışı: `~/ika_data/freeze_w10/`, `~/ika_data/experiments/W08_detection_path/w10_freeze_static*.json`.
+- Kararlar ve contract etkisi: none. Model, eşik, topic ve şemalar değişmedi.
+- Doğrulama: yukarıdaki; depo doğrulayıcıları 6/6.
+- Çalıştırılmayanlar: pencereli `demo_perception.sh` (Gazebo GUI/RViz) dondurmada yeniden koşulmadı; Jetson; gerçek kamera.
+- Git teslimi: Branch `feature/ai-i19-w10-freeze`; `develop`a PR.
+- Handoff ve bağımlılıklar: yok. İsteğe bağlı: dondurma noktasına `ai-w10-freeze` etiketi (İlker'in onayıyla).
+- Açık riskler ve TBD: köpek sınıfı yok (Zeynep'in "Köpek" etiketi var, model köpeği kişi görüyor); renkli bulut aktarımı TBD.
+- Sonraki adım: İlker PR'ı merge eder; Ocak: I20 zemin türü; I12 hayvan sınıfları kararı.
+
 ## 2026-12-24 19:50 +03 — AI-DATASET-003 — `dataset_v0.3` doğal arazi + `EXP_AI_013` yeniden eğitim: olumsuz, dağıtılmış model kalır (MVP I22)
 
 - Kayıt durumu: COMPLETED

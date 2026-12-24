@@ -1,6 +1,6 @@
-# AI / Perception metrics report — W09 draft (visual line)
+# AI / Perception metrics report — W09, frozen for W10 (visual line)
 
-**Status: W09 DELIVERED, 2026-12-03: verified on the releases `sim-v0.1` and `sim-v0.3` (current `main`). The W10 freeze follows on 31 December.** This draft covers the visual line (front-camera detection, colorized cloud, detection position) owned by Mustafa İlker Çınar. The ground-anomaly line (Baran Azabağaoğlu, `EXP_GROUND_*`) reports separately.
+**Status: FROZEN for W10 on 2026-12-24 at `develop` `3fc827e` ([W10_FREEZE.md](W10_FREEZE.md)). W09 was delivered on 2026-12-03 (verified on `sim-v0.1` and `sim-v0.3`).** This draft covers the visual line (front-camera detection, colorized cloud, detection position) owned by Mustafa İlker Çınar. The ground-anomaly line (Baran Azabağaoğlu, `EXP_GROUND_*`) reports separately.
 
 The W09 deliverable in `deadlines.pdf` is "deliver the EXP_AI and EXP_FUSION metrics together with the release candidate".
 - **`sim-v0.1`.** Rover Core chose and promoted `sim-v0.1` = `c78ba95` (2026-11-25; tag `sim-v0.1`, `main`). The visual-line parts it contains were re-verified on that commit (§6).
@@ -211,7 +211,7 @@ The deployed detector was run on the textured natural worlds of 2026-12-12/13, w
    - replace the tool-check table in §4b with the result.
 
    The Ground Station display delay is Zeynep's side and is not in this measurement.
-3. **Freeze (W10, 31 December).** Freeze the model card, `dataset_version`, this report and the demo commands.
+3. **Freeze (W10, 31 December).** Done on 2026-12-24: [W10_FREEZE.md](W10_FREEZE.md) (model card and sha256, data versions, checks on `3fc827e`, demo commands, this report).
 
 ## Presentation table (short)
 

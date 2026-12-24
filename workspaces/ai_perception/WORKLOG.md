@@ -2,6 +2,12 @@
 
 
 
+
+## 2026-12-24 - AI-W10-FREEZE-001 W10 dondurması (MVP I19 DONE)
+
+- Dondurma noktası `develop` `3fc827e`; model `rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2` (sha256 `3d5ab2c9…`, eşik 0.40); veri v0.1/v0.2/v0.3. Kayıt: `docs/06_ai_perception/W10_FREEZE.md`.
+- Kontroller: model indirme sha256 OK; temiz derleme; 33/33 + 72/72; W08 yolu 0 şema hatası, 5 Hz, kamera→MQTT p95 ~0.40 s; TURAN Ground'da İnsan %95, Sırt çantası %91.
+
 ## 2026-12-24 - AI-DATASET-003 `EXP_AI_013` sonucu: olumsuz, dağıtılmış model kalır (MVP I22 DONE)
 
 - Aday (v0.3+v0.2+v0.1 karışımı, 10 dönem): v0.3 çanta AP 0.668→0.710 (+0.10 gerekiyordu), v0.3 AP 0.692→0.657, v0.1 0.381 (taban 0.384). Kişi ve v0.2 geçti. Kurallar 6–9 koşulmadı.
