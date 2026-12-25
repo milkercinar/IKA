@@ -4,6 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-25 03:26 – 05:26 - Sunum günü akışı 4/4; kılavuzdaki tur komutunun yeni terminalde çalışmadığı bulundu
+
+- Kayıt durumu: DONE (bu adım); NN provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: tek tek adımlar sınanmıştı; tam sunum akışı ve kılavuz komutlarının elle yazılışı sınanmamıştı.
+- Ayrıntılı yapılanlar:
+  - Sunum gününün tam akışı (aç, 10 dk bekle, tur, tekrar tur, kapat, tarama dünyası, tarama, kapat) 4 kez baştan sona geçti; her biri ~30 dakika. Kılavuzun başına adım adım "Sunum günü akışı" eklendi.
+  - Toplam: canlı tur **143/143** (başlayan), gösterim taraması **51/51**.
+  - Önemli bulgu: kılavuzda yazan `python3 tour.py …` komutu, Oğuzhan sunumda yeni bir terminal açıp yazsaydı hata verirdi (terminal ROS'u kendiliğinden yüklemiyor). Provalar bunu göremedi çünkü prova betiği ortamı kendisi yüklüyordu. Ortamı kendisi yükleyen `tur.sh` yazıldı; şimdi kılavuz komutları gerçek "yeni terminal" koşullarında sınanıyor.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/tur.sh`, `sunum/rehearse_fresh.sh`, `sunum/batch_nn.sh`.
+- Kararlar ve contract etkisi: kod dondurma altında depo dışı sunum betiği eklendi (sunumu bozacak arıza kuralı). Contract etkisi yok.
+- Doğrulama: MM 4/4; temiz ortamda `rclpy` yok (doğrulandı); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: `tur.sh` sınaması NN'de sürüyor.
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kılavuzla, Wi-Fi kapalı, **kendi açtığı terminalden** prova.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi (yakalanıp yeniden başlatılıyor).
+- Sonraki adım: NN sonucu; kılavuzu `tur.sh`'ye geçirmek.
+
 ## 2026-12-25 02:05 – 03:26 - Renklendirme kapalı yedek seçenek sınandı (6/6); sunum günü akışı deneniyor
 
 - Kayıt durumu: DONE (bu adım); MM provaları koşuyor.

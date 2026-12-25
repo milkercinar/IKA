@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-25 03:26 — LL 12/12, `COLOR=0` yedeği 6/6; canlı tur 135/135, tarama 47/47; MM (sunum günü akışı uçtan uca) koşuyor
+- Son güncelleme: 2026-12-25 05:26 — MM sunum günü akışı 4/4; canlı tur 143/143, tarama 51/51; kılavuzdaki `python3 tour.py` yeni terminalde çalışmıyordu → `tur.sh`; NN (temiz ortamda kılavuz komutları) koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):

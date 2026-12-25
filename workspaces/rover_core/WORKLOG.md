@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-25 03:26 – 05:26 - MM: sunum günü akışı 4/4; yeni terminal bulgusu, `tur.sh`; NN ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_mm.sh` (ön kayıt 03:25): mm1–mm4 `rehearse_dress.sh IDLE=600 RETRY_WAIT=180` hepsi DRESS PASS (tur 4/4 + 4/4, tarama 2/2 küme 1). Turlar: çukur ≥ 3,88 m, hendek ≥ 2,94 m, en uzun adım 149,0 s, düşüş ≤ 0,05 m, hedefe kalan ≤ 0,38 m. 8/8 başlatma ilk denemede (rover 3–6 s, Nav2 9 s), Gazebo kapanışı 1 s. 03:25–05:23.
+- Kılavuz: "Sunum günü akışı (sınandı, MM 4/4)" bölümü, mm satırı, 143/143.
+- Bulgu: `env -i HOME USER PATH LANG bash -lc 'python3 -c "import rclpy"'` → `ModuleNotFoundError`; `~/.bashrc` ROS içermiyor. Kılavuzun akış 2–3. adımları ve "Yalnız tur için" maddesi yeni terminalde düşerdi. Yeni `sunum/tur.sh`, `sunum/rehearse_fresh.sh` (yalnız HOME USER PATH LANG DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR ile). `sunum/batch_nn.sh` (ön kayıt 05:25) başladı; bekleyici bitiş, 50 dk ilerlemesizlik, disk < 600 MB.
+
 ## 2026-12-25 02:05 – 03:26 - LL: `COLOR=0` yedeği 6/6; MM ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

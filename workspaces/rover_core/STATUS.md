@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-25 03:26
+Son güncelleme: 2026-12-25 05:26
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-25 03:26
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-25 05:26):
+  - MM (ön kayıt 03:25, penceresiz): **sunum günü akışı uçtan uca 4/4** (aç, 10 dk bekle, `guvenli`, aynı oturumda `guvenli`, kapat, `WORLD=survey` aç, tarama, kapat; her akış ~29,5 dk). Turlar: çukura en yakın 3,88 m, hendeğe 2,94 m, en uzun adım 149,0 s, düşüş ≤ 0,05 m; taramada 1 küme. Kılavuza "Sunum günü akışı (sınandı)" bölümü girdi. Toplam: canlı tur **143/143** (başlayan), gösterim taraması **51/51**.
+  - **Bulgu:** kılavuzdaki `python3 tour.py …` komutu yeni bir terminalde çalışmaz (`~/.bashrc` ROS yüklemiyor; temiz ortamda `ModuleNotFoundError: rclpy` doğrulandı). Provalar görmedi, çünkü `rehearse.sh` ortamı kendisi yüklüyor. Düzeltme (depo dışı, kod dondurma kuralındaki "sunumu bozacak arıza"): yeni `sunum/tur.sh` (ortamı yükler, `ROS_LOCALHOST_ONLY=1`, provalardaki gibi `RETRY_WAIT=180`, var olan çıktının üstüne yazmaz).
+  - NN koşuyor (ön kayıt 05:25): kılavuz komutları temiz "yeni terminal" ortamında: nn1–nn4 `start.sh`, `tur.sh` iki kez, `stop.sh`; nn5–nn6 `WORLD=survey rehearse.sh` tarama. 4/4 olursa kılavuz her yerde `tur.sh` kullanır.
 - Güncel (2026-12-25 03:26):
   - LL (ön kayıt 02:04, penceresiz): **`COLOR=0` (renklendirme kapalı) tur 4/4 + tarama 2/2** (ön kayıtlı kural: hepsi) → kılavuzda sınanmış yedek olarak kaldı. `COLOR=0` turu 265–318 s (renkliyle 312–316 s); çukura en yakın 3,85 m, hendeğe 3,13 m, en uzun adım 162,8 s. ll7–ll12 olağan 6/6. 12/12 ilk denemede başladı. Toplam: canlı tur **135/135** (başlayan), gösterim taraması **47/47**.
   - MM koşuyor (ön kayıt 03:25): sunum günü akışı uçtan uca ×4 (açılış, 10 dk bekleme, `guvenli`, aynı oturumda ikinci `guvenli`, kapatma, `WORLD=survey` açılış, tarama, kapatma; yeni depo dışı `sunum/rehearse_dress.sh`). 4/4 olursa kılavuza "Sunum günü akışı (sınandı)" girer.
