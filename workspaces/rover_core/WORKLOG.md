@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-25 10:21 – 12:22 - RR 4/4 (`GUI=1` dahil); SS ön kaydı (`COLOR=0`)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_rr.sh` (ön kayıt 10:20; önceki kayıttaki "10:21" yanlıştı, başlıktaki saat 10:20): rr1–rr4 FINAL PASS, `gs [OK kayit_gs 8064–8788k]` (10:20–12:20). rr1_t `start.log`: "rover spawn failed (spawn request timed out) 10:44:03", "restarting once", sonra rover 3 s, Nav2 9 s. Pencereli turlar 16/16: çukur ≥ 4,07 m, hendek ≥ 2,92 m, en uzun adım 145,0 s; penceresiz 16/16: 3,73 m, 2,99 m, 130,9 s; düşüş ≤ 0,06 m. Gazebo kapanışı pencereli 3 ve 7 s, penceresiz 1 s.
+- Kılavuz: `GUI=1` maddeleri (52 başlatmada 3 zaman aşımı), rr satırı, 175/175, 65/65 (yedek `KILAVUZ.md.bak_rr`).
+- `sunum/batch_ss.sh` (ön kayıt 12:22) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+
 ## 2026-12-25 08:24 – 10:21 - QQ 4/4 ekran dahil; RR ön kaydı (`GUI=1`)
 
 - İnsan sorumlu: Oğuzhan Elmas

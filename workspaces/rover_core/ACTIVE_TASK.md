@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-25 10:21 — QQ 4/4 (yeni `start.sh`, yer istasyonu ekranı dahil); canlı tur 167/167, tarama 61/61; RR (`GUI=1` seçeneği) koşuyor
+- Son güncelleme: 2026-12-25 12:22 — RR 4/4 (`GUI=1` ve penceresiz, ekran dahil; bir zaman aşımını başlatma kendisi düzeltti); canlı tur 175/175, tarama 65/65; SS (`COLOR=0`) koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):

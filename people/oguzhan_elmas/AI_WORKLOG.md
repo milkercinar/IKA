@@ -4,9 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-25 10:21 – 12:22 - Gazebo pencereli seçenek de dahil tam akış 4/4; renklendirme kapalı yedek sınanıyor
+
+- Kayıt durumu: DONE (bu adım); SS provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: kılavuzdaki seçeneklerin (`GUI=1`, `COLOR=0`) yeni `start.sh` ile yeniden sınanması. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `06c8f140`; RR koşuyordu.
+- Ayrıntılı yapılanlar:
+  - RR (ön kayıt 10:20; önceki kayıtta 10:21 yazılmıştı, `batch_rr.sh` başlığı 10:20): **Gazebo pencereli (`GUI=1`) ve penceresiz sunum günü tam akışı 4/4, yer istasyonu ekranı dahil.** rr1_t (pencereli tarama açılışı) rover ekleme zaman aşımına düştü; `start.sh` bunu yakaladı, kendini bir kez yeniden başlattı (+~1,5 dk), prova geçti. Pencereli: çukura en yakın 4,07 m, hendeğe 2,92 m, en uzun adım 145 s, Gazebo kapanışı 3–7 s. Penceresiz: 3,73 m, 2,99 m, 131 s, kapanış 1 s. Düşüş ≤ 0,06 m; taramalar 2/2, 1 küme; tarama yer istasyonu videoları 8,1–8,8 MB. Pencereli zaman aşımı artık 52 başlatmada 3 (ff4, gg10, rr1_t), penceresizde hiç; öneri değişmedi: sunumda Gazebo penceresi kapalı. Toplam: canlı tur **175/175** (başlayan), gösterim taraması **65/65**.
+  - SS koşuyor (ön kayıt 12:22): kılavuzdaki `COLOR=0` yedeği yeni `start.sh` ile; ss1–ss2 `COLOR=0`, ss3–ss4 varsayılan; aynı geçme kuralı (`gs OK` dahil).
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_ss.sh`.
+- Kararlar ve contract etkisi: yok. Gazebo penceresi önerisi (kapalı) güçlendi.
+- Doğrulama: RR 4/4 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → İlker'e yanıt, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova.
+- Açık riskler ve TBD: pencereli Gazebo'da rover ekleme zaman aşımı (yakalanıyor, +~1,5 dk); `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: SS sonucu; 26–27 Aralık günlük provalar.
+
 ## 2026-12-25 08:24 – 10:21 - Yer istasyonu ekranı da dahil tam akış 4/4; Gazebo pencereli seçenek sınanıyor
 
-- Kayıt durumu: DONE (bu adım); RR provaları koşuyor.
+- Kayıt durumu: DONE (RR sonucu bir üstteki kayıtta; RR ön kayıt saati 10:20, burada 10:21 yazılmıştı).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
