@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-25 05:29
+Son güncelleme: 2026-12-25 06:28
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,9 @@ Son güncelleme: 2026-12-25 05:29
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-25 06:28):
+  - OO (ön kayıt 05:28): **temiz yeni terminal ortamı + yalın Türkçe yerel ayarda kılavuz komutları 6/6** (oo1–oo4 `start.sh`, `tur.sh` ×2, `stop.sh` hepsi 4/4 + 4/4, ikinci tur kendiliğinden yeni klasöre; oo5–oo6 `WORLD=survey rehearse.sh` tarama 2/2, 1 küme). Çukura en yakın 3,92 m, hendeğe 3,06 m, en uzun adım 122,8 s (ekran kaydı yok), düşüş ≤ 0,06 m. Kılavuz her yerde `tur.sh` kullanıyor; doğrudan `python3 tour.py` uyarısı ve yerel ayar notu eklendi. Toplam: canlı tur **151/151** (başlayan), gösterim taraması **53/53**.
+  - PP koşuyor (ön kayıt 06:27): 25 Aralık günlük provası, son biçim: kılavuzun sunum günü akışı kılavuz komutlarıyla temiz Türkçe ortamda ×4 (`rehearse_final.sh`: aç, 10 dk bekle, `tur.sh` ×2, kapat, tarama).
 - Güncel (2026-12-25 05:29):
   - **Bulgu 2 (NN, nn1'de Oğuzhan Elmas durdurdu):** temiz ortamda (`LANG=tr_TR.UTF-8`, `LC_ALL` yok) simülasyon açılışı hemen düştü: CycloneDDS Türkçe yerel ayarda kendi ayar dosyasını okuyamıyor (`//CycloneDDS/Domain: id: unknown attribute` → `rmw handle is invalid`; noktasız-i büyük/küçük harf sorunu). Yalın bir `rclpy` düğümüyle doğrulandı: tr_TR düşüyor; `LC_ALL=C.UTF-8`, `en_US.UTF-8`, `LC_CTYPE=C.UTF-8` çalışıyor. Bu makinede masaüstü varsayılanı `LC_ALL=en_US.UTF-8` (`/etc/default/locale`), Oğuzhan'ın terminalleri ve bütün provalar bununla koştuğu için görülmedi. Oğuzhan Elmas'ın kabuğu VS Code ortamını (ayrıca başka projenin ROS değişkenlerini) taşıdığından "sahibin yeni terminali" sınamaları artık `env -i` ile yapılıyor.
   - Düzeltme (depo dışı sunum betikleri, kod dondurma kuralındaki "sunumu bozacak arıza"): `start.sh`, `rehearse.sh`, `tur.sh` `LC_ALL=en_US.UTF-8` sabitliyor (provaların koştuğu değer). Ocak işi: tank (Jetson) yerel ayarı tr_TR olabileceğinden `native_env.sh`/ortam profillerinin yerel ayarı sabitlemesi ADR/DECISIONS ile karar verilecek; depo kodu dondurma nedeniyle değişmedi.

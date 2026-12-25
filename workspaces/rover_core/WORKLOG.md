@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-25 05:29 – 06:28 - OO 6/6; kılavuz `tur.sh`'ye geçti; PP ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_oo.sh` (ön kayıt 05:28): oo1–oo4 `rehearse_fresh.sh` (`LANG=tr_TR.UTF-8`, `LC_ALL` yok) FRESH PASS; ikinci turlar `prova/ooN/tur_HHMMSS`. Turlar: çukur ≥ 3,92 m, hendek ≥ 3,06 m, en uzun adım 122,8 s, düşüş ≤ 0,06 m, hedefe kalan ≤ 0,46 m; yeniden deneme 0. oo5–oo6 `WORLD=survey rehearse.sh` (temiz ortam) 2/2, küme 1. Rover 3–6 s, Nav2 6–9 s, Gazebo kapanışı 1 s. 05:28–06:26.
+- Kılavuz: akış 2–3. adımlar ve "Yalnız tur için" `tur.sh`; tekrar maddesi; nn1/oo satırları; 151/151; "Yerel ayar" maddesi. Yedek scratchpad `KILAVUZ.md.bak_oo`.
+- Yeni `sunum/rehearse_final.sh`; `sunum/batch_pp.sh` (ön kayıt 06:27) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+
 ## 2026-12-25 05:26 – 05:29 - NN durduruldu: Türkçe yerel ayarda CycloneDDS; `LC_ALL` sabitlendi; OO ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-25 05:29 – 06:28 - Kılavuz komutları yeni terminalde ve Türkçe yerel ayarda 6/6
+
+- Kayıt durumu: DONE (bu adım); PP provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: kılavuz komutlarının sahibin yazacağı biçimde sınanması. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: yerel ayar sabitlemesi yeni yapılmıştı.
+- Ayrıntılı yapılanlar:
+  - Kılavuzdaki komutlar, hiçbir ROS ayarı olmayan ve yalın Türkçe yerel ayarlı yeni bir terminal ortamından 6/6 çalıştı: aç, tur, tekrar tur (yeni klasöre), kapat, tarama.
+  - Kılavuzda bütün tur komutları `bash ~/ika_r18_runs/sunum/tur.sh` oldu; doğrudan `python3 tour.py` yazılmaması uyarısı eklendi.
+  - Toplam: canlı tur **151/151** (başlayan), gösterim taraması **53/53**.
+  - Bugünün günlük provası (PP) son biçimle koşuyor: kılavuzdaki sunum günü akışı, kılavuz komutlarıyla, 4 kez.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/rehearse_final.sh`, `sunum/batch_pp.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: OO 6/6; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kendi terminalinden, Wi-Fi kapalı, kılavuzun "Sunum günü akışı" bölümüyle prova. Ocak: yerel ayar kararı (tank kurulumu da).
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi.
+- Sonraki adım: PP sonucu; 26–27 Aralık günlük provalar.
+
 ## 2026-12-25 05:26 – 05:29 - Türkçe yerel ayar ROS'u açtırmıyor: bulundu, sunum betiklerinde önlendi
 
 - Kayıt durumu: DONE (bu adım); OO provaları koşuyor.
