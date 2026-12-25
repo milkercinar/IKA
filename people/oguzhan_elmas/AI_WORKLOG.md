@@ -4,6 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-25 02:05 – 03:26 - Renklendirme kapalı yedek seçenek sınandı (6/6); sunum günü akışı deneniyor
+
+- Kayıt durumu: DONE (bu adım); MM provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: kılavuzdaki "makine zorlanırsa renklendirmeyi kapat" seçeneği hiç denenmemişti.
+- Ayrıntılı yapılanlar:
+  - Renklendirme kapalıyken tur 4/4 ve tarama 2/2 geçti; tur yaklaşık 50 saniye kısa sürdü. Kılavuzda denenmiş yedek olarak kaldı, ama gösterimin en etkileyici kısmı renkli harita olduğu için yalnız makine zorlanırsa.
+  - Toplam: canlı tur **135/135** (başlayan), gösterim taraması **47/47**.
+  - Şimdi sunum gününün tam akışı baştan sona 4 kez deneniyor: aç, 10 dk bekle, tur, tekrar tur, kapat, tarama dünyasını aç, tarama, kapat.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/rehearse_dress.sh`, `sunum/batch_mm.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: LL 12/12; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kılavuzla, Wi-Fi kapalı kendi provası.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi (yakalanıp yeniden başlatılıyor).
+- Sonraki adım: MM sonucu; 25–27 Aralık günlük provalar.
+
 ## 2026-12-24 22:25 – 2026-12-25 02:05 - Sistem 60 dk önceden açılabiliyor; gösterim internete bağlı değil
 
 - Kayıt durumu: DONE (bu adım); LL provaları koşuyor.

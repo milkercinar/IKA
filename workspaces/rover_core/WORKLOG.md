@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-25 02:05 – 03:26 - LL: `COLOR=0` yedeği 6/6; MM ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ll.sh` (ön kayıt 02:04): ll1–ll4 `COLOR=0 RETRY_WAIT=180 guvenli` 4/4 (çukur ≥ 3,85 m, hendek ≥ 3,13 m, en uzun adım 162,8 s, düşüş ≤ 0,06 m, hedefe kalan ≤ 0,46 m, tur 264–318 s); ll5–ll6 `COLOR=0 WORLD=survey tarama` 2/2 (küme 1); ll7–ll10 `guvenli` 4/4 (çukur ≥ 3,76 m, hendek ≥ 3,16 m, en uzun adım 136,8 s, tur 312–316 s); ll11–ll12 tarama 2/2 (küme 1). Yeniden deneme 0, "restarting once" yok, Gazebo kapanışı 1 s. 02:04–03:24. Not: `COLOR=0` provalarındaki `colorize.log` önceki koşudan kalan kopya (betik yalnız varsa kopyalıyor), değerlendirmede kullanılmadı.
+- Kılavuz: "İşlemci yükü" maddesine LL sonucu, ll satırı, 135/135.
+- Yeni depo dışı `sunum/rehearse_dress.sh`; `sunum/batch_mm.sh` (ön kayıt 03:25) başladı; bekleyici bitiş, 50 dk ilerlemesizlik, disk < 600 MB.
+
 ## 2026-12-24 22:25 – 2026-12-25 02:05 - KK: 60 dk bekleme 2/2; internet incelemesi; LL ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas
