@@ -4,9 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-25 20:19 – 20:58 - İlker'in raporu için Şekil 14, 15, 17 hazır
+
+- Kayıt durumu: DONE (bu adım); WW gece provası koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bunu yapalım"; "mümkün olduğu kadar güzel görüntüler olsun, mesela renkli lidar bulutu için baya her yeri tarayalım öyle çekelim".
+- İstek ve kapsam: İlker'in raporu için Şekil 14 (renkli 3B harita), 15 (tarama sürerken yer istasyonu), 17 (Gazebo'da zorlu arazi). `SIMULATION_ONLY`, `sim-v0.6`; robot kodu değişmedi.
+- Başlangıç durumu: `develop` `b4c407c5`; VV bitmişti.
+- Ayrıntılı yapılanlar:
+  - **Rapor şekilleri hazır** (İlker'in isteği, Oğuzhan iletti): `~/ika_r18_runs/sekiller/teslim/` (11 PNG) ve `~/ika_r18_runs/sekiller/sekiller_14_15_17.zip` (9,4 MB). Şekil 14: plato dünyasında turun ulaşılan beş hedefi (B7, B2, B4a, B4b, B1) ve eve dönüşle geniş sürüş (hepsi "Target reached"), ardından yalnız `/sim/r17/colorized_map` + robot gösteren tam ekran RViz (genel, yakın, plato). Şekil 15: tarama dünyası, Gazebo pencereli, ayrı tam ekran yer istasyonu (harita yakınlaştırılmış); tarama %94'te kare, tarama sonu ve Gazebo ile yan yana ek. Şekil 17: Gazebo kuşbakışı, plato–çukur–hendek, çukur yakın, kuzeybatı (kenar panel/araç çubuğu kırpıldı). Taramalar 2/2 + 2/2 geçti.
+  - Notlar: yer istasyonu uyarı listesinin altında açılıştaki geçici "Rover durumu: ARIZA" satırı görünüyor (Nav2 hazır olmadan önce, her açılışta); ön kamera paneli boş (video taşıma `.env`'de TBD). Şekil altyazıları `SIMULATION_ONLY` ve "şüpheli nokta" diliyle yazılmalı.
+  - Betik notu: `sekil_plato.sh` ilk koşuda `set -u` altında `native_env.sh` yüklenirken sessizce çıktı (açık kalan sistem kullanıldı, düzeltildi); `ign service` için `IGN_PARTITION=ika_oguzhan` gerekiyor.
+  - WW koşuyor (ön kayıt 20:58): gece günlük provası, sunum günü akışı ×8 (sunum ayarı, 10 dk boşta); geçme 8/8.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sekiller/tools/{sekil_plato.sh,sekil_tarama.sh,fig_drive.py,gzshots.sh,rvshot.sh,sekil_*.rviz}`, `sekiller/teslim/*`, `sekiller/sekiller_14_15_17.zip`, `sunum/batch_ww.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: şekiller gözle denetlendi; plato sürüşü 6/6 hedef, taramalar 2/2 ×2; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yok (şekiller için).
+- Git teslimi: bu kayıt `origin/develop`'ta; görseller depoya girmedi.
+- Handoff ve bağımlılıklar: Oğuzhan → zip'i İlker'e iletmek; altyazılarda `SIMULATION_ONLY` ve "şüpheli" dili.
+- Açık riskler ve TBD: `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: WW sonucu (~01:00); 26–27 Aralık günlük provalar.
+
 ## 2026-12-25 17:15 – 20:19 - 3 saatlik tek oturum 6/6; İlker için rapor şekilleri
 
-- Kayıt durumu: IN_PROGRESS (şekil oturumu koşuyor).
+- Kayıt durumu: DONE (şekiller bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimatlar: "devam et durmadan"; ~20:00 İlker'in şekil isteğini iletti: "bunu yapalım"; "mümkün olduğu kadar güzel görüntüler olsun, mesela renkli lidar bulutu için baya her yeri tarayalım öyle çekelim".

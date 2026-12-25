@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-25 20:19 – 20:58 - Rapor şekilleri 14, 15, 17; WW ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Plato oturumu (`sekiller/plato_2017` açılış 20:17, `plato_2020` çekimler): `GUI=1 start.sh` READY 20:18:52; `sekil_plato.sh` `native_env.sh`'yi `set -u` altında yüklerken çıktı → `set +u` ile düzeltilip `SKIP_START=1` ile açık sisteme bağlandı. Gazebo kareleri `gst-launch ximagesrc xid=`, kamera `ign service /gui/move_to/pose` (`IGN_PARTITION=ika_oguzhan` gerekli). Sürüş: B7 39 s, B2 169 s, B4a 211 s, B4b 33 s, B1 202 s, ev 287 s, hepsi completed. Betik `stop.sh`'den önce tam PID ile durduruldu (2117848), RViz görünümleri `tools/rvshot.sh` ile; `stop.sh` "gazebo gone after 1 s".
+- Tarama oturumları `tarama_2039` (harita küçük) ve `tarama_2049` (harita 4 kez yakınlaştırıldı, Gazebo tam ekran): ikisi de `TOUR_DONE 2/2 PASS`.
+- Teslim: `sekiller/teslim/*.png` (11), `sekiller/sekiller_14_15_17.zip`.
+- `sunum/batch_ww.sh` (ön kayıt 20:58) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+
 ## 2026-12-25 17:15 – 20:19 - VV 6/6 (3 saatlik oturum); rapor şekilleri oturumu başladı
 
 - İnsan sorumlu: Oğuzhan Elmas
