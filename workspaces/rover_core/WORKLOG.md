@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-25 05:26 – 05:29 - NN durduruldu: Türkçe yerel ayarda CycloneDDS; `LC_ALL` sabitlendi; OO ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- nn1 `start.sh` (temiz ortam) "broker up"ta kaldı; `log/sim.log` (kopya `prova/nn1/sim_cleanenv_fail.log`): `config: //CycloneDDS/Domain: id: unknown attribute (compatibility/cyclonedds.xml line 3)`, `rmw_create_node: failed to create domain`. Batch 1638238, `rehearse_fresh.sh` 1638239, `start.sh` 1638242 tam PID ile durduruldu, `stop.sh` "gazebo gone after 1 s". Her prova ~13 dk boşa gidecekti.
+- Ayırma: `ROS_DOMAIN_ID` 41/0 ikisi de düştü (neden değil). Yerel ayar: `LANG=tr_TR.UTF-8` düşüyor; `+LC_ALL=C.UTF-8`, `LANG=en_US.UTF-8`, `+LC_CTYPE=C.UTF-8` çalışıyor. `/etc/default/locale` ve `gnome-shell` ortamı `LC_ALL=en_US.UTF-8`. Oğuzhan Elmas'ın kabuğu: `LC_ALL=en_US.UTF-8` + `guvenlik-drone`/px4 `AMENT_PREFIX_PATH`, `PYTHONPATH` (py3.12), `ROS_DOMAIN_ID=0`.
+- `sunum/start.sh` (yedek scratchpad `start.sh.bak3`), `rehearse.sh` (`rehearse.sh.bak2`), `tur.sh`: `export LC_ALL=en_US.UTF-8`; `bash -n` geçti. `sunum/batch_oo.sh` (ön kayıt 05:28) başladı; bekleyici bitiş, `sim.log`'da DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+
 ## 2026-12-25 03:26 – 05:26 - MM: sunum günü akışı 4/4; yeni terminal bulgusu, `tur.sh`; NN ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

@@ -4,6 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-25 05:26 – 05:29 - Türkçe yerel ayar ROS'u açtırmıyor: bulundu, sunum betiklerinde önlendi
+
+- Kayıt durumu: DONE (bu adım); OO provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam durmadan devam et"; "durup durma, durursan sebebini çözüp devam et".
+- İstek ve kapsam: kılavuz komutlarının yeni terminalde sınanması. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `tur.sh` yazılmış, NN serisi temiz ortamda başlamıştı.
+- Ayrıntılı yapılanlar:
+  - Temiz ortamda sistem hiç açılmadı. Neden: Türkçe yerel ayarda ROS'un haberleşme katmanı (CycloneDDS) kendi ayar dosyasını okuyamıyor (Türkçedeki noktalı/noktasız i yüzünden). Bu bilgisayarda masaüstü zaten İngilizce yerel ayarla (`en_US`) açıldığı için Oğuzhan'ın terminalleri ve bütün provalar etkilenmiyordu; ama ayar değişirse ya da başka bir oturumdan açılırsa sistem sessizce açılmazdı.
+  - Seri boşa koşmasın diye hemen durduruldu, neden küçük bir denemeyle kesinleştirildi, sunum betiklerine provaların koştuğu yerel ayar sabitlendi. Yeni seri (OO) en kötü durumu, yani yalın Türkçe yerel ayarı deniyor; ilk açılış geçti.
+  - Gerçek tank için önemli: Jetson Türkçe yerel ayarla kurulursa aynı sorun çıkar. Ocak'ta ortam ayarına kalıcı çözüm (ADR/DECISIONS) gerekir.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/start.sh`, `sunum/rehearse.sh`, `sunum/tur.sh`, `sunum/batch_oo.sh`.
+- Kararlar ve contract etkisi: depo dışı sunum betiklerinde yerel ayar sabitlendi (sunumu bozacak arıza kuralı). Contract etkisi yok; depo değişikliği Ocak'a.
+- Doğrulama: yalın `rclpy` düğümü tr_TR'de düşüyor, `en_US`/`C.UTF-8` ile çalışıyor; oo1 temiz Türkçe ortamda açıldı; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: OO'nun geri kalanı sürüyor.
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kendi açtığı terminalden, Wi-Fi kapalı prova. Ocak: yerel ayar kararı (tank kurulumu da).
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi.
+- Sonraki adım: OO sonucu; kılavuzu `tur.sh`'ye geçirmek.
+
 ## 2026-12-25 03:26 – 05:26 - Sunum günü akışı 4/4; kılavuzdaki tur komutunun yeni terminalde çalışmadığı bulundu
 
 - Kayıt durumu: DONE (bu adım); NN provaları koşuyor.

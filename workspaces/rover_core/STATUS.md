@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-25 05:26
+Son güncelleme: 2026-12-25 05:29
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-25 05:26
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-25 05:29):
+  - **Bulgu 2 (NN, nn1'de Oğuzhan Elmas durdurdu):** temiz ortamda (`LANG=tr_TR.UTF-8`, `LC_ALL` yok) simülasyon açılışı hemen düştü: CycloneDDS Türkçe yerel ayarda kendi ayar dosyasını okuyamıyor (`//CycloneDDS/Domain: id: unknown attribute` → `rmw handle is invalid`; noktasız-i büyük/küçük harf sorunu). Yalın bir `rclpy` düğümüyle doğrulandı: tr_TR düşüyor; `LC_ALL=C.UTF-8`, `en_US.UTF-8`, `LC_CTYPE=C.UTF-8` çalışıyor. Bu makinede masaüstü varsayılanı `LC_ALL=en_US.UTF-8` (`/etc/default/locale`), Oğuzhan'ın terminalleri ve bütün provalar bununla koştuğu için görülmedi. Oğuzhan Elmas'ın kabuğu VS Code ortamını (ayrıca başka projenin ROS değişkenlerini) taşıdığından "sahibin yeni terminali" sınamaları artık `env -i` ile yapılıyor.
+  - Düzeltme (depo dışı sunum betikleri, kod dondurma kuralındaki "sunumu bozacak arıza"): `start.sh`, `rehearse.sh`, `tur.sh` `LC_ALL=en_US.UTF-8` sabitliyor (provaların koştuğu değer). Ocak işi: tank (Jetson) yerel ayarı tr_TR olabileceğinden `native_env.sh`/ortam profillerinin yerel ayarı sabitlemesi ADR/DECISIONS ile karar verilecek; depo kodu dondurma nedeniyle değişmedi.
+  - OO koşuyor (ön kayıt 05:28): en kötü durum, temiz ortam + yalın Türkçe yerel ayar: oo1–oo4 `start.sh`, `tur.sh` iki kez, `stop.sh`; oo5–oo6 `WORLD=survey rehearse.sh` tarama. oo1 açılışı geçti (rover 6 s, Nav2 9 s).
 - Güncel (2026-12-25 05:26):
   - MM (ön kayıt 03:25, penceresiz): **sunum günü akışı uçtan uca 4/4** (aç, 10 dk bekle, `guvenli`, aynı oturumda `guvenli`, kapat, `WORLD=survey` aç, tarama, kapat; her akış ~29,5 dk). Turlar: çukura en yakın 3,88 m, hendeğe 2,94 m, en uzun adım 149,0 s, düşüş ≤ 0,05 m; taramada 1 küme. Kılavuza "Sunum günü akışı (sınandı)" bölümü girdi. Toplam: canlı tur **143/143** (başlayan), gösterim taraması **51/51**.
   - **Bulgu:** kılavuzdaki `python3 tour.py …` komutu yeni bir terminalde çalışmaz (`~/.bashrc` ROS yüklemiyor; temiz ortamda `ModuleNotFoundError: rclpy` doğrulandı). Provalar görmedi, çünkü `rehearse.sh` ortamı kendisi yüklüyor. Düzeltme (depo dışı, kod dondurma kuralındaki "sunumu bozacak arıza"): yeni `sunum/tur.sh` (ortamı yükler, `ROS_LOCALHOST_ONLY=1`, provalardaki gibi `RETRY_WAIT=180`, var olan çıktının üstüne yazmaz).
