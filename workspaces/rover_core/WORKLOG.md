@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-25 20:58 – 2026-12-26 00:50 - WW 8/8; XX ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ww.sh` (ön kayıt 2026-12-25 20:58): ww1–ww8 FINAL PASS, `gs [OK kayit_gs 6980–7892k]`, bitiş 2026-12-26 00:48:34. Başlatmaların hepsinde "ground station page up", yeniden başlatma 0; `stop.sh` 16/16 "gazebo gone after 1 s". Turlar 16 tur / 64 adım, hepsi geçti: çukur ≥ 3,90 m, hendek ≥ 3,00 m, en uzun adım 139,0 s, 1 s düşüş ≤ 0,06 m; tur toplamı 296–319 s. Taramalar 8/8, tarama adımı 236–272 s, raporda "Şüpheli bölge sayısı (aday)" 1. Tarama videoları denetimden sonra silindi.
+- `sunum/batch_xx.sh` (ön kayıt 2026-12-26 00:49) başladı: 8 × `rehearse_final.sh` IDLE=600; xx1–xx2 `START_ENV="GUI=1"`. Bekleyici: bitiş, süreç kaybı, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+- Kılavuz: ww satırı, 223/223, 141/141 (yedek `KILAVUZ.md.bak_ww`).
+
 ## 2026-12-25 20:19 – 20:58 - Rapor şekilleri 14, 15, 17; WW ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

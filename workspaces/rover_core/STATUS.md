@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-25 20:58
+Son güncelleme: 2026-12-26 00:50
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,9 @@ Son güncelleme: 2026-12-25 20:58
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-26 00:50):
+  - WW (ön kayıt 2026-12-25 20:58): gece günlük provası, **tam sunum akışı 8/8, yer istasyonu ekranı dahil** (2026-12-25 20:58 – 2026-12-26 00:48). Temiz Türkçe ortam, masaüstü terminali PATH'i, her açılıştan sonra 10 dk boşta. Yeniden başlatma 0, Gazebo kapanışı her seferinde 1 s. Turlar 64/64 adım (tur 296–319 s); çukura en yakın 3,90 m, hendeğe 3,00 m, en uzun adım 139 s, düşüş ≤ 0,06 m. Taramalar 8/8 (236–272 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **223/223** (başlayan), gösterim taraması **86/86**, GG→WW 141/141 prova.
+  - XX koşuyor (ön kayıt 2026-12-26 00:49): 26 Aralık günlük provası, aynı akış ×8; xx1–xx2 Gazebo penceresi açık (`GUI=1`, Oğuzhan açık seçerse diye), xx3–xx8 penceresiz (önerilen). Geçme 8/8, aynı kural.
 - Güncel (2026-12-25 20:58):
   - **Rapor şekilleri hazır** (İlker'in isteği, Oğuzhan iletti): `~/ika_r18_runs/sekiller/teslim/` (11 PNG) ve `~/ika_r18_runs/sekiller/sekiller_14_15_17.zip` (9,4 MB). Şekil 14: plato dünyasında turun ulaşılan beş hedefi (B7, B2, B4a, B4b, B1) ve eve dönüşle geniş sürüş (hepsi "Target reached"), ardından yalnız `/sim/r17/colorized_map` + robot gösteren tam ekran RViz (genel, yakın, plato). Şekil 15: tarama dünyası, Gazebo pencereli, ayrı tam ekran yer istasyonu (harita yakınlaştırılmış); tarama %94'te kare, tarama sonu ve Gazebo ile yan yana ek. Şekil 17: Gazebo kuşbakışı, plato–çukur–hendek, çukur yakın, kuzeybatı (kenar panel/araç çubuğu kırpıldı). Taramalar 2/2 + 2/2 geçti.
   - Notlar: yer istasyonu uyarı listesinin altında açılıştaki geçici "Rover durumu: ARIZA" satırı görünüyor (Nav2 hazır olmadan önce, her açılışta); ön kamera paneli boş (video taşıma `.env`'de TBD). Şekil altyazıları `SIMULATION_ONLY` ve "şüpheli nokta" diliyle yazılmalı.

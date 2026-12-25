@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-25 20:58 — İlker için Şekil 14/15/17 hazır (`~/ika_r18_runs/sekiller/teslim/`); WW (gece provası ×8) koşuyor
+- Son güncelleme: 2026-12-26 00:50 — WW 8/8 (gece provası, ekran dahil); canlı tur 223/223, tarama 86/86; XX (26 Aralık provası ×8) koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):

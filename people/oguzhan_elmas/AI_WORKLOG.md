@@ -4,9 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-25 20:58 – 2026-12-26 00:50 - Gece provası 8/8; 26 Aralık provası başladı
+
+- Kayıt durumu: DONE (bu adım); XX provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `502f5c80`; WW koşuyordu.
+- Ayrıntılı yapılanlar:
+  - WW (ön kayıt 2026-12-25 20:58): gece günlük provası, **tam sunum akışı 8/8, yer istasyonu ekranı dahil** (2026-12-25 20:58 – 2026-12-26 00:48). Temiz Türkçe ortam, masaüstü terminali PATH'i, her açılıştan sonra 10 dk boşta. Yeniden başlatma 0, Gazebo kapanışı her seferinde 1 s. Turlar 64/64 adım (tur 296–319 s); çukura en yakın 3,90 m, hendeğe 3,00 m, en uzun adım 139 s, düşüş ≤ 0,06 m. Taramalar 8/8 (236–272 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **223/223** (başlayan), gösterim taraması **86/86**, GG→WW 141/141 prova.
+  - XX koşuyor (ön kayıt 2026-12-26 00:49): 26 Aralık günlük provası, aynı akış ×8; xx1–xx2 Gazebo penceresi açık (`GUI=1`, Oğuzhan açık seçerse diye), xx3–xx8 penceresiz (önerilen). Geçme 8/8, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_xx.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: WW 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → şekil zip'ini İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova; sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: XX sonucu; 27 Aralık günlük provası.
+
 ## 2026-12-25 20:19 – 20:58 - İlker'in raporu için Şekil 14, 15, 17 hazır
 
-- Kayıt durumu: DONE (bu adım); WW gece provası koşuyor.
+- Kayıt durumu: DONE (WW sonucu bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat: "bunu yapalım"; "mümkün olduğu kadar güzel görüntüler olsun, mesela renkli lidar bulutu için baya her yeri tarayalım öyle çekelim".
