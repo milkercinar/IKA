@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-25 08:24 – 10:21 - QQ 4/4 ekran dahil; RR ön kaydı (`GUI=1`)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_qq.sh` (ön kayıt 08:22): qq1–qq4 FINAL PASS, `gs [OK kayit_gs 7612–7972k]` (08:22–10:18). Turlar 32/32, çukur ≥ 3,79 m, hendek ≥ 3,00 m, en uzun adım 159,0 s, düşüş ≤ 0,06 m; tarama 2/2 ×4, küme 1. Rover 3–6 s, Nav2 6–9 s, sayfa her açılışta, `WARNING` 0, Gazebo kapanışı 1 s.
+- `sunum/rehearse_final.sh` (yedek scratchpad `rehearse_final.sh.bak2`): `START_ENV`. `sunum/batch_rr.sh` (ön kayıt 10:21) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+- Kılavuz: qq satırı, 167/167, 61/61 (yedek `KILAVUZ.md.bak_qq`).
+
 ## 2026-12-25 06:28 – 08:24 - PP 4/4; yer istasyonu sayfası READY'de denetleniyor; QQ ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

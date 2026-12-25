@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-25 08:24
+Son güncelleme: 2026-12-25 10:21
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,9 @@ Son güncelleme: 2026-12-25 08:24
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-25 10:21):
+  - QQ (ön kayıt 08:22): **yeni `start.sh` ile sunum günü tam akışı 4/4, yer istasyonu ekranı dahil** (qq1–qq2 PATH'te `~/.local/bin` yok, qq3–qq4 yeni masaüstü terminalinin PATH'i; hepsi `LANG=tr_TR.UTF-8`, `LC_ALL` yok). 8/8 açılışta "ground station page up", pencere uyarısı yok, tarama yer istasyonu videoları 7,6–8,0 MB. Turlar 32/32 adım; çukura en yakın 3,79 m, hendeğe 3,00 m, en uzun adım 159 s, düşüş ≤ 0,06 m; taramalar 2/2, 1 küme. Kendini yeniden başlatma 0. Toplam: canlı tur **167/167** (başlayan), gösterim taraması **61/61**.
+  - RR koşuyor (ön kayıt 10:21): kılavuzdaki `GUI=1` (Gazebo penceresi açık) seçeneği sayfa denetiminden sonra sınanmamıştı; rr1–rr2 `GUI=1`, rr3–rr4 penceresiz; yeni masaüstü terminalinin PATH'i, `LANG=tr_TR.UTF-8`; geçme = turlar 4/4 ×2, tarama 2/2, `gs OK`. `rehearse_final.sh` `START_ENV` ile `start.sh`'ye ve taramaya ortam geçiriyor.
 - Güncel (2026-12-25 08:24):
   - PP (ön kayıt 06:27): **sunum günü tam akışı, temiz terminal + yalın Türkçe yerel ayar, 4/4** (`rehearse_final.sh`: `start.sh`, 10 dk boşta, `tur.sh` ×2, `stop.sh`, `WORLD=survey rehearse.sh` tarama). Turlar 32/32 adım; çukura en yakın 3,79 m, hendeğe 3,06 m, en uzun adım 130,9 s, düşüş ≤ 0,06 m; taramalar 2/2, her birinde 1 küme. 8/8 başlatma ilk denemede, Gazebo kapanışı 1 s. Toplam: canlı tur **159/159** (başlayan), gösterim taraması **57/57**.
   - **Bulgu 3 (PP):** temiz ortamda PATH'te `~/.local/bin` (npm/node) olmadığından yer istasyonu ön yüzü hiç açılmadı (`nohup: failed to run command 'npm'`, Chrome başlığı "127.0.0.1"), yine de READY basıldı; turlar yalnız arka uç API'sini kullandığı için geçti, tarama kaydında yalnız RViz videosu çıktı. OO'da da aynı; o iki seri ekranı sınamadı. Gerçek masaüstü terminalinde (`gnome-shell` ortamı, `~/.profile`, `~/.bashrc`) `~/.local/bin` PATH'te; önceki provalarda ekran açıldı.

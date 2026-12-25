@@ -4,9 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-25 08:24 – 10:21 - Yer istasyonu ekranı da dahil tam akış 4/4; Gazebo pencereli seçenek sınanıyor
+
+- Kayıt durumu: DONE (bu adım); RR provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: `start.sh` sayfa denetiminin sınanması; kılavuzdaki Gazebo pencereli seçeneğin yeniden sınanması. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `a90f344d`; QQ koşuyordu.
+- Ayrıntılı yapılanlar:
+  - QQ (ön kayıt 08:22): **yeni `start.sh` ile sunum günü tam akışı 4/4, yer istasyonu ekranı dahil** (qq1–qq2 PATH'te `~/.local/bin` yok, qq3–qq4 yeni masaüstü terminalinin PATH'i; hepsi `LANG=tr_TR.UTF-8`, `LC_ALL` yok). 8/8 açılışta "ground station page up", pencere uyarısı yok, tarama yer istasyonu videoları 7,6–8,0 MB. Turlar 32/32 adım; çukura en yakın 3,79 m, hendeğe 3,00 m, en uzun adım 159 s, düşüş ≤ 0,06 m; taramalar 2/2, 1 küme. Kendini yeniden başlatma 0. Toplam: canlı tur **167/167** (başlayan), gösterim taraması **61/61**.
+  - RR koşuyor (ön kayıt 10:21): kılavuzdaki `GUI=1` (Gazebo penceresi açık) seçeneği sayfa denetiminden sonra sınanmamıştı; rr1–rr2 `GUI=1`, rr3–rr4 penceresiz; yeni masaüstü terminalinin PATH'i, `LANG=tr_TR.UTF-8`; geçme = turlar 4/4 ×2, tarama 2/2, `gs OK`. `rehearse_final.sh` `START_ENV` ile `start.sh`'ye ve taramaya ortam geçiriyor.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/rehearse_final.sh`, `sunum/KILAVUZ.md`, yeni `sunum/batch_rr.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: QQ 4/4 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → İlker'e yanıt, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı (RR ölçüyor); `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: RR sonucu; 26–27 Aralık günlük provalar.
+
 ## 2026-12-25 06:28 – 08:24 - Sunum günü tam akışı 4/4; yer istasyonu ekranı da denetleniyor
 
-- Kayıt durumu: DONE (bu adım); QQ provaları koşuyor.
+- Kayıt durumu: DONE (QQ sonucu bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et". 08:13 civarı İlker'in W10 mesajını iletti.
