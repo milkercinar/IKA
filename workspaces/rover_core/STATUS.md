@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-25 17:15
+Son güncelleme: 2026-12-25 20:19
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,9 @@ Son güncelleme: 2026-12-25 17:15
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-25 20:19):
+  - VV (ön kayıt 17:14): **tek açılışla ~3 saat, 30 dk arayla 6 tur 6/6** (birden çok gösterimli gün), her turdan sonra yer istasyonu sayfası yanıt verdi. Tur süreleri sabit 305–315 s; kullanılan bellek 9,9–10,9 GB, büyüme yok; yük 10–15. Turlar 24/24 adım; çukura en yakın 4,09 m, hendeğe 3,04 m, en uzun adım 135,2 s, düşüş ≤ 0,05 m. Toplam: canlı tur **207/207** (başlayan), gösterim taraması **78/78**.
+  - İlker'in isteği (Oğuzhan iletti, ~20:00): rapor şekilleri — Şekil 14 zorlu arazi dünyasının renkli 3B haritası (RViz), Şekil 15 tarama sürerken yer istasyonu operasyon ekranı, Şekil 17 Gazebo'da zorlu arazi dünyası (plato, çukur, hendek, rampalar). Oğuzhan: "mümkün olduğu kadar güzel ... baya her yeri tarayalım". Depo dışı betikler `~/ika_r18_runs/sekiller/tools/` (`sekil_plato.sh`: Gazebo pencereli, 6 Gazebo kamera açısı, turun ulaşılan hedefleriyle geniş sürüş B7–B2–B4a–B4b–B1–ev, yalnız renkli harita + robotla 4 tam ekran RViz görünümü; `sekil_tarama.sh`: tarama dünyası, ayrı tam ekran yer istasyonu penceresi, 25 s arayla kareler). VV'den sonra 20:18'de başladı; sim-v0.6, robot kodu değişmedi.
 - Güncel (2026-12-25 17:15):
   - UU (ön kayıt 16:14): **`power-saver` güç profiliyle (pildeki kısıtın yaklaşığı, prizde) tam akış 3/3, ekran dahil.** Yavaşlama yok: tur 300–319 s (TT `balanced` 298–324 s), tarama 263–268 s (TT 232–266 s). Turlar 24/24; çukura en yakın 3,92 m, hendeğe 3,07 m, en uzun adım 137,0 s, düşüş ≤ 0,06 m. Profil trap ile `balanced`'a döndü (17:13, denetlendi). Gerçek pil ölçülmedi; kılavuza "şarj aleti takılı olsun" maddesi eklendi. Toplam: canlı tur **201/201** (başlayan), gösterim taraması **78/78**.
   - VV koşuyor (ön kayıt 17:14): tek açılışla ~3 saat, 30 dk arayla 6 tur (birden çok gösterimli gün); geçme 6/6 tur 4/4 ve her turdan sonra yer istasyonu sayfası yanıt veriyor; bellek/yük her turdan önce kaydediliyor (eşiksiz). Yeni `sunum/rehearse_long.sh`.

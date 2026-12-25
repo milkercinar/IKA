@@ -4,9 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-25 17:15 – 20:19 - 3 saatlik tek oturum 6/6; İlker için rapor şekilleri
+
+- Kayıt durumu: IN_PROGRESS (şekil oturumu koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "devam et durmadan"; ~20:00 İlker'in şekil isteğini iletti: "bunu yapalım"; "mümkün olduğu kadar güzel görüntüler olsun, mesela renkli lidar bulutu için baya her yeri tarayalım öyle çekelim".
+- İstek ve kapsam: uzun oturum dayanıklılığı; İlker'in raporu için Şekil 14, 15, 17. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `43f502f7`; VV koşuyordu.
+- Ayrıntılı yapılanlar:
+  - VV (ön kayıt 17:14): **tek açılışla ~3 saat, 30 dk arayla 6 tur 6/6** (birden çok gösterimli gün), her turdan sonra yer istasyonu sayfası yanıt verdi. Tur süreleri sabit 305–315 s; kullanılan bellek 9,9–10,9 GB, büyüme yok; yük 10–15. Turlar 24/24 adım; çukura en yakın 4,09 m, hendeğe 3,04 m, en uzun adım 135,2 s, düşüş ≤ 0,05 m. Toplam: canlı tur **207/207** (başlayan), gösterim taraması **78/78**.
+  - İlker'in isteği (Oğuzhan iletti, ~20:00): rapor şekilleri — Şekil 14 zorlu arazi dünyasının renkli 3B haritası (RViz), Şekil 15 tarama sürerken yer istasyonu operasyon ekranı, Şekil 17 Gazebo'da zorlu arazi dünyası (plato, çukur, hendek, rampalar). Oğuzhan: "mümkün olduğu kadar güzel ... baya her yeri tarayalım". Depo dışı betikler `~/ika_r18_runs/sekiller/tools/` (`sekil_plato.sh`: Gazebo pencereli, 6 Gazebo kamera açısı, turun ulaşılan hedefleriyle geniş sürüş B7–B2–B4a–B4b–B1–ev, yalnız renkli harita + robotla 4 tam ekran RViz görünümü; `sekil_tarama.sh`: tarama dünyası, ayrı tam ekran yer istasyonu penceresi, 25 s arayla kareler). VV'den sonra 20:18'de başladı; sim-v0.6, robot kodu değişmedi.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/rehearse_long.sh`, `sunum/batch_vv.sh`, `sekiller/tools/*`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: VV 6/6; doğrulayıcılar 6/6. Şekiller henüz çekiliyor.
+- Çalıştırılmayanlar: gerçek pil; ağ kapalı deneme.
+- Git teslimi: bu kayıt `origin/develop`'ta. Şekiller depoya girmiyor (Oğuzhan İlker'e iletecek).
+- Handoff ve bağımlılıklar: Oğuzhan → şekilleri İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova.
+- Açık riskler ve TBD: `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: şekilleri seçip iletmek; 26–27 Aralık günlük provalar.
+
 ## 2026-12-25 16:14 – 17:15 - Güç tasarrufu profilinde 3/3, yavaşlama yok; 3 saatlik tek oturum sınanıyor
 
-- Kayıt durumu: DONE (bu adım); VV provası koşuyor.
+- Kayıt durumu: DONE (VV sonucu bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (2026-12-25): "devam et durmadan".

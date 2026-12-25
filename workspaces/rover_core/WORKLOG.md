@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-25 17:15 – 20:19 - VV 6/6 (3 saatlik oturum); rapor şekilleri oturumu başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_vv.sh` (ön kayıt 17:14): vv1 LONG PASS (17:14–20:17), `t1`–`t6` hepsi "TOUR_DONE 4/4 PASS page". Rover 6 s, Nav2 9 s, "ground station page up", Gazebo kapanışı 1 s. `mem.txt`: kullanılan 10083/10899/9985/9919/10065/10499/10588 MB; yük 10,05–15,24. Tur toplamları 305–315 s.
+- Kılavuz: "Önceden açmak" maddesine VV, vv satırı, 207/207 (yedek `KILAVUZ.md.bak_vv`).
+- Şekiller: `~/ika_r18_runs/sekiller/tools/{fig_drive.py,sekil_plato.sh,sekil_tarama.sh,sekil_*.rviz}`; zincir VV bitince 20:18'de başladı (tek Gazebo kuralı).
+
 ## 2026-12-25 16:14 – 17:15 - UU 3/3 (`power-saver`); VV ön kaydı (3 saatlik oturum)
 
 - İnsan sorumlu: Oğuzhan Elmas
