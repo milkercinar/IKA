@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-25 14:14
+Son güncelleme: 2026-12-25 16:14
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-25 14:14
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-25 16:14):
+  - TT (ön kayıt 14:14): **sunum ayarının kendisiyle (penceresiz, renkli) tam akış 6/6, yer istasyonu ekranı dahil**, yeniden başlatma yok. Turlar 48/48 adım; çukura en yakın 3,90 m, hendeğe 3,07 m, en uzun adım 139,1 s, düşüş ≤ 0,06 m; taramalar 2/2, 1 küme. Toplam: canlı tur **195/195** (başlayan), gösterim taraması **75/75**.
+  - Açık nokta: bütün provalar prizde ve `balanced` güç profiliyle koştu (makine: pil 65,8 Wh, `platform_profile` sürücüsü). Sunumda pilde kalırsa güç kısılabilir; pille ne kadar dayanacağı ölçülmedi.
+  - UU koşuyor (ön kayıt 16:14): `power-saver` profiliyle (pildeki kısıtın yaklaşığı) 3 tam akış; betik sonunda `balanced`'a geri dönüyor (trap; bekleyici de denetliyor). Geçme 3/3 aynı kural; tur süreleri TT ile karşılaştırılacak (eşiksiz).
 - Güncel (2026-12-25 14:14):
   - SS (ön kayıt 12:22): **renklendirme kapalı yedek (`COLOR=0`) ve varsayılan, yeni `start.sh` ile sunum günü tam akışı 4/4, yer istasyonu ekranı dahil**, yeniden başlatma yok. `COLOR=0`: tur 256–264 s, çukura en yakın 3,71 m, hendeğe 2,98 m, en uzun adım 110,7 s, düşüş ≤ 0,07 m. Varsayılan: tur 300–332 s, 3,83 m, 3,08 m, 155,1 s, düşüş ≤ 0,06 m. Taramalar 2/2, 1 küme. Kılavuzdaki bütün seçenekler (varsayılan, `GUI=1`, `COLOR=0`) yeni `start.sh` ile sınandı. Toplam: canlı tur **183/183** (başlayan), gösterim taraması **69/69**.
   - TT koşuyor (ön kayıt 14:14): sunum ayarının tam kendisiyle (penceresiz, renkli) 6 prova daha, 1 dk boşta; amaç nadir açılış/tur arızalarını yakalamak; geçme 6/6, aynı kural.

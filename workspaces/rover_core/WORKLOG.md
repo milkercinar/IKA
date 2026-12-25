@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-25 14:14 – 16:14 - TT 6/6; UU ön kaydı (`power-saver`)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_tt.sh` (ön kayıt 14:14): tt1–tt6 FINAL PASS, `gs [OK kayit_gs 6884–7756k]` (14:14–16:12). Rover 3–6 s, Nav2 6–9 s, Gazebo kapanışı 1 s, yeniden başlatma 0. Turlar 48/48: çukur ≥ 3,90 m, hendek ≥ 3,07 m, en uzun adım 139,1 s, düşüş ≤ 0,06 m.
+- Güç: `powerprofilesctl get` → `balanced`; `on_ac_power` 0 (prizde); pil 100 %, 65,788 Wh; CPU yöneticisi `powersave` (intel_pstate); GPU RTX 5060 Laptop.
+- `sunum/batch_uu.sh` (ön kayıt 16:14) başladı: `powerprofilesctl set power-saver`, çıkışta trap `balanced`; bekleyici bitişte profili denetleyip gerekirse `balanced` yapıyor; ayrıca DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+- Kılavuz: tt satırı, 195/195, 75/75 (yedek `KILAVUZ.md.bak_tt`).
+
 ## 2026-12-25 12:22 – 14:14 - SS 4/4 (`COLOR=0` dahil); TT ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

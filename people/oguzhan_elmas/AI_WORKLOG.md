@@ -4,9 +4,30 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-25 14:14 – 16:14 - Sunum ayarıyla 6/6; pilde (güç kısıtlı) çalışma sınanıyor
+
+- Kayıt durumu: DONE (bu adım); UU provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-25): "devam et durmadan".
+- İstek ve kapsam: sunum ayarıyla ek provalar; pilde çalışma riskinin yaklaşık sınanması. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `e1779d97`; TT koşuyordu.
+- Ayrıntılı yapılanlar:
+  - TT (ön kayıt 14:14): **sunum ayarının kendisiyle (penceresiz, renkli) tam akış 6/6, yer istasyonu ekranı dahil**, yeniden başlatma yok. Turlar 48/48 adım; çukura en yakın 3,90 m, hendeğe 3,07 m, en uzun adım 139,1 s, düşüş ≤ 0,06 m; taramalar 2/2, 1 küme. Toplam: canlı tur **195/195** (başlayan), gösterim taraması **75/75**.
+  - Açık nokta: bütün provalar prizde ve `balanced` güç profiliyle koştu (makine: pil 65,8 Wh, `platform_profile` sürücüsü). Sunumda pilde kalırsa güç kısılabilir; pille ne kadar dayanacağı ölçülmedi.
+  - UU koşuyor (ön kayıt 16:14): `power-saver` profiliyle (pildeki kısıtın yaklaşığı) 3 tam akış; betik sonunda `balanced`'a geri dönüyor (trap; bekleyici de denetliyor). Geçme 3/3 aynı kural; tur süreleri TT ile karşılaştırılacak (eşiksiz).
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_uu.sh`. Makine ayarı: güç profili UU boyunca `power-saver`, sonra `balanced`'a dönüyor.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: TT 6/6 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil (fişi çekmek fiziksel iş; Oğuzhan'ın provasında denenebilir); ağ kapalı deneme.
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → İlker'e yanıt, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova; sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı (UU ölçüyor); `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: UU sonucu; 26–27 Aralık günlük provalar.
+
 ## 2026-12-25 12:22 – 14:14 - Renklendirme kapalı yedek de dahil tam akış 4/4; sunum ayarıyla ek provalar
 
-- Kayıt durumu: DONE (bu adım); TT provaları koşuyor.
+- Kayıt durumu: DONE (TT sonucu bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (2026-12-25 12:40 civarı): "devam et durmadan".
