@@ -4,9 +4,32 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-25 06:28 – 08:24 - Sunum günü tam akışı 4/4; yer istasyonu ekranı da denetleniyor
+
+- Kayıt durumu: DONE (bu adım); QQ provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et". 08:13 civarı İlker'in W10 mesajını iletti.
+- İstek ve kapsam: 25 Aralık günlük provası; sunum betiklerinin sağlamlığı; İlker'in sürüm sorusuna öneri. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `c0d5773b`; PP koşuyordu.
+- Ayrıntılı yapılanlar:
+  - PP (ön kayıt 06:27): **sunum günü tam akışı, temiz terminal + yalın Türkçe yerel ayar, 4/4** (`rehearse_final.sh`: `start.sh`, 10 dk boşta, `tur.sh` ×2, `stop.sh`, `WORLD=survey rehearse.sh` tarama). Turlar 32/32 adım; çukura en yakın 3,79 m, hendeğe 3,06 m, en uzun adım 130,9 s, düşüş ≤ 0,06 m; taramalar 2/2, her birinde 1 küme. 8/8 başlatma ilk denemede, Gazebo kapanışı 1 s. Toplam: canlı tur **159/159** (başlayan), gösterim taraması **57/57**.
+  - **Bulgu 3 (PP):** temiz ortamda PATH'te `~/.local/bin` (npm/node) olmadığından yer istasyonu ön yüzü hiç açılmadı (`nohup: failed to run command 'npm'`, Chrome başlığı "127.0.0.1"), yine de READY basıldı; turlar yalnız arka uç API'sini kullandığı için geçti, tarama kaydında yalnız RViz videosu çıktı. OO'da da aynı; o iki seri ekranı sınamadı. Gerçek masaüstü terminalinde (`gnome-shell` ortamı, `~/.profile`, `~/.bashrc`) `~/.local/bin` PATH'te; önceki provalarda ekran açıldı.
+  - Düzeltme (depo dışı `sunum/start.sh`, kod dondurma kuralındaki "sunumu bozacak arıza"; PP bitince uygulandı, 08:22): PATH'e `~/.local/bin` ekleniyor; READY'den önce `http://127.0.0.1:5173` yanıt vermezse bir kez yeniden başlatılıyor; "IKA Ground Station" penceresi yoksa `WARNING` satırı. `rehearse_final.sh` artık bunu da ölçüyor (`gs OK`: iki başlatma günlüğünde "ground station page up", uyarı yok, tarama `kayit_gs.mp4` > 100 kB).
+  - QQ koşuyor (ön kayıt 08:22): qq1–qq2 PATH'te `~/.local/bin` yok (PP'nin en kötü hâli), qq3–qq4 yeni masaüstü terminalinin PATH'i; hepsi `LANG=tr_TR.UTF-8`, `LC_ALL` yok; geçme = turlar 4/4 ×2, tarama 2/2, `gs OK`. qq1'de "ground station page up" görüldü.
+  - İlker'in bildirimi (W10, `c66248b`): W10 dondurması (`rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2`, eşik 0,40), EXP_AI_013 olumsuz, köpek sınıfları çıkarıldı, PR #85; `develop` üzerinde tüm testler: 13 paket derleniyor, `rover_bringup`'ta düşen arazi testleri kayıtlardaki bilinen sınır durumları (`hazard_approach` çukura 0,90 m < 0,92, tek başına 2/2; `hills` `a_summit`/taş; `tall_grass` keşif; `ditch` zarfla 7,83 m). Oğuzhan Elmas'ın önerisi (Oğuzhan'a): sunumdan önce main'e yeni sürüm yok; `develop`'ta sim-v0.6'dan sonra tam sürüm testinden geçmemiş navigasyon değişikliği de var (EXP_NAV_080 kaçış, `3098882e`); W10 ocakta sim-v0.7 tam sürüm testiyle main'e. `hazard_approach` 0,90 m ocak işi.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/start.sh`, `sunum/rehearse_final.sh`, `sunum/KILAVUZ.md`, yeni `sunum/batch_qq.sh`.
+- Kararlar ve contract etkisi: depo kodu, contract, güvenlik zinciri değişmedi. Sürüm önerisi Oğuzhan'ın kararı; main'e dokunulmadı.
+- Doğrulama: PP 4/4; qq1 temiz ortamda "ground station page up"; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında); İlker'in testleri tekrar koşulmadı (rapor okundu, kayıtlarla karşılaştırıldı).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → İlker'e yanıt (öneri: sürüm ocakta), yedek videoları USB'ye kopyalamak, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova. İlker'in koduna dokunulmadı.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı; `hazard_approach` 0,90 m (ocak); yerel ayar ADR'si (ocak).
+- Sonraki adım: QQ sonucu; 26–27 Aralık günlük provalar.
+
 ## 2026-12-25 05:29 – 06:28 - Kılavuz komutları yeni terminalde ve Türkçe yerel ayarda 6/6
 
-- Kayıt durumu: DONE (bu adım); PP provaları koşuyor.
+- Kayıt durumu: DONE (PP sonucu bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".

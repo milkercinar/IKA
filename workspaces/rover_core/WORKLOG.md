@@ -1,5 +1,16 @@
 # Worklog - Rover Core
 
+## 2026-12-25 06:28 – 08:24 - PP 4/4; yer istasyonu sayfası READY'de denetleniyor; QQ ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_pp.sh` (ön kayıt 06:27): pp1–pp4 FINAL PASS (06:27–08:21). Turlar: 32/32 adım, çukur ≥ 3,79 m, hendek ≥ 3,06 m, en uzun adım 130,9 s, düşüş ≤ 0,06 m; tarama 2/2 ×4, küme 1. Rover 3–6 s, Nav2 6–12 s, Gazebo kapanışı 1 s.
+- Bulgu: `prova/pp1/frontend.log` `nohup: failed to run command 'npm'`; temiz ortamın PATH'i `/usr/local/bin:/usr/bin:/bin`. `gnome-shell` ortamında PATH `~/.local/bin` ile başlıyor.
+- `sunum/start.sh` (yedek scratchpad `start.sh.bak4`): `export PATH="$HOME/.local/bin:$PATH"`; "stack up"tan sonra 5173 sayfa denetimi (60 s, yoksa `fail_start` → bir kez yeniden başlatma); READY'den önce pencere `WARNING`'i. `sunum/rehearse_final.sh` (yedek `rehearse_final.sh.bak1`): `FRESH_PATH`, `gs [OK|MISSING kayit_gs Nk]`. `bash -n` geçti.
+- `sunum/batch_qq.sh` (ön kayıt 08:22) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+- Kılavuz: akış paragrafına PP ve `start.sh` notu, pp satırı, 159/159, 57/57 (yedek `KILAVUZ.md.bak_pp`).
+- İlker'in W10 bildirimi ve sürüm önerisi STATUS/ACTIVE_TASK'ta.
+
 ## 2026-12-25 05:29 – 06:28 - OO 6/6; kılavuz `tur.sh`'ye geçti; PP ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas
