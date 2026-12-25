@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-25 16:14 – 17:15 - UU 3/3 (`power-saver`); VV ön kaydı (3 saatlik oturum)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_uu.sh` (ön kayıt 16:14): uu1–uu3 FINAL PASS, `gs [OK kayit_gs 7644–7848k]` (16:14–17:13); her provadan önce `profile: power-saver`; sonda "profile restored: balanced 17:13:20", bekleyici "profile now: balanced". Rover 3–6 s, Nav2 6–9 s, Gazebo kapanışı 1 s. Turlar 24/24, çukur ≥ 3,92 m, hendek ≥ 3,07 m, en uzun adım 137,0 s; tur toplamları 300–319 s (TT 298–324 s).
+- Yeni `sunum/rehearse_long.sh` (tek açılış, `GAP`/`K`, `mem.txt`, her turdan sonra 5173 denetimi). `sunum/batch_vv.sh` (ön kayıt 17:14) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+- Kılavuz: uu satırı, 201/201, 78/78, "Şarj aleti takılı olsun" maddesi (yedek `KILAVUZ.md.bak_uu`).
+
 ## 2026-12-25 14:14 – 16:14 - TT 6/6; UU ön kaydı (`power-saver`)
 
 - İnsan sorumlu: Oğuzhan Elmas

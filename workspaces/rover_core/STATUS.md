@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-25 16:14
+Son güncelleme: 2026-12-25 17:15
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,9 @@ Son güncelleme: 2026-12-25 16:14
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-25 17:15):
+  - UU (ön kayıt 16:14): **`power-saver` güç profiliyle (pildeki kısıtın yaklaşığı, prizde) tam akış 3/3, ekran dahil.** Yavaşlama yok: tur 300–319 s (TT `balanced` 298–324 s), tarama 263–268 s (TT 232–266 s). Turlar 24/24; çukura en yakın 3,92 m, hendeğe 3,07 m, en uzun adım 137,0 s, düşüş ≤ 0,06 m. Profil trap ile `balanced`'a döndü (17:13, denetlendi). Gerçek pil ölçülmedi; kılavuza "şarj aleti takılı olsun" maddesi eklendi. Toplam: canlı tur **201/201** (başlayan), gösterim taraması **78/78**.
+  - VV koşuyor (ön kayıt 17:14): tek açılışla ~3 saat, 30 dk arayla 6 tur (birden çok gösterimli gün); geçme 6/6 tur 4/4 ve her turdan sonra yer istasyonu sayfası yanıt veriyor; bellek/yük her turdan önce kaydediliyor (eşiksiz). Yeni `sunum/rehearse_long.sh`.
 - Güncel (2026-12-25 16:14):
   - TT (ön kayıt 14:14): **sunum ayarının kendisiyle (penceresiz, renkli) tam akış 6/6, yer istasyonu ekranı dahil**, yeniden başlatma yok. Turlar 48/48 adım; çukura en yakın 3,90 m, hendeğe 3,07 m, en uzun adım 139,1 s, düşüş ≤ 0,06 m; taramalar 2/2, 1 küme. Toplam: canlı tur **195/195** (başlayan), gösterim taraması **75/75**.
   - Açık nokta: bütün provalar prizde ve `balanced` güç profiliyle koştu (makine: pil 65,8 Wh, `platform_profile` sürücüsü). Sunumda pilde kalırsa güç kısılabilir; pille ne kadar dayanacağı ölçülmedi.

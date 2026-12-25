@@ -4,9 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-25 16:14 – 17:15 - Güç tasarrufu profilinde 3/3, yavaşlama yok; 3 saatlik tek oturum sınanıyor
+
+- Kayıt durumu: DONE (bu adım); VV provası koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-25): "devam et durmadan".
+- İstek ve kapsam: pilde çalışmanın yaklaşık sınanması; birden çok gösterimli gün için uzun oturum. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `6e8673a1`; UU koşuyordu.
+- Ayrıntılı yapılanlar:
+  - UU (ön kayıt 16:14): **`power-saver` güç profiliyle (pildeki kısıtın yaklaşığı, prizde) tam akış 3/3, ekran dahil.** Yavaşlama yok: tur 300–319 s (TT `balanced` 298–324 s), tarama 263–268 s (TT 232–266 s). Turlar 24/24; çukura en yakın 3,92 m, hendeğe 3,07 m, en uzun adım 137,0 s, düşüş ≤ 0,06 m. Profil trap ile `balanced`'a döndü (17:13, denetlendi). Gerçek pil ölçülmedi; kılavuza "şarj aleti takılı olsun" maddesi eklendi. Toplam: canlı tur **201/201** (başlayan), gösterim taraması **78/78**.
+  - VV koşuyor (ön kayıt 17:14): tek açılışla ~3 saat, 30 dk arayla 6 tur (birden çok gösterimli gün); geçme 6/6 tur 4/4 ve her turdan sonra yer istasyonu sayfası yanıt veriyor; bellek/yük her turdan önce kaydediliyor (eşiksiz). Yeni `sunum/rehearse_long.sh`.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/rehearse_long.sh`, `sunum/batch_vv.sh`. Güç profili yeniden `balanced`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: UU 3/3 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil; ağ kapalı deneme (Oğuzhan'ın provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → İlker'e yanıt, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova, sunumda şarj aleti takılı.
+- Açık riskler ve TBD: gerçek pil süresi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: VV sonucu (~20:30); 26–27 Aralık günlük provalar.
+
 ## 2026-12-25 14:14 – 16:14 - Sunum ayarıyla 6/6; pilde (güç kısıtlı) çalışma sınanıyor
 
-- Kayıt durumu: DONE (bu adım); UU provaları koşuyor.
+- Kayıt durumu: DONE (UU sonucu bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (2026-12-25): "devam et durmadan".
