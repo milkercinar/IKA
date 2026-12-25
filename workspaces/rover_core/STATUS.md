@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-25 12:22
+Son güncelleme: 2026-12-25 14:14
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,9 @@ Son güncelleme: 2026-12-25 12:22
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-25 14:14):
+  - SS (ön kayıt 12:22): **renklendirme kapalı yedek (`COLOR=0`) ve varsayılan, yeni `start.sh` ile sunum günü tam akışı 4/4, yer istasyonu ekranı dahil**, yeniden başlatma yok. `COLOR=0`: tur 256–264 s, çukura en yakın 3,71 m, hendeğe 2,98 m, en uzun adım 110,7 s, düşüş ≤ 0,07 m. Varsayılan: tur 300–332 s, 3,83 m, 3,08 m, 155,1 s, düşüş ≤ 0,06 m. Taramalar 2/2, 1 küme. Kılavuzdaki bütün seçenekler (varsayılan, `GUI=1`, `COLOR=0`) yeni `start.sh` ile sınandı. Toplam: canlı tur **183/183** (başlayan), gösterim taraması **69/69**.
+  - TT koşuyor (ön kayıt 14:14): sunum ayarının tam kendisiyle (penceresiz, renkli) 6 prova daha, 1 dk boşta; amaç nadir açılış/tur arızalarını yakalamak; geçme 6/6, aynı kural.
 - Güncel (2026-12-25 12:22):
   - RR (ön kayıt 10:20; önceki kayıtta 10:21 yazılmıştı, `batch_rr.sh` başlığı 10:20): **Gazebo pencereli (`GUI=1`) ve penceresiz sunum günü tam akışı 4/4, yer istasyonu ekranı dahil.** rr1_t (pencereli tarama açılışı) rover ekleme zaman aşımına düştü; `start.sh` bunu yakaladı, kendini bir kez yeniden başlattı (+~1,5 dk), prova geçti. Pencereli: çukura en yakın 4,07 m, hendeğe 2,92 m, en uzun adım 145 s, Gazebo kapanışı 3–7 s. Penceresiz: 3,73 m, 2,99 m, 131 s, kapanış 1 s. Düşüş ≤ 0,06 m; taramalar 2/2, 1 küme; tarama yer istasyonu videoları 8,1–8,8 MB. Pencereli zaman aşımı artık 52 başlatmada 3 (ff4, gg10, rr1_t), penceresizde hiç; öneri değişmedi: sunumda Gazebo penceresi kapalı. Toplam: canlı tur **175/175** (başlayan), gösterim taraması **65/65**.
   - SS koşuyor (ön kayıt 12:22): kılavuzdaki `COLOR=0` yedeği yeni `start.sh` ile; ss1–ss2 `COLOR=0`, ss3–ss4 varsayılan; aynı geçme kuralı (`gs OK` dahil).

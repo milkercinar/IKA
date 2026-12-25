@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-25 12:22 – 14:14 - SS 4/4 (`COLOR=0` dahil); TT ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ss.sh` (ön kayıt 12:22): ss1–ss4 FINAL PASS, `gs [OK kayit_gs 6476–7788k]` (12:22–14:13). Rover 3–6 s, Nav2 6–9 s, Gazebo kapanışı 1 s, yeniden başlatma 0. `COLOR=0` turları 16/16: çukur ≥ 3,71 m, hendek ≥ 2,98 m, en uzun adım 110,7 s, tur 256–264 s; varsayılan 16/16: 3,83 m, 3,08 m, 155,1 s, tur 300–332 s.
+- Kılavuz: "İşlemci yükü" maddesine SS, ss satırı, 183/183, 69/69 (yedek `KILAVUZ.md.bak_ss`).
+- `sunum/batch_tt.sh` (ön kayıt 14:14) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+
 ## 2026-12-25 10:21 – 12:22 - RR 4/4 (`GUI=1` dahil); SS ön kaydı (`COLOR=0`)
 
 - İnsan sorumlu: Oğuzhan Elmas

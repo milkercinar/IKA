@@ -4,9 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-25 12:22 – 14:14 - Renklendirme kapalı yedek de dahil tam akış 4/4; sunum ayarıyla ek provalar
+
+- Kayıt durumu: DONE (bu adım); TT provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-25 12:40 civarı): "devam et durmadan".
+- İstek ve kapsam: kılavuzdaki `COLOR=0` yedeğinin yeni `start.sh` ile sınanması; sunum ayarıyla ek provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `360fd3cd`; SS koşuyordu.
+- Ayrıntılı yapılanlar:
+  - SS (ön kayıt 12:22): **renklendirme kapalı yedek (`COLOR=0`) ve varsayılan, yeni `start.sh` ile sunum günü tam akışı 4/4, yer istasyonu ekranı dahil**, yeniden başlatma yok. `COLOR=0`: tur 256–264 s, çukura en yakın 3,71 m, hendeğe 2,98 m, en uzun adım 110,7 s, düşüş ≤ 0,07 m. Varsayılan: tur 300–332 s, 3,83 m, 3,08 m, 155,1 s, düşüş ≤ 0,06 m. Taramalar 2/2, 1 küme. Kılavuzdaki bütün seçenekler (varsayılan, `GUI=1`, `COLOR=0`) yeni `start.sh` ile sınandı. Toplam: canlı tur **183/183** (başlayan), gösterim taraması **69/69**.
+  - TT koşuyor (ön kayıt 14:14): sunum ayarının tam kendisiyle (penceresiz, renkli) 6 prova daha, 1 dk boşta; amaç nadir açılış/tur arızalarını yakalamak; geçme 6/6, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_tt.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: SS 4/4 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → İlker'e yanıt, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova.
+- Açık riskler ve TBD: pencereli Gazebo'da rover ekleme zaman aşımı (yakalanıyor); `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: TT sonucu; 26–27 Aralık günlük provalar.
+
 ## 2026-12-25 10:21 – 12:22 - Gazebo pencereli seçenek de dahil tam akış 4/4; renklendirme kapalı yedek sınanıyor
 
-- Kayıt durumu: DONE (bu adım); SS provaları koşuyor.
+- Kayıt durumu: DONE (SS sonucu bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
