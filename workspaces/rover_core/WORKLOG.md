@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-26 20:14 – 2026-12-27 00:07 - AD 8/8; AE ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ad.sh` (ön kayıt 2026-12-26 20:14): ad1–ad8 FINAL PASS, `gs [OK kayit_gs 7228–8516k]`, bitiş 00:06:29; `DUR` oluşmadı. 16 başlatmada "ground station page up", yeniden başlatma 0; `stop.sh` 24/24 "gazebo gone after 1 s". Turlar 64/64 adım: çukur ≥ 3,91 m, hendek ≥ 2,91 m, en uzun adım 141,5 s, düşüş ≤ 0,06 m, tur 303–323 s; ad*/sim.log'larda "Failed to make progress" 0. Taramalar 8/8 (247,9–293,3 s), şüpheli bölge (aday) 1.
+- `sunum/batch_ae.sh` (ön kayıt 2026-12-27 00:06) başladı: AD ile aynı. Bekleyici aynı koşullarla.
+- Kılavuz: ad satırı, 319/319, 189/189 (yedek `KILAVUZ.md.bak_ad`).
+
 ## 2026-12-26 16:21 – 20:14 - AC 8/8; AD ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas
