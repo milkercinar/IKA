@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-26 04:45 – 08:37 - YY 8/8; ZZ ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_yy.sh` (ön kayıt 04:45): yy1–yy8 FINAL PASS, `gs [OK kayit_gs 6824–7928k]`, bitiş 08:34:50. 16 başlatmanın hepsinde "ground station page up", yeniden başlatma 0; `stop.sh` 24/24 "gazebo gone after 1 s". Turlar 16 tur / 64 adım geçti: çukur ≥ 3,79 m, hendek ≥ 2,86 m, en uzun adım 139,2 s, düşüş ≤ 0,06 m, tur 299–329 s. Taramalar 8/8 (232,6–275,0 s), şüpheli bölge (aday) 1.
+- `sunum/batch_zz.sh` (ön kayıt 08:36) başladı: 8 × `rehearse_final.sh` IDLE=600, penceresiz; her provadan önce `sunum/DUR` varsa durur ("yielded to owner"), prova sırasında `DUR` oluştuysa o prova "owner interruption" sayılır. Bekleyici aynı koşullarla.
+- Kılavuz: yy satırı, 255/255, 157/157, "Kendi provanızdan önce" maddesi (yedek `KILAVUZ.md.bak_yy`).
+
 ## 2026-12-26 00:50 – 04:45 - XX 8/8; YY ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

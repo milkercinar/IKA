@@ -4,9 +4,30 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-26 04:45 – 08:37 - Sunum ayarıyla 8/8; ZZ başladı, Oğuzhan'ın provası için yol verme
+
+- Kayıt durumu: DONE (bu adım); ZZ provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `06ef7b70`; YY koşuyordu.
+- Ayrıntılı yapılanlar:
+  - YY (ön kayıt 2026-12-26 04:45): **sunum ayarıyla (penceresiz, renkli) tam akış 8/8, yer istasyonu ekranı dahil** (04:45–08:34). Yeniden başlatma 0, Gazebo kapanışı her seferinde 1 s. Turlar 64/64 adım, tur 299–329 s; çukura en yakın 3,79 m, hendeğe 2,86 m, en uzun adım 139 s, düşüş ≤ 0,06 m. Taramalar 8/8 (233–275 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **255/255** (başlayan), gösterim taraması **102/102**, GG→YY 157/157 prova.
+  - Oğuzhan'ın kendi provası için yol: `sunum/DUR` dosyası varsa seri yeni prova başlatmıyor; Oğuzhan `touch …/DUR` + `stop.sh` ile makineyi alır, yarıda kesilen prova sayılmaz (kılavuza eklendi).
+  - ZZ koşuyor (ön kayıt 2026-12-26 08:36): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_zz.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: YY 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → şekil zip'ini İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova (önce `touch ~/ika_r18_runs/sunum/DUR` + `stop.sh`); sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: ZZ sonucu; 27 Aralık günlük provası.
+
 ## 2026-12-26 00:50 – 04:45 - 26 Aralık provası 8/8 (2'si Gazebo pencereli); YY başladı
 
-- Kayıt durumu: DONE (bu adım); YY provaları koşuyor.
+- Kayıt durumu: DONE (YY sonucu bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat: "tamam durmadan devam et".
