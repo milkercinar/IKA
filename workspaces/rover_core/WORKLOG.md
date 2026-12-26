@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-26 08:37 – 12:29 - ZZ 8/8; AB ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_zz.sh` (ön kayıt 08:36): zz1–zz8 FINAL PASS, `gs [OK kayit_gs 7052–8948k]`, bitiş 12:27:37; `DUR` oluşmadı. 16 başlatmanın hepsinde "ground station page up", yeniden başlatma 0; `stop.sh` 24/24 "gazebo gone after 1 s". Turlar 16 tur / 64 adım geçti: çukur ≥ 3,88 m, hendek ≥ 2,94 m, en uzun adım 141,3 s, düşüş ≤ 0,06 m, tur 299–331 s. Taramalar 8/8 (238,7–320,3 s; zz1 320,3 s, önceki 61 taramanın en uzunu 316,5 s), şüpheli bölge (aday) 1.
+- `sunum/batch_ab.sh` (ön kayıt 12:28) başladı: ZZ ile aynı (8 × `rehearse_final.sh` IDLE=600, penceresiz, `DUR` ile yol verme). Bekleyici aynı koşullarla.
+- Kılavuz: zz satırı, 271/271, 165/165 (yedek `KILAVUZ.md.bak_zz`).
+
 ## 2026-12-26 04:45 – 08:37 - YY 8/8; ZZ ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

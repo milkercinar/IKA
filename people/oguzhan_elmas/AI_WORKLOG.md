@@ -4,9 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-26 08:37 – 12:29 - Sunum ayarıyla 8/8 (ZZ); AB başladı
+
+- Kayıt durumu: DONE (bu adım); AB provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `2364c220`; ZZ koşuyordu.
+- Ayrıntılı yapılanlar:
+  - ZZ (ön kayıt 2026-12-26 08:36): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (08:36–12:27); `DUR` kullanılmadı. Yeniden başlatma 0, Gazebo kapanışı her seferinde 1 s. Turlar 64/64 adım, tur 299–331 s; çukura en yakın 3,88 m, hendeğe 2,94 m, en uzun adım 141 s, düşüş ≤ 0,06 m. Taramalar 8/8 (239–320 s; 320 s önceki en uzun 316 s ile aynı aralıkta), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **271/271** (başlayan), gösterim taraması **110/110**, GG→ZZ 165/165 prova.
+  - AB koşuyor (ön kayıt 2026-12-26 12:28): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_ab.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: ZZ 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → şekil zip'ini İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova (önce `touch ~/ika_r18_runs/sunum/DUR` + `stop.sh`); sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: AB sonucu; 27 Aralık günlük provası.
+
 ## 2026-12-26 04:45 – 08:37 - Sunum ayarıyla 8/8; ZZ başladı, Oğuzhan'ın provası için yol verme
 
-- Kayıt durumu: DONE (bu adım); ZZ provaları koşuyor.
+- Kayıt durumu: DONE (ZZ sonucu bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat: "tamam durmadan devam et".
