@@ -4,9 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-26 16:21 – 20:14 - AC 8/8; gece provası AD başladı
+
+- Kayıt durumu: DONE (bu adım); AD provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-26): "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `66e27fb8`; AC koşuyordu.
+- Ayrıntılı yapılanlar:
+  - AC (ön kayıt 2026-12-26 16:21): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (16:21–20:12); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım, tur 301–358 s; en uzun adım ac3 plato ortası 182 s ("Failed to make progress" yok). Çukura en yakın 3,80 m, hendeğe 3,09 m, düşüş ≤ 0,06 m. Taramalar 8/8 (236–305 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **303/303** (başlayan), gösterim taraması **126/126**, GG→AC 181/181 prova.
+  - AD koşuyor (ön kayıt 2026-12-26 20:14): gece provası, aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_ad.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: AC 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `sunum.zip`'i USB'ye, `1_ilker_sekiller/sekiller_14_15_17.zip`'i İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova (önce `touch ~/ika_r18_runs/sunum/DUR` + `stop.sh`); sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: AD sonucu; 27 Aralık günlük provası.
+
 ## 2026-12-26 12:29 – 16:21 - AB 8/8; teslim paketi (`sunum.zip`); AC başladı
 
-- Kayıt durumu: DONE (bu adım); AC provaları koşuyor.
+- Kayıt durumu: DONE (AC sonucu bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-26): "şimdi hem ilkerin istedikleri hem de videoları nasıl alabilirim", "bunların hepsini sunum isimli bir zip klasörü oluşturup içine koy", "tamam durmadan devam et".

@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-26 16:21
+Son güncelleme: 2026-12-26 20:14
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,9 @@ Son güncelleme: 2026-12-26 16:21
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-26 20:14):
+  - AC (ön kayıt 2026-12-26 16:21): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (16:21–20:12); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım, tur 301–358 s; en uzun adım ac3 plato ortası 182 s ("Failed to make progress" yok). Çukura en yakın 3,80 m, hendeğe 3,09 m, düşüş ≤ 0,06 m. Taramalar 8/8 (236–305 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **303/303** (başlayan), gösterim taraması **126/126**, GG→AC 181/181 prova.
+  - AD koşuyor (ön kayıt 2026-12-26 20:14): gece provası, aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
 - Güncel (2026-12-26 16:21):
   - AB (ön kayıt 2026-12-26 12:28): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (12:28–16:19); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım; tur 301–331 s, **bir istisna**: ab3 ilk turunda plato ortası adımı 242 s (96. s'de Nav2 "Failed to make progress", haritalar temizlendi, yeni yolla hedefe vardı; tur 418 s, 600 s adım sınırının altında). Çukura en yakın 3,86 m, hendeğe 3,09 m, düşüş ≤ 0,06 m. Taramalar 8/8 (233–278 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **287/287** (başlayan), gösterim taraması **118/118**, GG→AB 173/173 prova.
   - Kılavuza "kendi kendine toparlarsa: dokunmayın, bekleyin" maddesi eklendi (287 turda tek uzama). Takılma düzeltmesi 28 Aralık sonrasına kalıyor (kod dondurma).
