@@ -4,9 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-26 12:29 – 16:21 - AB 8/8; teslim paketi (`sunum.zip`); AC başladı
+
+- Kayıt durumu: DONE (bu adım); AC provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-26): "şimdi hem ilkerin istedikleri hem de videoları nasıl alabilirim", "bunların hepsini sunum isimli bir zip klasörü oluşturup içine koy", "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `844151d1`; AB koşuyordu.
+- Ayrıntılı yapılanlar:
+  - AB (ön kayıt 2026-12-26 12:28): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (12:28–16:19); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım; tur 301–331 s, **bir istisna**: ab3 ilk turunda plato ortası adımı 242 s (96. s'de Nav2 "Failed to make progress", haritalar temizlendi, yeni yolla hedefe vardı; tur 418 s, 600 s adım sınırının altında). Çukura en yakın 3,86 m, hendeğe 3,09 m, düşüş ≤ 0,06 m. Taramalar 8/8 (233–278 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **287/287** (başlayan), gösterim taraması **118/118**, GG→AB 173/173 prova.
+  - Kılavuza "kendi kendine toparlarsa: dokunmayın, bekleyin" maddesi eklendi (287 turda tek uzama). Takılma düzeltmesi 28 Aralık sonrasına kalıyor (kod dondurma).
+  - Oğuzhan'ın isteğiyle teslim paketi: `~/ika_r18_runs/TESLIM_USB/` (İlker şekilleri + yedek videolar, açıklamalı `OKU.txt`) ve tek dosya `~/Desktop/sunum.zip` (783 MB, 32 dosya, `unzip -t` hatasız).
+  - AC koşuyor (ön kayıt 2026-12-26 16:21): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_ac.sh`; `~/ika_r18_runs/TESLIM_USB/` (sabit bağlarla, ek yer kaplamaz), `~/Desktop/sunum.zip`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: AB 8/8; `unzip -tq sunum.zip` hatasız (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `sunum.zip`'i USB'ye, `1_ilker_sekiller/sekiller_14_15_17.zip`'i İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova (önce `touch ~/ika_r18_runs/sunum/DUR` + `stop.sh`); sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: AC sonucu; 27 Aralık günlük provası.
+
 ## 2026-12-26 08:37 – 12:29 - Sunum ayarıyla 8/8 (ZZ); AB başladı
 
-- Kayıt durumu: DONE (bu adım); AB provaları koşuyor.
+- Kayıt durumu: DONE (AB sonucu bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat: "tamam durmadan devam et".

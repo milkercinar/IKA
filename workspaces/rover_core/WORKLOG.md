@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-26 12:29 – 16:21 - AB 8/8 (ab3 plato 242 s); teslim paketi; AC ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ab.sh` (ön kayıt 12:28): ab1–ab8 FINAL PASS, `gs [OK kayit_gs 6892–8076k]`, bitiş 16:19:54; `DUR` oluşmadı. 16 başlatmada "ground station page up", yeniden başlatma 0; `stop.sh` 24/24 "gazebo gone after 1 s". Turlar 64/64 adım: çukur ≥ 3,86 m, hendek ≥ 3,09 m, düşüş ≤ 0,06 m. ab3 `tur` B7 242,3 s (13:39:55–13:43:58): `sim.log`'da +96 s "Failed to make progress" ×2, local/global costmap temizliği, sonra hedef (son uzaklık 0,38 m); aynı aralıkta "Control loop missed its desired rate" ×54 ve `lio_map_bridge` düzeltme uyarıları. Diğer 15 tur 301–331 s. Taramalar 8/8 (232,7–278,0 s), şüpheli bölge (aday) 1.
+- Teslim paketi: `TESLIM_USB/1_ilker_sekiller` (11 PNG + zip), `2_yedek_videolar` (v6, p6, w4, t1, w2, g1, dd1, f1; RViz + yer istasyonu, açıklayıcı adlar), `OKU.txt`; `~/Desktop/sunum.zip` 783 MB.
+- `sunum/batch_ac.sh` (ön kayıt 16:21) başladı: AB ile aynı. Bekleyici aynı koşullarla.
+- Kılavuz: ab satırı, 287/287, 173/173, "Kendi kendine toparlarsa" maddesi (yedek `KILAVUZ.md.bak_ab`).
+
 ## 2026-12-26 08:37 – 12:29 - ZZ 8/8; AB ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas
