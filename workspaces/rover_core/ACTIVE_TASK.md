@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-26 00:50 — WW 8/8 (gece provası, ekran dahil); canlı tur 223/223, tarama 86/86; XX (26 Aralık provası ×8) koşuyor
+- Son güncelleme: 2026-12-26 04:45 — XX 8/8 (26 Aralık provası, 2'si Gazebo pencereli, ekran dahil); canlı tur 239/239, tarama 94/94; YY (sunum ayarı ×8) koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):

@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-26 00:50
+Son güncelleme: 2026-12-26 04:45
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-26 00:50
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-26 04:45):
+  - XX (ön kayıt 2026-12-26 00:49): 26 Aralık günlük provası, **tam sunum akışı 8/8, yer istasyonu ekranı dahil** (00:49–04:43). xx1–xx2 Gazebo penceresi açık: 4 pencereli başlatmada rover ekleme zaman aşımı görülmedi, yeniden başlatma 0; tur pencereli 334–350 s, penceresiz 303–321 s; Gazebo kapanışı pencereli 9–11 s, penceresiz 1 s. Turlar 64/64 adım; çukura en yakın 3,84 m, hendeğe 2,96 m, en uzun adım 147 s, düşüş ≤ 0,06 m. Taramalar 8/8 (236–284 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **239/239** (başlayan), gösterim taraması **94/94**, GG→XX 149/149 prova.
+  - Bekleyici notu: XX başlatılırken bekleyiciye ara sürecin PID'i verildi, bekleyici 00:51'de "süreç yok" deyip erken bitti; seri etkilenmedi, doğru PID (2258886) ile yeniden kuruldu.
+  - YY koşuyor (ön kayıt 2026-12-26 04:45): aynı akış ×8, yalnız sunum ayarı (penceresiz, renkli). Geçme 8/8, aynı kural.
 - Güncel (2026-12-26 00:50):
   - WW (ön kayıt 2026-12-25 20:58): gece günlük provası, **tam sunum akışı 8/8, yer istasyonu ekranı dahil** (2026-12-25 20:58 – 2026-12-26 00:48). Temiz Türkçe ortam, masaüstü terminali PATH'i, her açılıştan sonra 10 dk boşta. Yeniden başlatma 0, Gazebo kapanışı her seferinde 1 s. Turlar 64/64 adım (tur 296–319 s); çukura en yakın 3,90 m, hendeğe 3,00 m, en uzun adım 139 s, düşüş ≤ 0,06 m. Taramalar 8/8 (236–272 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **223/223** (başlayan), gösterim taraması **86/86**, GG→WW 141/141 prova.
   - XX koşuyor (ön kayıt 2026-12-26 00:49): 26 Aralık günlük provası, aynı akış ×8; xx1–xx2 Gazebo penceresi açık (`GUI=1`, Oğuzhan açık seçerse diye), xx3–xx8 penceresiz (önerilen). Geçme 8/8, aynı kural.

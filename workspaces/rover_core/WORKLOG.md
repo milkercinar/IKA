@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-26 00:50 – 04:45 - XX 8/8; YY ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_xx.sh` (ön kayıt 00:49): xx1–xx8 FINAL PASS, `gs [OK kayit_gs 6912–8196k]`, bitiş 04:43:28. 16 başlatmanın hepsinde "ground station page up", yeniden başlatma 0. Turlar 16 tur / 64 adım geçti: çukur ≥ 3,84 m, hendek ≥ 2,96 m, en uzun adım 147,3 s, düşüş ≤ 0,06 m. Pencereli (xx1–xx2) tur 334–350 s, penceresiz 303–321 s. `stop.sh`: penceresiz 1 s, xx1/xx2 9 ve 11 s (RR/GG pencereli 3–10 s ile uyumlu). Taramalar 8/8 (235,5–284,0 s), şüpheli bölge (aday) 1.
+- Bekleyici hatası: `nohup setsid … &` sonrası `pgrep` ara süreci (2258883) verdi; bekleyici 00:51'de "batch process gone" ile bitti. `ps` ile seri 2258886 olarak koşuyordu, xx1 READY 00:51:08; bekleyici doğru PID ile yeniden kuruldu. YY'de `pgrep -fx` ile doğru PID alındı.
+- `sunum/batch_yy.sh` (ön kayıt 04:45) başladı: 8 × `rehearse_final.sh` IDLE=600, penceresiz. Bekleyici aynı koşullarla.
+- Kılavuz: xx satırı, 239/239, 149/149, pencereli başlatma 56'da 3 (yedek `KILAVUZ.md.bak_xx`).
+
 ## 2026-12-25 20:58 – 2026-12-26 00:50 - WW 8/8; XX ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas
