@@ -1,0 +1,126 @@
+/* TURAN brand theme (2026-12-27, owner request; theme.ts). Loaded after styles.css.
+   Black and white concept: only neutral colours change (background, panels, lines,
+   text, buttons, selected tab, top bar). State colours (--ok, --warn, --bad, blue
+   "running"), map data layers and detection class colours are NOT changed. */
+
+/* ---- dark (default) ---- */
+:root, :root[data-theme="dark"] {
+  --bg: #050505;
+  --panel: #0e0e0e;
+  --panel-2: #171717;
+  --panel-hi: #141414;
+  --line: #242424;
+  --line-2: #333333;
+  --text: #f2f2f2;
+  --muted: #8c8c8c;
+  --na: #6e6e6e;
+  --grid: #161616;
+  --grid-major: #262626;
+  --axis: #444444;
+  --accent: #f2f2f2;      /* UI accent: selected tab, primary button, focus */
+  --accent-ink: #050505;  /* text on the accent */
+  --accent-soft: #ffffff14;
+  --accent-line: #ffffff55;
+  --rover: #3ea6ff;       /* map data colour, unchanged (rover, trail, "running") */
+  --map-bg-1: #121212;
+  --map-bg-2: #0a0a0a;
+  --topbar: linear-gradient(180deg, #0d0d0d, #070707);
+  --body-glow: #141414;
+  --shadow: #0008;
+  --pic-fill: #1c1c1c;
+  --pic-line: #555555;
+  --pic-track: #121212;
+  --pic-tool: #2c2c2c;
+  --ring: #ffffff;
+  color-scheme: dark;
+}
+
+/* ---- light ---- */
+:root[data-theme="light"] {
+  --bg: #f4f4f4;
+  --panel: #ffffff;
+  --panel-2: #f0f0f0;
+  --panel-hi: #fafafa;
+  --line: #e2e2e2;
+  --line-2: #cfcfcf;
+  --text: #0b0b0b;
+  --muted: #5f5f5f;
+  --na: #8a8a8a;
+  --grid: #ececec;
+  --grid-major: #d9d9d9;
+  --axis: #a3a3a3;
+  --accent: #0b0b0b;
+  --accent-ink: #ffffff;
+  --accent-soft: #0000000f;
+  --accent-line: #00000055;
+  --rover: #1e88e5;
+  --map-bg-1: #ffffff;
+  --map-bg-2: #f3f3f3;
+  --topbar: linear-gradient(180deg, #ffffff, #f6f6f6);
+  --body-glow: #ffffff;
+  --shadow: #0000001a;
+  --pic-fill: #ededed;
+  --pic-line: #8a8a8a;
+  --pic-track: #dcdcdc;
+  --pic-tool: #c8c8c8;
+  --ring: #0b0b0b;
+  color-scheme: light;
+}
+
+/* Page, panels, top bar */
+body { background: radial-gradient(circle at 30% 0%, var(--body-glow) 0%, var(--bg) 60%); }
+.panel { box-shadow: 0 1px 0 #ffffff06 inset, 0 8px 24px var(--shadow); }
+.topbar { background: var(--topbar); }
+
+/* Brand: wolf mark + TURAN word (images), "Ground" after it */
+.brand { gap: 10px; }
+.brand-mark { height: 34px; width: auto; display: block; }
+.brand-word { height: 15px; width: auto; display: block; }
+.brand span { color: var(--muted); font-weight: 400; letter-spacing: 0.04em; }
+
+/* Theme switch in the top bar */
+.theme-btn { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px; }
+.theme-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Selected tab and primary buttons: monochrome instead of blue */
+.nav-tab.on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); box-shadow: none; }
+button { color: var(--accent-ink); }
+button.stop { color: #fff; }
+.tool.on { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+.mc-tab.on { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+.basemap span.on { background: var(--accent); color: var(--accent-ink); }
+.cam-sources li.on { border-color: var(--accent); box-shadow: none; }
+.tab.on { border-color: var(--accent); }
+.active { background: var(--accent-soft); border-color: var(--line-2); }
+.bar div { background: var(--text); }
+.bag-files a, .report-files a { color: var(--text); border-color: var(--line-2); }
+.bag-files a:hover, .report-files a:hover { background: var(--accent-soft); }
+.events.compact .link-btn { color: var(--text); text-decoration: underline; }
+.mc-field code.accent { color: var(--text); }
+.hw-list .hw-source { color: var(--text); }
+.hz-list li.on button { border-color: var(--ring); }
+.hazard .pick-ring { stroke: var(--ring); }
+
+/* Map surfaces (2D) and the camera frame */
+.map { background: radial-gradient(circle at center, var(--map-bg-1) 0%, var(--map-bg-2) 75%); }
+.cam-wrap { background: var(--map-bg-2); }
+:root[data-theme="light"] .cloud-wrap { border-color: #2c2c2c; }
+:root[data-theme="light"] .cam text { stroke: #fffa; }
+
+/* Data colours kept: the rover and its trail stay blue, "running" stays blue */
+.trail, .lg-trail { stroke: var(--rover); }
+.lg-trail, .lg-rover { background: var(--rover); }
+.rover { fill: var(--rover); stroke: var(--ring); }
+.rover-halo { fill: color-mix(in srgb, var(--rover) 14%, transparent); stroke: color-mix(in srgb, var(--rover) 35%, transparent); }
+.badge.accepted, .badge.running { color: var(--rover); border-color: color-mix(in srgb, var(--rover) 40%, transparent); background: color-mix(in srgb, var(--rover) 8%, transparent); }
+.layer-toggles input, .layer-list input { accent-color: var(--text); }
+
+/* Rover drawing in the rover card */
+.rc-pic rect, .rc-pic circle, .rc-pic line { fill: var(--pic-fill); stroke: var(--pic-line); }
+.rc-pic .track { fill: var(--pic-track); }
+.rc-pic .tool { fill: var(--pic-tool); }
+
+/* Light theme: map strokes drawn in white become dark so they stay visible */
+:root[data-theme="light"] .hazard .mark { stroke: #0b0b0b; }
+:root[data-theme="light"] .plan { stroke: #555555; }
+:root[data-theme="light"] .det-panel.big { box-shadow: 0 0 0 100vmax #0006; }

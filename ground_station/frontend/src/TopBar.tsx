@@ -3,10 +3,14 @@
 // with the clock and date. Readable at a glance from a distance.
 // W14: a source chip (FAKE / GAZEBO / FİZİKSEL) next to the Gateway tag, so every
 // screenshot and recording says where the data comes from.
+// 2026-12-27 (owner request, theme.ts): the TURAN logo (wolf mark + word) replaces the
+// drawn icon and the "TURAN" text; a dark / light theme switch next to the clock.
+import { useState } from "react";
 import { addressText, gatewayLabel, type GatewayInfo } from "./gateway";
 import { clockParts, TABS, type TabKey } from "./operation";
 import type { Source } from "./sources";
 import SourceTag from "./SourceTag";
+import { applyTheme, brandLogos, otherTheme, readTheme, THEME_TEXT, type Theme } from "./theme";
 import type { Snapshot } from "./types";
 
 // "unknown": the screen cannot know (e.g. the broker while the backend is unreachable).
@@ -42,15 +46,19 @@ export default function TopBar({ snapshot, online, now, tab, onTab, gateway, sou
   const { time, date } = clockParts(now);
   const broker = !online ? "unknown" : snapshot?.broker_connected ? "up" : "down";
   const allUp = online && broker === "up";
+  const [theme, setTheme] = useState<Theme>(readTheme);
+  const logo = brandLogos(theme);
+  const flip = () => {
+    const next = otherTheme(theme);
+    applyTheme(next);
+    setTheme(next);
+  };
 
   return (
     <header className="topbar">
       <div className="brand">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 2 21 7v10l-9 5-9-5V7z" />
-          <path d="M8 15l4-7 4 7-4-2z" />
-        </svg>
-        <strong>TURAN</strong>
+        <img className="brand-mark" src={logo.mark} alt="TURAN" />
+        <img className="brand-word" src={logo.word} alt="" aria-hidden="true" />
         <span>Ground</span>
       </div>
       <nav className="nav-tabs" aria-label="bölümler">
@@ -78,6 +86,18 @@ export default function TopBar({ snapshot, online, now, tab, onTab, gateway, sou
             {gatewayLabel(gateway)}
           </span>
         )}
+        <button
+          className="theme-btn"
+          onClick={flip}
+          title={`${THEME_TEXT[theme]} açık; ${THEME_TEXT[otherTheme(theme)].toLowerCase()}ya geç`}
+          aria-label={`${THEME_TEXT[otherTheme(theme)]}ya geç`}
+        >
+          {theme === "dark" ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
+          )}
+        </button>
         <span className="clock">
           <strong>{time}</strong>
           <small>{date}</small>
