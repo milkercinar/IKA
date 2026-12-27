@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-27 19:46 - Ekip PR'ları: #81 çakışması çözüldü, merge bekliyor
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `gh pr list`: açık tek PR #81 (Zeynep, RTK). `develop` `feature/gs-rtk-prep`'e merge edildi; çakışan 5 kayıt dosyasında iki taraf korundu (STATUS/WORKLOG/AI_WORKLOG en yeni üstte; FREEZE kronolojik; ACTIVE_TASK açık iş RTK). Kod çakışması yoktu. `e094b00e` itildi, PR MERGEABLE (BLOCKED = inceleme/onay).
+- Testler (birleşik dal): validator 6/6, backend 279/2 skip, Fake Rover 53/2 skip, frontend 158, tsc, build.
+- Merge edilmedi: sözleşme değişikliği, Oğuzhan onayı + ADR gerekir.
+
 ## 2026-12-27 16:37 - Kısayol: tek simge `TURAN`
 
 - İnsan sorumlu: Oğuzhan Elmas

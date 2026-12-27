@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-27 19:46 - Ekip PR çakışmaları: Zeynep #81 çözüldü, merge onay bekliyor
+
+- Kayıt durumu: DONE (çakışma); merge Oğuzhan kararını bekliyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "ilker, baran ve zeynepin yaptığı bazı şeyler conflict olmuş, prda kalmış, maine çekmemişsin. bunları düzeltmemiz lazım. bir de insan vs. ai ları test edebileceğimiz bir simülasyon ortamı oluştursak daha iyi olur."
+- İstek ve kapsam: ekip PR'larını bulmak ve çakışmaları düzeltmek (Oğuzhan açıkça istedi; Zeynep'in dalına yalnız merge commit). Simülasyon ortamı isteği için kapsam soruldu.
+- Başlangıç durumu: `develop` `913737f3`; `main` `af443642` (`sim-v0.6`); açık PR #81 CONFLICTING.
+- Ayrıntılı yapılanlar: `gh pr list` açık/kapalı; İlker #61–#85 ve Baran #79/#80 merge edilmiş (2026-12-24); `70be5238` = `aed7c15d` kopyası; `feature/gs-sim-bridge` (2026-11-07, PR yok) eski deneme. #81: `develop` dala merge edildi, 5 kayıt dosyası çözüldü, `e094b00e` itildi; PR MERGEABLE.
+- Değiştirilen/oluşturulan dosyalar: `feature/gs-rtk-prep` üzerinde `ground_station/UI_CONTRACT_FREEZE.md`, `people/zeynep_cakir/AI_WORKLOG.md`, `workspaces/ground_station/{ACTIVE_TASK,STATUS,WORKLOG}.md` (yalnız çakışma çözümü); bu kayıtlar.
+- Kararlar ve contract etkisi: #81 MQTT 1.2.0 → 1.3.0 (eklemeli) öneriyor; merge edilmedi. Karar Oğuzhan'da; ADR gerekir. `main` yalnız sürümle ilerler.
+- Doğrulama: birleşik dalda validator 6/6, backend 279 passed 2 skipped, Fake Rover 53 passed 2 skipped, frontend 158 passed, tsc, vite build.
+- Çalıştırılmayanlar: Gazebo ile #81 (rover_gateway bu alanları yayınlamıyor); sürüm ölçütleri (testler durduruldu).
+- Git teslimi: `origin/feature/gs-rtk-prep` `e094b00e`; bu kayıt `origin/develop`'ta. `main` değişmedi.
+- Handoff ve bağımlılıklar: Zeynep → PR'ı çakışmasız; dalını çekmeli (`git pull`). Oğuzhan → #81 merge kararı.
+- Açık riskler ve TBD: `develop` → `main` sürümü için ölçütler (EXP_RELEASE_013'te iki ölçüt düşmüştü).
+- Sonraki adım: Oğuzhan'ın #81, `main` ve simülasyon ortamı kararları.
+
 ## 2026-12-27 16:37 - Masaüstü kısayolu sadeleşti: tek simge `TURAN`
 
 - Kayıt durumu: DONE.

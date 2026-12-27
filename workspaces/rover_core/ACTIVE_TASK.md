@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-27 16:37 — masaüstünde tek simge `TURAN` (yalnız sistemi açar, hareket yok); testler hâlâ durdu (381/381, 165/165)
+- Son güncelleme: 2026-12-27 19:46 — Zeynep #81 çakışmaları çözüldü (`e094b00e`, MERGEABLE; merge Oğuzhan onayı/ADR bekler); İlker/Baran PR'ları zaten `develop`'ta; testler hâlâ durdu
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
