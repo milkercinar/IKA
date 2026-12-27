@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-27 07:51
+Son güncelleme: 2026-12-27 11:43
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,9 @@ Son güncelleme: 2026-12-27 07:51
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-27 11:43):
+  - AG (ön kayıt 2026-12-27 07:51): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (07:51–11:42); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım, tur 299–324 s, "Failed to make progress" 0; çukura en yakın 3,77 m, hendeğe 2,99 m, en uzun adım 136 s, düşüş ≤ 0,06 m. Taramalar 8/8 (239–273 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **367/367** (başlayan), gösterim taraması **158/158**, GG→AG 213/213 prova.
+  - AH koşuyor (ön kayıt 2026-12-27 11:43): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Plan: 27 Aralık gecesi son seri biter, sonra yeni seri yok; 28 Aralık'ta makine boş.
 - Güncel (2026-12-27 07:51):
   - AF (ön kayıt 2026-12-27 03:59): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (03:59–07:50); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım, tur 304–322 s, "Failed to make progress" 0; çukura en yakın 3,74 m, hendeğe 3,03 m, en uzun adım 140 s, düşüş ≤ 0,07 m. Taramalar 8/8 (236–302 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **351/351** (başlayan), gösterim taraması **150/150**, GG→AF 205/205 prova.
   - AG koşuyor (ön kayıt 2026-12-27 07:51): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
