@@ -2,7 +2,7 @@
 
 Status: REVIEW
 
-- Son güncelleme: 2026-12-22
+- Son güncelleme: 2026-12-24
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
 - Çalışan AI/kişi: Zeynep Çakır (öneri, kod, test, kayıt taslakları). Zeynep Mac'te uyguladı.

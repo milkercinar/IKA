@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 — GS-DOG-LABEL-REMOVE-001 — "Köpek" etiketi kaldırıldı (AI sınıfı plandan çıktı)
+
+- Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Değişikliği Zeynep Çakır hazırladı. Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: İlker 2026-12-24: köpek (hayvan) sınıfı plandan çıktı, model köpek tespit etmeyecek; GS'deki "Köpek" etiketi kaldırılsın (`workspaces/ai_perception/HANDOFF.md` 2026-12-24). 28 Aralık sunumu öncesi olduğu için yalnız istenenler.
+- Başlangıç durumu: GS-DOG-LABEL-001 (#77) ile `dog` "Köpek" olarak gösteriliyordu.
+- Ayrıntılı yapılanlar: `detections.ts` `CLASS_INFO.dog` ve başlık yorumu silindi; `detections.test.ts` köpek testi silindi (bilinmeyen sınıf testi `cat` ile kalıyor); `types.ts` yorumu eski haline döndü; frontend README'den köpek satırları çıktı; UI_CONTRACT_FREEZE'e kaldırma notu; TESLIM tablosunda satıra "kaldırıldı" notu. Gelirse `dog` yine "dog (tanımsız sınıf)" görünür. `animal` ekran türü ve rengi (styles.css, scene3d.ts) dokunulmadan duruyor, artık hiçbir sınıf kullanmıyor.
+- Değiştirilen/oluşturulan dosyalar: ground_station/frontend/src/detections.ts, detections.test.ts, types.ts; ground_station/frontend/README.md; ground_station/UI_CONTRACT_FREEZE.md; ground_station/TESLIM.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Yalnız ekran. Şema, MQTT, HTTP/WS uçları değişmedi.
+- Doğrulama: Mac sonuçları PR açıklamasında (ekran testleri bir eksik: köpek testi silindi).
+- Çalıştırılmayanlar: Yok.
+- Git teslimi: Branch feature/gs-dog-label-remove; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: İlker'e bilgi: GS tarafı tamam.
+- Açık riskler ve TBD: Yok.
+- Sonraki adım: PR merge.
+
 ## 2026-12-22 — GS-RTK-PREP-001 — RTK kalitesi ve harita bağı için sözleşme önerisi, Fake Rover ve ekran hazırlığı (W12, TESLIM H5)
 
 - Kayıt durumu: REVIEW (sözleşme değişikliği: Rover Core onayı olmadan merge edilmez)

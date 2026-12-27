@@ -4,6 +4,967 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-27 16:37 - Masaüstü kısayolu sadeleşti: tek simge `TURAN`
+
+- Kayıt durumu: DONE.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "Turan sunum kapat a gerek yok, zaten ben kapatabiliyorum. Bir de TURAN Sunum Başlat ın adını sadece TURAN yap."
+- İstek ve kapsam: depo dışı kısayollar; robot kodu ve betikler değişmedi.
+- Başlangıç durumu: `develop` `9acfd3e0`; masaüstünde Başlat + Kapat simgeleri; sistem 16:27'den beri açık.
+- Ayrıntılı yapılanlar: Kapat simgesi (masaüstü + uygulama listesi), `kapat.sh`, `turan_kapat.png` silindi; `Name=TURAN`; `ac.sh` kapatma yönergesi `stop.sh` ya da simgeye yeniden tıklayıp `e`; kılavuz 1. adım notu.
+- Değiştirilen/oluşturulan dosyalar: `~/ika_r18_runs/sunum/kisayol/ac.sh`, `turan-sunum-baslat.desktop` (3 kopya), `KILAVUZ.md`; depoda yalnız bu kayıtlar.
+- Kararlar ve contract etkisi: contract etkisi yok.
+- Doğrulama: `desktop-file-validate` temiz; `metadata::trusted: true`; `bash -n ac.sh` temiz; validator 6/6.
+- Çalıştırılmayanlar: yeniden başlatma denemesi (yalnız ad ve mesaj metni değişti; başlatma yolu 16:27'de denenmişti).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: RViz/Chrome pencerelerini kapatmak Gazebo, broker ve arka ucu kapatmaz; sonraki çift tıklama "baştan açayım mı?" diye sorar, `e` temizleyip açar.
+- Sonraki adım: Oğuzhan'ın sunum toparlama talimatları.
+
+## 2026-12-27 15:14 – 16:28 - Sunum için masaüstü kısayolu (sistemi aç/kapat)
+
+- Kayıt durumu: DONE.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "yarın sunumda bütün sistemi açmamız gerekecek. bunu nasıl her şeyi otomatik açacak bir kısayol haline getirebiliriz." Ardından: "kısayola hareket ettirme falan koyma, sadece sistemi başlatsın. rviz ground station falan açsın."
+- İstek ve kapsam: sunum sisteminin tek tıkla açılması; depo dışı yardımcılar. Robot kodu, contract, `start.sh`/`stop.sh` değişmedi.
+- Başlangıç durumu: `develop` `e9a58dae`; sunum sistemi 15:12'den beri açıktı; testler durdurulmuştu.
+- Ayrıntılı yapılanlar:
+  - Oğuzhan'ın isteği (16:1x): "bütün sistemi otomatik açacak bir kısayol". Masaüstüne iki simge (depo dışı, `~/ika_r18_runs/sunum/kisayol/`): `TURAN Sunum Başlat` (`ac.sh` → mevcut `start.sh` bir terminal penceresinde; READY sonrası RViz ve yer istasyonu pencereleri öne; sistem açıksa "baştan açayım mı?" sorar, varsayılan dokunmaz) ve `TURAN Sunum Kapat` (`kapat.sh` → `stop.sh`). Simgeler logodan (kurt, siyah kare). `~/.local/share/applications`'a da kopyalandı.
+  - Oğuzhan'ın düzeltmesi: "kısayola hareket ettirme falan koyma, sadece sistemi başlatsın" → denemede yaptığım `TURAN Canlı Tur` simgesi silindi; sınama turu (B2 geçti, 119,7 s) B6 ayağında durduruldu (SIGINT). `start.sh`/`stop.sh` değişmedi.
+  - Doğrulama: Türkçe yerel ayarlı temiz ortamda (`env -i`, LANG=tr_TR, LC_ALL yok) `gio launch` ile Kapat → Başlat 2 kez: READY 16:22:35 ve 16:27:25 (her biri ~80 s), `commit 1d943ed8 (no tag)`, ekran görüntüsünde RViz solda, yer istasyonu sağda, rover yerinde. Sistem 16:27'den beri açık.
+- Değiştirilen/oluşturulan dosyalar: depo dışı `~/ika_r18_runs/sunum/kisayol/{ac.sh,kapat.sh,turan-sunum-baslat.desktop,turan-sunum-kapat.desktop,turan_baslat.png,turan_kapat.png}`, `~/Desktop/turan-sunum-{baslat,kapat}.desktop`, `~/.local/share/applications/` kopyaları, `~/ika_r18_runs/sunum/KILAVUZ.md`; depoda yalnız bu kayıtlar.
+- Kararlar ve contract etkisi: contract etkisi yok. Kısayol hareket başlatmaz (Oğuzhan); tur yine terminalden `tur.sh`.
+- Doğrulama: temiz tr_TR ortamında Kapat → Başlat 2/2 (READY ~80 s), ekran görüntüsü; `desktop-file-validate` temiz; validator 6/6.
+- Çalıştırılmayanlar: Oğuzhan'ın kendi çift tıklaması (masaüstü simgesine fareyle) — `gio launch` ile aynı yol denendi; yeni test serisi (testler durdu).
+- Git teslimi: bu kayıt `origin/develop`'ta. Kısayollar depo dışında.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: Başlat penceresinde Enter'a basmak açık sisteme dokunmaz; "e" yazılırsa sistemi kapatıp yeniden açar (~1,5 dk).
+- Sonraki adım: Oğuzhan'ın sunum toparlama talimatları.
+
+## 2026-12-27 11:43 – 15:14 - Yer istasyonuna TURAN logosu ve koyu/açık tema; testler durdu
+
+- Kayıt durumu: DONE (bu adım); sunum toparlama Oğuzhan'ın talimatlarıyla sürüyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-27): "logos klasörü oluşturdum … zeynepin yaptığı ground station üzerinde değişiklikler yapıcaz tasarım olarak … konsept renklerimiz siyah ve beyaz … durumlar … yeşil kırmızı … onlara dokunma … TURAN yazılı yeri sil, onun yerine logomuzu koy … dark ve açık tema modu koy … yarın ben sana söyleyene kadar testleri durduralım, artık sunacağımız şekle getirelim."
+- İstek ve kapsam: yer istasyonu ön yüzünün görünümü (Zeynep'in kodu; Oğuzhan açıkça istedi). Robot kodu, contract, MQTT/ROS arayüzü değişmedi. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `4b46ba03`; AH koşuyordu; sunum `sim-v0.6` (`af443642`).
+- Ayrıntılı yapılanlar:
+  - Oğuzhan'ın isteği (2026-12-27 ~15:00): yer istasyonu (Zeynep'in ön yüzü) TURAN konseptine: üstteki çizim + "TURAN" yazısı yerine Oğuzhan'ın logosu (kurt) ve logonun altındaki TURAN yazısı (`logos/turan_beyaz.png`, `logos/turan_siyah.png`'den kesildi); koyu/açık tema düğmesi (koyu: beyaz logo, açık: siyah logo; varsayılan koyu, tarayıcıda hatırlanır). Değişen yalnız nötr renkler (zemin, panel, çizgi, yazı, düğme, seçili sekme); durum renkleri (yeşil/turuncu/kırmızı, mavi "running"), harita veri renkleri, tespit renkleri ve pencere başlığı aynı. 3B görünüm iki temada da koyu (açık zeminde nokta bulutu kayboluyordu).
+  - `develop` `0a0d8278` (dal `feature/gs-turan-brand-theme`). Sunum için `demo/sunum-2026-12-28` = `sim-v0.6` (`af443642`) + aynı değişiklik (`1d943ed8`, yalnız `ground_station/frontend/`); `IKA-wt-lock` bu dalda. Doğrulama: `tsc --noEmit` temiz, vitest 21 dosya / 154 test (`develop`), 155 (demo), `vite build` temiz; iki temanın ekran görüntüsü; temiz Türkçe ortamda `start.sh`: "ground station page up", pencere bulundu, `READY 15:12:54`, yeni görünüm ekranda.
+  - Testler Oğuzhan'ın isteğiyle durduruldu ("yarın ben sana söyleyene kadar testleri durduralım"): AH 7/7 (ah7 15:07'de bitti, ah8 `DUR` ile başlamadı). Toplam: canlı tur **381/381**, gösterim taraması **165/165**, GG→AH 220/220 prova (hepsi eski mavi görünümle).
+- Değiştirilen/oluşturulan dosyalar: depo `ground_station/frontend/`: `src/theme.ts`, `src/theme.css`, `src/theme.test.ts`, `public/brand/turan_kurt_beyaz.png`, `turan_kurt_siyah.png`, `turan_yazi_beyaz.png`, `turan_yazi_siyah.png`, `favicon.png`, `src/TopBar.tsx`, `src/main.tsx`, `src/CloudView.tsx`, `index.html`; kayıtlar STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`.
+- Kararlar ve contract etkisi: contract etkisi yok (yalnız görünüm). Karar: 3B görünüm açık temada da koyu kalır; mavi rover/iz ve "running" rozeti veri/durum rengi sayıldı, korundu; "Ground" yazısı logonun yanında bırakıldı.
+- Doğrulama: tsc temiz; vitest 154 (`develop`) / 155 (demo) geçti; vite build temiz; iki temanın ekran görüntüsü; demo dalından temiz ortamda `start.sh` READY ve yer istasyonu sayfası. Doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yeni görünümle tur/tarama provası (Oğuzhan testleri durdurdu; değişiklik yalnız ön yüz); Safari/Mac görünümü; açık temanın projeksiyonda görünümü.
+- Git teslimi: `develop` `0a0d8278`; `origin/demo/sunum-2026-12-28` `1d943ed8`; bu kayıt `origin/develop`'ta. `main` değişmedi.
+- Handoff ve bağımlılıklar: Zeynep → ön yüzüne tema katmanı eklendi (`theme.css` styles.css'ten sonra yüklenir; renk değişkenleri orada); haberi olsun. Oğuzhan → yeni görünümü dener (sağ üstte güneş/ay); `sunum.zip`'teki yedek videolar ve İlker'in Şekil 15'i eski mavi görünümde.
+- Açık riskler ve TBD: yedek videolar/Şekil 15 eski görünümde (istenirse yeniden çekilir, tur koşturmak gerekir); açık temada turuncu/mor küçük etiketlerin okunurluğu düşük (durum renkleri isteğe göre değiştirilmedi).
+- Sonraki adım: Oğuzhan'ın sunum toparlama talimatları; testler onun sözüyle yeniden.
+
+## 2026-12-27 07:51 – 11:43 - AG 8/8; AH başladı
+
+- Kayıt durumu: DONE (AH sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-26): "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `e384d772`; AG koşuyordu.
+- Ayrıntılı yapılanlar:
+  - AG (ön kayıt 2026-12-27 07:51): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (07:51–11:42); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım, tur 299–324 s, "Failed to make progress" 0; çukura en yakın 3,77 m, hendeğe 2,99 m, en uzun adım 136 s, düşüş ≤ 0,06 m. Taramalar 8/8 (239–273 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **367/367** (başlayan), gösterim taraması **158/158**, GG→AG 213/213 prova.
+  - AH koşuyor (ön kayıt 2026-12-27 11:43): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Plan: 27 Aralık gecesi son seri biter, sonra yeni seri yok; 28 Aralık'ta makine boş.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_ah.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: AG 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `sunum.zip`'i USB'ye, `1_ilker_sekiller/sekiller_14_15_17.zip`'i İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova (önce `touch ~/ika_r18_runs/sunum/DUR` + `stop.sh`); sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: AH sonucu; 27 Aralık provaları; 28 Aralık sabahı sunumdan önce seri durdurulur, makine boş bırakılır.
+
+## 2026-12-27 04:00 – 07:51 - AF 8/8; AG başladı
+
+- Kayıt durumu: DONE (AG sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-26): "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `da1dfa2a`; AF koşuyordu.
+- Ayrıntılı yapılanlar:
+  - AF (ön kayıt 2026-12-27 03:59): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (03:59–07:50); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım, tur 304–322 s, "Failed to make progress" 0; çukura en yakın 3,74 m, hendeğe 3,03 m, en uzun adım 140 s, düşüş ≤ 0,07 m. Taramalar 8/8 (236–302 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **351/351** (başlayan), gösterim taraması **150/150**, GG→AF 205/205 prova.
+  - AG koşuyor (ön kayıt 2026-12-27 07:51): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_ag.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: AF 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `sunum.zip`'i USB'ye, `1_ilker_sekiller/sekiller_14_15_17.zip`'i İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova (önce `touch ~/ika_r18_runs/sunum/DUR` + `stop.sh`); sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: AG sonucu; 27 Aralık provaları; 28 Aralık sabahı sunumdan önce seri durdurulur, makine boş bırakılır.
+
+## 2026-12-27 00:07 – 04:00 - AE 8/8; AF başladı
+
+- Kayıt durumu: DONE (AF sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-26): "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `4b3c897a`; AE koşuyordu.
+- Ayrıntılı yapılanlar:
+  - AE (ön kayıt 2026-12-27 00:06): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (00:06–03:58); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım, tur 299–324 s, "Failed to make progress" 0; çukura en yakın 3,80 m, hendeğe 2,96 m, en uzun adım 135 s, düşüş ≤ 0,06 m. Taramalar 8/8 (239–306 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **335/335** (başlayan), gösterim taraması **142/142**, GG→AE 197/197 prova.
+  - AF koşuyor (ön kayıt 2026-12-27 03:59): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_af.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: AE 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `sunum.zip`'i USB'ye, `1_ilker_sekiller/sekiller_14_15_17.zip`'i İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova (önce `touch ~/ika_r18_runs/sunum/DUR` + `stop.sh`); sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: AF sonucu; 27 Aralık provaları; 28 Aralık sabahı sunumdan önce seri durdurulur, makine boş bırakılır.
+
+## 2026-12-26 20:14 – 2026-12-27 00:07 - Gece provası AD 8/8; AE başladı
+
+- Kayıt durumu: DONE (AE sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-26): "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `00bdc699`; AD koşuyordu.
+- Ayrıntılı yapılanlar:
+  - AD (ön kayıt 2026-12-26 20:14): gece provası, **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (2026-12-26 20:14 – 2026-12-27 00:06); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım, tur 303–323 s, "Failed to make progress" 0; çukura en yakın 3,91 m, hendeğe 2,91 m, en uzun adım 142 s, düşüş ≤ 0,06 m. Taramalar 8/8 (248–293 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **319/319** (başlayan), gösterim taraması **134/134**, GG→AD 189/189 prova.
+  - AE koşuyor (ön kayıt 2026-12-27 00:06): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_ae.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: AD 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `sunum.zip`'i USB'ye, `1_ilker_sekiller/sekiller_14_15_17.zip`'i İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova (önce `touch ~/ika_r18_runs/sunum/DUR` + `stop.sh`); sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: AE sonucu; 27 Aralık provaları; 28 Aralık sabahı sunumdan önce seri durdurulur, makine boş bırakılır.
+
+## 2026-12-26 16:21 – 20:14 - AC 8/8; gece provası AD başladı
+
+- Kayıt durumu: DONE (AD sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-26): "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `66e27fb8`; AC koşuyordu.
+- Ayrıntılı yapılanlar:
+  - AC (ön kayıt 2026-12-26 16:21): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (16:21–20:12); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım, tur 301–358 s; en uzun adım ac3 plato ortası 182 s ("Failed to make progress" yok). Çukura en yakın 3,80 m, hendeğe 3,09 m, düşüş ≤ 0,06 m. Taramalar 8/8 (236–305 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **303/303** (başlayan), gösterim taraması **126/126**, GG→AC 181/181 prova.
+  - AD koşuyor (ön kayıt 2026-12-26 20:14): gece provası, aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_ad.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: AC 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `sunum.zip`'i USB'ye, `1_ilker_sekiller/sekiller_14_15_17.zip`'i İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova (önce `touch ~/ika_r18_runs/sunum/DUR` + `stop.sh`); sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: AD sonucu; 27 Aralık günlük provası.
+
+## 2026-12-26 12:29 – 16:21 - AB 8/8; teslim paketi (`sunum.zip`); AC başladı
+
+- Kayıt durumu: DONE (AC sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-26): "şimdi hem ilkerin istedikleri hem de videoları nasıl alabilirim", "bunların hepsini sunum isimli bir zip klasörü oluşturup içine koy", "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `844151d1`; AB koşuyordu.
+- Ayrıntılı yapılanlar:
+  - AB (ön kayıt 2026-12-26 12:28): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (12:28–16:19); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım; tur 301–331 s, **bir istisna**: ab3 ilk turunda plato ortası adımı 242 s (96. s'de Nav2 "Failed to make progress", haritalar temizlendi, yeni yolla hedefe vardı; tur 418 s, 600 s adım sınırının altında). Çukura en yakın 3,86 m, hendeğe 3,09 m, düşüş ≤ 0,06 m. Taramalar 8/8 (233–278 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **287/287** (başlayan), gösterim taraması **118/118**, GG→AB 173/173 prova.
+  - Kılavuza "kendi kendine toparlarsa: dokunmayın, bekleyin" maddesi eklendi (287 turda tek uzama). Takılma düzeltmesi 28 Aralık sonrasına kalıyor (kod dondurma).
+  - Oğuzhan'ın isteğiyle teslim paketi: `~/ika_r18_runs/TESLIM_USB/` (İlker şekilleri + yedek videolar, açıklamalı `OKU.txt`) ve tek dosya `~/Desktop/sunum.zip` (783 MB, 32 dosya, `unzip -t` hatasız).
+  - AC koşuyor (ön kayıt 2026-12-26 16:21): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_ac.sh`; `~/ika_r18_runs/TESLIM_USB/` (sabit bağlarla, ek yer kaplamaz), `~/Desktop/sunum.zip`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: AB 8/8; `unzip -tq sunum.zip` hatasız (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `sunum.zip`'i USB'ye, `1_ilker_sekiller/sekiller_14_15_17.zip`'i İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova (önce `touch ~/ika_r18_runs/sunum/DUR` + `stop.sh`); sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: AC sonucu; 27 Aralık günlük provası.
+
+## 2026-12-26 08:37 – 12:29 - Sunum ayarıyla 8/8 (ZZ); AB başladı
+
+- Kayıt durumu: DONE (AB sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `2364c220`; ZZ koşuyordu.
+- Ayrıntılı yapılanlar:
+  - ZZ (ön kayıt 2026-12-26 08:36): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (08:36–12:27); `DUR` kullanılmadı. Yeniden başlatma 0, Gazebo kapanışı her seferinde 1 s. Turlar 64/64 adım, tur 299–331 s; çukura en yakın 3,88 m, hendeğe 2,94 m, en uzun adım 141 s, düşüş ≤ 0,06 m. Taramalar 8/8 (239–320 s; 320 s önceki en uzun 316 s ile aynı aralıkta), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **271/271** (başlayan), gösterim taraması **110/110**, GG→ZZ 165/165 prova.
+  - AB koşuyor (ön kayıt 2026-12-26 12:28): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_ab.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: ZZ 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → şekil zip'ini İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova (önce `touch ~/ika_r18_runs/sunum/DUR` + `stop.sh`); sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: AB sonucu; 27 Aralık günlük provası.
+
+## 2026-12-26 04:45 – 08:37 - Sunum ayarıyla 8/8; ZZ başladı, Oğuzhan'ın provası için yol verme
+
+- Kayıt durumu: DONE (ZZ sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `06ef7b70`; YY koşuyordu.
+- Ayrıntılı yapılanlar:
+  - YY (ön kayıt 2026-12-26 04:45): **sunum ayarıyla (penceresiz, renkli) tam akış 8/8, yer istasyonu ekranı dahil** (04:45–08:34). Yeniden başlatma 0, Gazebo kapanışı her seferinde 1 s. Turlar 64/64 adım, tur 299–329 s; çukura en yakın 3,79 m, hendeğe 2,86 m, en uzun adım 139 s, düşüş ≤ 0,06 m. Taramalar 8/8 (233–275 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **255/255** (başlayan), gösterim taraması **102/102**, GG→YY 157/157 prova.
+  - Oğuzhan'ın kendi provası için yol: `sunum/DUR` dosyası varsa seri yeni prova başlatmıyor; Oğuzhan `touch …/DUR` + `stop.sh` ile makineyi alır, yarıda kesilen prova sayılmaz (kılavuza eklendi).
+  - ZZ koşuyor (ön kayıt 2026-12-26 08:36): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_zz.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: YY 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → şekil zip'ini İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova (önce `touch ~/ika_r18_runs/sunum/DUR` + `stop.sh`); sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: ZZ sonucu; 27 Aralık günlük provası.
+
+## 2026-12-26 00:50 – 04:45 - 26 Aralık provası 8/8 (2'si Gazebo pencereli); YY başladı
+
+- Kayıt durumu: DONE (YY sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `fffb4763`; XX koşuyordu.
+- Ayrıntılı yapılanlar:
+  - XX (ön kayıt 2026-12-26 00:49): 26 Aralık günlük provası, **tam sunum akışı 8/8, yer istasyonu ekranı dahil** (00:49–04:43). xx1–xx2 Gazebo penceresi açık: 4 pencereli başlatmada rover ekleme zaman aşımı görülmedi, yeniden başlatma 0; tur pencereli 334–350 s, penceresiz 303–321 s; Gazebo kapanışı pencereli 9–11 s, penceresiz 1 s. Turlar 64/64 adım; çukura en yakın 3,84 m, hendeğe 2,96 m, en uzun adım 147 s, düşüş ≤ 0,06 m. Taramalar 8/8 (236–284 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **239/239** (başlayan), gösterim taraması **94/94**, GG→XX 149/149 prova.
+  - Bekleyici notu: XX başlatılırken bekleyiciye ara sürecin PID'i verildi, bekleyici 00:51'de "süreç yok" deyip erken bitti; seri etkilenmedi, doğru PID (2258886) ile yeniden kuruldu.
+  - YY koşuyor (ön kayıt 2026-12-26 04:45): aynı akış ×8, yalnız sunum ayarı (penceresiz, renkli). Geçme 8/8, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_yy.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: XX 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → şekil zip'ini İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova; sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: YY sonucu; 27 Aralık günlük provası.
+
+## 2026-12-25 20:58 – 2026-12-26 00:50 - Gece provası 8/8; 26 Aralık provası başladı
+
+- Kayıt durumu: DONE (XX sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `502f5c80`; WW koşuyordu.
+- Ayrıntılı yapılanlar:
+  - WW (ön kayıt 2026-12-25 20:58): gece günlük provası, **tam sunum akışı 8/8, yer istasyonu ekranı dahil** (2026-12-25 20:58 – 2026-12-26 00:48). Temiz Türkçe ortam, masaüstü terminali PATH'i, her açılıştan sonra 10 dk boşta. Yeniden başlatma 0, Gazebo kapanışı her seferinde 1 s. Turlar 64/64 adım (tur 296–319 s); çukura en yakın 3,90 m, hendeğe 3,00 m, en uzun adım 139 s, düşüş ≤ 0,06 m. Taramalar 8/8 (236–272 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **223/223** (başlayan), gösterim taraması **86/86**, GG→WW 141/141 prova.
+  - XX koşuyor (ön kayıt 2026-12-26 00:49): 26 Aralık günlük provası, aynı akış ×8; xx1–xx2 Gazebo penceresi açık (`GUI=1`, Oğuzhan açık seçerse diye), xx3–xx8 penceresiz (önerilen). Geçme 8/8, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_xx.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: WW 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → şekil zip'ini İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova; sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: XX sonucu; 27 Aralık günlük provası.
+
+## 2026-12-25 20:19 – 20:58 - İlker'in raporu için Şekil 14, 15, 17 hazır
+
+- Kayıt durumu: DONE (WW sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bunu yapalım"; "mümkün olduğu kadar güzel görüntüler olsun, mesela renkli lidar bulutu için baya her yeri tarayalım öyle çekelim".
+- İstek ve kapsam: İlker'in raporu için Şekil 14 (renkli 3B harita), 15 (tarama sürerken yer istasyonu), 17 (Gazebo'da zorlu arazi). `SIMULATION_ONLY`, `sim-v0.6`; robot kodu değişmedi.
+- Başlangıç durumu: `develop` `b4c407c5`; VV bitmişti.
+- Ayrıntılı yapılanlar:
+  - **Rapor şekilleri hazır** (İlker'in isteği, Oğuzhan iletti): `~/ika_r18_runs/sekiller/teslim/` (11 PNG) ve `~/ika_r18_runs/sekiller/sekiller_14_15_17.zip` (9,4 MB). Şekil 14: plato dünyasında turun ulaşılan beş hedefi (B7, B2, B4a, B4b, B1) ve eve dönüşle geniş sürüş (hepsi "Target reached"), ardından yalnız `/sim/r17/colorized_map` + robot gösteren tam ekran RViz (genel, yakın, plato). Şekil 15: tarama dünyası, Gazebo pencereli, ayrı tam ekran yer istasyonu (harita yakınlaştırılmış); tarama %94'te kare, tarama sonu ve Gazebo ile yan yana ek. Şekil 17: Gazebo kuşbakışı, plato–çukur–hendek, çukur yakın, kuzeybatı (kenar panel/araç çubuğu kırpıldı). Taramalar 2/2 + 2/2 geçti.
+  - Notlar: yer istasyonu uyarı listesinin altında açılıştaki geçici "Rover durumu: ARIZA" satırı görünüyor (Nav2 hazır olmadan önce, her açılışta); ön kamera paneli boş (video taşıma `.env`'de TBD). Şekil altyazıları `SIMULATION_ONLY` ve "şüpheli nokta" diliyle yazılmalı.
+  - Betik notu: `sekil_plato.sh` ilk koşuda `set -u` altında `native_env.sh` yüklenirken sessizce çıktı (açık kalan sistem kullanıldı, düzeltildi); `ign service` için `IGN_PARTITION=ika_oguzhan` gerekiyor.
+  - WW koşuyor (ön kayıt 20:58): gece günlük provası, sunum günü akışı ×8 (sunum ayarı, 10 dk boşta); geçme 8/8.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sekiller/tools/{sekil_plato.sh,sekil_tarama.sh,fig_drive.py,gzshots.sh,rvshot.sh,sekil_*.rviz}`, `sekiller/teslim/*`, `sekiller/sekiller_14_15_17.zip`, `sunum/batch_ww.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: şekiller gözle denetlendi; plato sürüşü 6/6 hedef, taramalar 2/2 ×2; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yok (şekiller için).
+- Git teslimi: bu kayıt `origin/develop`'ta; görseller depoya girmedi.
+- Handoff ve bağımlılıklar: Oğuzhan → zip'i İlker'e iletmek; altyazılarda `SIMULATION_ONLY` ve "şüpheli" dili.
+- Açık riskler ve TBD: `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: WW sonucu (~01:00); 26–27 Aralık günlük provalar.
+
+## 2026-12-25 17:15 – 20:19 - 3 saatlik tek oturum 6/6; İlker için rapor şekilleri
+
+- Kayıt durumu: DONE (şekiller bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "devam et durmadan"; ~20:00 İlker'in şekil isteğini iletti: "bunu yapalım"; "mümkün olduğu kadar güzel görüntüler olsun, mesela renkli lidar bulutu için baya her yeri tarayalım öyle çekelim".
+- İstek ve kapsam: uzun oturum dayanıklılığı; İlker'in raporu için Şekil 14, 15, 17. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `43f502f7`; VV koşuyordu.
+- Ayrıntılı yapılanlar:
+  - VV (ön kayıt 17:14): **tek açılışla ~3 saat, 30 dk arayla 6 tur 6/6** (birden çok gösterimli gün), her turdan sonra yer istasyonu sayfası yanıt verdi. Tur süreleri sabit 305–315 s; kullanılan bellek 9,9–10,9 GB, büyüme yok; yük 10–15. Turlar 24/24 adım; çukura en yakın 4,09 m, hendeğe 3,04 m, en uzun adım 135,2 s, düşüş ≤ 0,05 m. Toplam: canlı tur **207/207** (başlayan), gösterim taraması **78/78**.
+  - İlker'in isteği (Oğuzhan iletti, ~20:00): rapor şekilleri — Şekil 14 zorlu arazi dünyasının renkli 3B haritası (RViz), Şekil 15 tarama sürerken yer istasyonu operasyon ekranı, Şekil 17 Gazebo'da zorlu arazi dünyası (plato, çukur, hendek, rampalar). Oğuzhan: "mümkün olduğu kadar güzel ... baya her yeri tarayalım". Depo dışı betikler `~/ika_r18_runs/sekiller/tools/` (`sekil_plato.sh`: Gazebo pencereli, 6 Gazebo kamera açısı, turun ulaşılan hedefleriyle geniş sürüş B7–B2–B4a–B4b–B1–ev, yalnız renkli harita + robotla 4 tam ekran RViz görünümü; `sekil_tarama.sh`: tarama dünyası, ayrı tam ekran yer istasyonu penceresi, 25 s arayla kareler). VV'den sonra 20:18'de başladı; sim-v0.6, robot kodu değişmedi.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/rehearse_long.sh`, `sunum/batch_vv.sh`, `sekiller/tools/*`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: VV 6/6; doğrulayıcılar 6/6. Şekiller henüz çekiliyor.
+- Çalıştırılmayanlar: gerçek pil; ağ kapalı deneme.
+- Git teslimi: bu kayıt `origin/develop`'ta. Şekiller depoya girmiyor (Oğuzhan İlker'e iletecek).
+- Handoff ve bağımlılıklar: Oğuzhan → şekilleri İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova.
+- Açık riskler ve TBD: `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: şekilleri seçip iletmek; 26–27 Aralık günlük provalar.
+
+## 2026-12-25 16:14 – 17:15 - Güç tasarrufu profilinde 3/3, yavaşlama yok; 3 saatlik tek oturum sınanıyor
+
+- Kayıt durumu: DONE (VV sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-25): "devam et durmadan".
+- İstek ve kapsam: pilde çalışmanın yaklaşık sınanması; birden çok gösterimli gün için uzun oturum. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `6e8673a1`; UU koşuyordu.
+- Ayrıntılı yapılanlar:
+  - UU (ön kayıt 16:14): **`power-saver` güç profiliyle (pildeki kısıtın yaklaşığı, prizde) tam akış 3/3, ekran dahil.** Yavaşlama yok: tur 300–319 s (TT `balanced` 298–324 s), tarama 263–268 s (TT 232–266 s). Turlar 24/24; çukura en yakın 3,92 m, hendeğe 3,07 m, en uzun adım 137,0 s, düşüş ≤ 0,06 m. Profil trap ile `balanced`'a döndü (17:13, denetlendi). Gerçek pil ölçülmedi; kılavuza "şarj aleti takılı olsun" maddesi eklendi. Toplam: canlı tur **201/201** (başlayan), gösterim taraması **78/78**.
+  - VV koşuyor (ön kayıt 17:14): tek açılışla ~3 saat, 30 dk arayla 6 tur (birden çok gösterimli gün); geçme 6/6 tur 4/4 ve her turdan sonra yer istasyonu sayfası yanıt veriyor; bellek/yük her turdan önce kaydediliyor (eşiksiz). Yeni `sunum/rehearse_long.sh`.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/rehearse_long.sh`, `sunum/batch_vv.sh`. Güç profili yeniden `balanced`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: UU 3/3 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil; ağ kapalı deneme (Oğuzhan'ın provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → İlker'e yanıt, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova, sunumda şarj aleti takılı.
+- Açık riskler ve TBD: gerçek pil süresi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: VV sonucu (~20:30); 26–27 Aralık günlük provalar.
+
+## 2026-12-25 14:14 – 16:14 - Sunum ayarıyla 6/6; pilde (güç kısıtlı) çalışma sınanıyor
+
+- Kayıt durumu: DONE (UU sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-25): "devam et durmadan".
+- İstek ve kapsam: sunum ayarıyla ek provalar; pilde çalışma riskinin yaklaşık sınanması. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `e1779d97`; TT koşuyordu.
+- Ayrıntılı yapılanlar:
+  - TT (ön kayıt 14:14): **sunum ayarının kendisiyle (penceresiz, renkli) tam akış 6/6, yer istasyonu ekranı dahil**, yeniden başlatma yok. Turlar 48/48 adım; çukura en yakın 3,90 m, hendeğe 3,07 m, en uzun adım 139,1 s, düşüş ≤ 0,06 m; taramalar 2/2, 1 küme. Toplam: canlı tur **195/195** (başlayan), gösterim taraması **75/75**.
+  - Açık nokta: bütün provalar prizde ve `balanced` güç profiliyle koştu (makine: pil 65,8 Wh, `platform_profile` sürücüsü). Sunumda pilde kalırsa güç kısılabilir; pille ne kadar dayanacağı ölçülmedi.
+  - UU koşuyor (ön kayıt 16:14): `power-saver` profiliyle (pildeki kısıtın yaklaşığı) 3 tam akış; betik sonunda `balanced`'a geri dönüyor (trap; bekleyici de denetliyor). Geçme 3/3 aynı kural; tur süreleri TT ile karşılaştırılacak (eşiksiz).
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_uu.sh`. Makine ayarı: güç profili UU boyunca `power-saver`, sonra `balanced`'a dönüyor.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: TT 6/6 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil (fişi çekmek fiziksel iş; Oğuzhan'ın provasında denenebilir); ağ kapalı deneme.
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → İlker'e yanıt, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova; sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı (UU ölçüyor); `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: UU sonucu; 26–27 Aralık günlük provalar.
+
+## 2026-12-25 12:22 – 14:14 - Renklendirme kapalı yedek de dahil tam akış 4/4; sunum ayarıyla ek provalar
+
+- Kayıt durumu: DONE (TT sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-25 12:40 civarı): "devam et durmadan".
+- İstek ve kapsam: kılavuzdaki `COLOR=0` yedeğinin yeni `start.sh` ile sınanması; sunum ayarıyla ek provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `360fd3cd`; SS koşuyordu.
+- Ayrıntılı yapılanlar:
+  - SS (ön kayıt 12:22): **renklendirme kapalı yedek (`COLOR=0`) ve varsayılan, yeni `start.sh` ile sunum günü tam akışı 4/4, yer istasyonu ekranı dahil**, yeniden başlatma yok. `COLOR=0`: tur 256–264 s, çukura en yakın 3,71 m, hendeğe 2,98 m, en uzun adım 110,7 s, düşüş ≤ 0,07 m. Varsayılan: tur 300–332 s, 3,83 m, 3,08 m, 155,1 s, düşüş ≤ 0,06 m. Taramalar 2/2, 1 küme. Kılavuzdaki bütün seçenekler (varsayılan, `GUI=1`, `COLOR=0`) yeni `start.sh` ile sınandı. Toplam: canlı tur **183/183** (başlayan), gösterim taraması **69/69**.
+  - TT koşuyor (ön kayıt 14:14): sunum ayarının tam kendisiyle (penceresiz, renkli) 6 prova daha, 1 dk boşta; amaç nadir açılış/tur arızalarını yakalamak; geçme 6/6, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_tt.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: SS 4/4 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → İlker'e yanıt, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova.
+- Açık riskler ve TBD: pencereli Gazebo'da rover ekleme zaman aşımı (yakalanıyor); `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: TT sonucu; 26–27 Aralık günlük provalar.
+
+## 2026-12-25 10:21 – 12:22 - Gazebo pencereli seçenek de dahil tam akış 4/4; renklendirme kapalı yedek sınanıyor
+
+- Kayıt durumu: DONE (SS sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: kılavuzdaki seçeneklerin (`GUI=1`, `COLOR=0`) yeni `start.sh` ile yeniden sınanması. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `06c8f140`; RR koşuyordu.
+- Ayrıntılı yapılanlar:
+  - RR (ön kayıt 10:20; önceki kayıtta 10:21 yazılmıştı, `batch_rr.sh` başlığı 10:20): **Gazebo pencereli (`GUI=1`) ve penceresiz sunum günü tam akışı 4/4, yer istasyonu ekranı dahil.** rr1_t (pencereli tarama açılışı) rover ekleme zaman aşımına düştü; `start.sh` bunu yakaladı, kendini bir kez yeniden başlattı (+~1,5 dk), prova geçti. Pencereli: çukura en yakın 4,07 m, hendeğe 2,92 m, en uzun adım 145 s, Gazebo kapanışı 3–7 s. Penceresiz: 3,73 m, 2,99 m, 131 s, kapanış 1 s. Düşüş ≤ 0,06 m; taramalar 2/2, 1 küme; tarama yer istasyonu videoları 8,1–8,8 MB. Pencereli zaman aşımı artık 52 başlatmada 3 (ff4, gg10, rr1_t), penceresizde hiç; öneri değişmedi: sunumda Gazebo penceresi kapalı. Toplam: canlı tur **175/175** (başlayan), gösterim taraması **65/65**.
+  - SS koşuyor (ön kayıt 12:22): kılavuzdaki `COLOR=0` yedeği yeni `start.sh` ile; ss1–ss2 `COLOR=0`, ss3–ss4 varsayılan; aynı geçme kuralı (`gs OK` dahil).
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_ss.sh`.
+- Kararlar ve contract etkisi: yok. Gazebo penceresi önerisi (kapalı) güçlendi.
+- Doğrulama: RR 4/4 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → İlker'e yanıt, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova.
+- Açık riskler ve TBD: pencereli Gazebo'da rover ekleme zaman aşımı (yakalanıyor, +~1,5 dk); `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: SS sonucu; 26–27 Aralık günlük provalar.
+
+## 2026-12-25 08:24 – 10:21 - Yer istasyonu ekranı da dahil tam akış 4/4; Gazebo pencereli seçenek sınanıyor
+
+- Kayıt durumu: DONE (RR sonucu bir üstteki kayıtta; RR ön kayıt saati 10:20, burada 10:21 yazılmıştı).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: `start.sh` sayfa denetiminin sınanması; kılavuzdaki Gazebo pencereli seçeneğin yeniden sınanması. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `a90f344d`; QQ koşuyordu.
+- Ayrıntılı yapılanlar:
+  - QQ (ön kayıt 08:22): **yeni `start.sh` ile sunum günü tam akışı 4/4, yer istasyonu ekranı dahil** (qq1–qq2 PATH'te `~/.local/bin` yok, qq3–qq4 yeni masaüstü terminalinin PATH'i; hepsi `LANG=tr_TR.UTF-8`, `LC_ALL` yok). 8/8 açılışta "ground station page up", pencere uyarısı yok, tarama yer istasyonu videoları 7,6–8,0 MB. Turlar 32/32 adım; çukura en yakın 3,79 m, hendeğe 3,00 m, en uzun adım 159 s, düşüş ≤ 0,06 m; taramalar 2/2, 1 küme. Kendini yeniden başlatma 0. Toplam: canlı tur **167/167** (başlayan), gösterim taraması **61/61**.
+  - RR koşuyor (ön kayıt 10:21): kılavuzdaki `GUI=1` (Gazebo penceresi açık) seçeneği sayfa denetiminden sonra sınanmamıştı; rr1–rr2 `GUI=1`, rr3–rr4 penceresiz; yeni masaüstü terminalinin PATH'i, `LANG=tr_TR.UTF-8`; geçme = turlar 4/4 ×2, tarama 2/2, `gs OK`. `rehearse_final.sh` `START_ENV` ile `start.sh`'ye ve taramaya ortam geçiriyor.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/rehearse_final.sh`, `sunum/KILAVUZ.md`, yeni `sunum/batch_rr.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: QQ 4/4 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → İlker'e yanıt, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı (RR ölçüyor); `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: RR sonucu; 26–27 Aralık günlük provalar.
+
+## 2026-12-25 06:28 – 08:24 - Sunum günü tam akışı 4/4; yer istasyonu ekranı da denetleniyor
+
+- Kayıt durumu: DONE (QQ sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et". 08:13 civarı İlker'in W10 mesajını iletti.
+- İstek ve kapsam: 25 Aralık günlük provası; sunum betiklerinin sağlamlığı; İlker'in sürüm sorusuna öneri. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `c0d5773b`; PP koşuyordu.
+- Ayrıntılı yapılanlar:
+  - PP (ön kayıt 06:27): **sunum günü tam akışı, temiz terminal + yalın Türkçe yerel ayar, 4/4** (`rehearse_final.sh`: `start.sh`, 10 dk boşta, `tur.sh` ×2, `stop.sh`, `WORLD=survey rehearse.sh` tarama). Turlar 32/32 adım; çukura en yakın 3,79 m, hendeğe 3,06 m, en uzun adım 130,9 s, düşüş ≤ 0,06 m; taramalar 2/2, her birinde 1 küme. 8/8 başlatma ilk denemede, Gazebo kapanışı 1 s. Toplam: canlı tur **159/159** (başlayan), gösterim taraması **57/57**.
+  - **Bulgu 3 (PP):** temiz ortamda PATH'te `~/.local/bin` (npm/node) olmadığından yer istasyonu ön yüzü hiç açılmadı (`nohup: failed to run command 'npm'`, Chrome başlığı "127.0.0.1"), yine de READY basıldı; turlar yalnız arka uç API'sini kullandığı için geçti, tarama kaydında yalnız RViz videosu çıktı. OO'da da aynı; o iki seri ekranı sınamadı. Gerçek masaüstü terminalinde (`gnome-shell` ortamı, `~/.profile`, `~/.bashrc`) `~/.local/bin` PATH'te; önceki provalarda ekran açıldı.
+  - Düzeltme (depo dışı `sunum/start.sh`, kod dondurma kuralındaki "sunumu bozacak arıza"; PP bitince uygulandı, 08:22): PATH'e `~/.local/bin` ekleniyor; READY'den önce `http://127.0.0.1:5173` yanıt vermezse bir kez yeniden başlatılıyor; "IKA Ground Station" penceresi yoksa `WARNING` satırı. `rehearse_final.sh` artık bunu da ölçüyor (`gs OK`: iki başlatma günlüğünde "ground station page up", uyarı yok, tarama `kayit_gs.mp4` > 100 kB).
+  - QQ koşuyor (ön kayıt 08:22): qq1–qq2 PATH'te `~/.local/bin` yok (PP'nin en kötü hâli), qq3–qq4 yeni masaüstü terminalinin PATH'i; hepsi `LANG=tr_TR.UTF-8`, `LC_ALL` yok; geçme = turlar 4/4 ×2, tarama 2/2, `gs OK`. qq1'de "ground station page up" görüldü.
+  - İlker'in bildirimi (W10, `c66248b`): W10 dondurması (`rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2`, eşik 0,40), EXP_AI_013 olumsuz, köpek sınıfları çıkarıldı, PR #85; `develop` üzerinde tüm testler: 13 paket derleniyor, `rover_bringup`'ta düşen arazi testleri kayıtlardaki bilinen sınır durumları (`hazard_approach` çukura 0,90 m < 0,92, tek başına 2/2; `hills` `a_summit`/taş; `tall_grass` keşif; `ditch` zarfla 7,83 m). Oğuzhan Elmas'ın önerisi (Oğuzhan'a): sunumdan önce main'e yeni sürüm yok; `develop`'ta sim-v0.6'dan sonra tam sürüm testinden geçmemiş navigasyon değişikliği de var (EXP_NAV_080 kaçış, `3098882e`); W10 ocakta sim-v0.7 tam sürüm testiyle main'e. `hazard_approach` 0,90 m ocak işi.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/start.sh`, `sunum/rehearse_final.sh`, `sunum/KILAVUZ.md`, yeni `sunum/batch_qq.sh`.
+- Kararlar ve contract etkisi: depo kodu, contract, güvenlik zinciri değişmedi. Sürüm önerisi Oğuzhan'ın kararı; main'e dokunulmadı.
+- Doğrulama: PP 4/4; qq1 temiz ortamda "ground station page up"; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında); İlker'in testleri tekrar koşulmadı (rapor okundu, kayıtlarla karşılaştırıldı).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → İlker'e yanıt (öneri: sürüm ocakta), yedek videoları USB'ye kopyalamak, Gazebo penceresi kararı (öneri: kapalı), 26–27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova. İlker'in koduna dokunulmadı.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı; `hazard_approach` 0,90 m (ocak); yerel ayar ADR'si (ocak).
+- Sonraki adım: QQ sonucu; 26–27 Aralık günlük provalar.
+
+## 2026-12-25 05:29 – 06:28 - Kılavuz komutları yeni terminalde ve Türkçe yerel ayarda 6/6
+
+- Kayıt durumu: DONE (PP sonucu bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: kılavuz komutlarının sahibin yazacağı biçimde sınanması. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: yerel ayar sabitlemesi yeni yapılmıştı.
+- Ayrıntılı yapılanlar:
+  - Kılavuzdaki komutlar, hiçbir ROS ayarı olmayan ve yalın Türkçe yerel ayarlı yeni bir terminal ortamından 6/6 çalıştı: aç, tur, tekrar tur (yeni klasöre), kapat, tarama.
+  - Kılavuzda bütün tur komutları `bash ~/ika_r18_runs/sunum/tur.sh` oldu; doğrudan `python3 tour.py` yazılmaması uyarısı eklendi.
+  - Toplam: canlı tur **151/151** (başlayan), gösterim taraması **53/53**.
+  - Bugünün günlük provası (PP) son biçimle koşuyor: kılavuzdaki sunum günü akışı, kılavuz komutlarıyla, 4 kez.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/rehearse_final.sh`, `sunum/batch_pp.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: OO 6/6; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kendi terminalinden, Wi-Fi kapalı, kılavuzun "Sunum günü akışı" bölümüyle prova. Ocak: yerel ayar kararı (tank kurulumu da).
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi.
+- Sonraki adım: PP sonucu; 26–27 Aralık günlük provalar.
+
+## 2026-12-25 05:26 – 05:29 - Türkçe yerel ayar ROS'u açtırmıyor: bulundu, sunum betiklerinde önlendi
+
+- Kayıt durumu: DONE (bu adım); OO provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam durmadan devam et"; "durup durma, durursan sebebini çözüp devam et".
+- İstek ve kapsam: kılavuz komutlarının yeni terminalde sınanması. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `tur.sh` yazılmış, NN serisi temiz ortamda başlamıştı.
+- Ayrıntılı yapılanlar:
+  - Temiz ortamda sistem hiç açılmadı. Neden: Türkçe yerel ayarda ROS'un haberleşme katmanı (CycloneDDS) kendi ayar dosyasını okuyamıyor (Türkçedeki noktalı/noktasız i yüzünden). Bu bilgisayarda masaüstü zaten İngilizce yerel ayarla (`en_US`) açıldığı için Oğuzhan'ın terminalleri ve bütün provalar etkilenmiyordu; ama ayar değişirse ya da başka bir oturumdan açılırsa sistem sessizce açılmazdı.
+  - Seri boşa koşmasın diye hemen durduruldu, neden küçük bir denemeyle kesinleştirildi, sunum betiklerine provaların koştuğu yerel ayar sabitlendi. Yeni seri (OO) en kötü durumu, yani yalın Türkçe yerel ayarı deniyor; ilk açılış geçti.
+  - Gerçek tank için önemli: Jetson Türkçe yerel ayarla kurulursa aynı sorun çıkar. Ocak'ta ortam ayarına kalıcı çözüm (ADR/DECISIONS) gerekir.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/start.sh`, `sunum/rehearse.sh`, `sunum/tur.sh`, `sunum/batch_oo.sh`.
+- Kararlar ve contract etkisi: depo dışı sunum betiklerinde yerel ayar sabitlendi (sunumu bozacak arıza kuralı). Contract etkisi yok; depo değişikliği Ocak'a.
+- Doğrulama: yalın `rclpy` düğümü tr_TR'de düşüyor, `en_US`/`C.UTF-8` ile çalışıyor; oo1 temiz Türkçe ortamda açıldı; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: OO'nun geri kalanı sürüyor.
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kendi açtığı terminalden, Wi-Fi kapalı prova. Ocak: yerel ayar kararı (tank kurulumu da).
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi.
+- Sonraki adım: OO sonucu; kılavuzu `tur.sh`'ye geçirmek.
+
+## 2026-12-25 03:26 – 05:26 - Sunum günü akışı 4/4; kılavuzdaki tur komutunun yeni terminalde çalışmadığı bulundu
+
+- Kayıt durumu: DONE (bu adım); NN provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: tek tek adımlar sınanmıştı; tam sunum akışı ve kılavuz komutlarının elle yazılışı sınanmamıştı.
+- Ayrıntılı yapılanlar:
+  - Sunum gününün tam akışı (aç, 10 dk bekle, tur, tekrar tur, kapat, tarama dünyası, tarama, kapat) 4 kez baştan sona geçti; her biri ~30 dakika. Kılavuzun başına adım adım "Sunum günü akışı" eklendi.
+  - Toplam: canlı tur **143/143** (başlayan), gösterim taraması **51/51**.
+  - Önemli bulgu: kılavuzda yazan `python3 tour.py …` komutu, Oğuzhan sunumda yeni bir terminal açıp yazsaydı hata verirdi (terminal ROS'u kendiliğinden yüklemiyor). Provalar bunu göremedi çünkü prova betiği ortamı kendisi yüklüyordu. Ortamı kendisi yükleyen `tur.sh` yazıldı; şimdi kılavuz komutları gerçek "yeni terminal" koşullarında sınanıyor.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/tur.sh`, `sunum/rehearse_fresh.sh`, `sunum/batch_nn.sh`.
+- Kararlar ve contract etkisi: kod dondurma altında depo dışı sunum betiği eklendi (sunumu bozacak arıza kuralı). Contract etkisi yok.
+- Doğrulama: MM 4/4; temiz ortamda `rclpy` yok (doğrulandı); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: `tur.sh` sınaması NN'de sürüyor.
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kılavuzla, Wi-Fi kapalı, **kendi açtığı terminalden** prova.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi (yakalanıp yeniden başlatılıyor).
+- Sonraki adım: NN sonucu; kılavuzu `tur.sh`'ye geçirmek.
+
+## 2026-12-25 02:05 – 03:26 - Renklendirme kapalı yedek seçenek sınandı (6/6); sunum günü akışı deneniyor
+
+- Kayıt durumu: DONE (bu adım); MM provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: kılavuzdaki "makine zorlanırsa renklendirmeyi kapat" seçeneği hiç denenmemişti.
+- Ayrıntılı yapılanlar:
+  - Renklendirme kapalıyken tur 4/4 ve tarama 2/2 geçti; tur yaklaşık 50 saniye kısa sürdü. Kılavuzda denenmiş yedek olarak kaldı, ama gösterimin en etkileyici kısmı renkli harita olduğu için yalnız makine zorlanırsa.
+  - Toplam: canlı tur **135/135** (başlayan), gösterim taraması **47/47**.
+  - Şimdi sunum gününün tam akışı baştan sona 4 kez deneniyor: aç, 10 dk bekle, tur, tekrar tur, kapat, tarama dünyasını aç, tarama, kapat.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/rehearse_dress.sh`, `sunum/batch_mm.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: LL 12/12; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kılavuzla, Wi-Fi kapalı kendi provası.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi (yakalanıp yeniden başlatılıyor).
+- Sonraki adım: MM sonucu; 25–27 Aralık günlük provalar.
+
+## 2026-12-24 22:25 – 2026-12-25 02:05 - Sistem 60 dk önceden açılabiliyor; gösterim internete bağlı değil
+
+- Kayıt durumu: DONE (bu adım); LL provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: sunum provaları ve sunum günü riskleri. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: 30 dakika önceden açma 4/4 doğrulanmıştı.
+- Ayrıntılı yapılanlar:
+  - Sistem 60 dakika boşta bekletilip koşulan tur 2/2 geçti; sunum gecikirse sistem açık bekleyebilir. Kılavuzdaki sınır 60 dakika oldu; daha uzunsa kapatıp açmak (1 dakikadan kısa) yazıldı.
+  - Toplam: canlı tur **127/127** (başlayan), gösterim taraması **43/43**.
+  - Salonda internet olmazsa: kodda ve betiklerde dışarıya bağlanan bir yer bulunmadı, MQTT imajı makinede. Ağ kapatılarak denenemedi (Oğuzhan Elmas'ın oturumu ağ istiyor); Oğuzhan'ın kendi provasını Wi-Fi kapalı yapması önerildi.
+  - Kılavuzda yedek olarak önerilen "renklendirme kapalı" (`COLOR=0`) seçeneği hiç denenmemişti; LL serisi deniyor.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, `sunum/batch_ll.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: KK 14/14; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: ağ kapalı deneme (Oğuzhan'ın provasında); 60 dakikadan uzun bekleme.
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kılavuzla, Wi-Fi kapalı kendi provası.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi (yakalanıp yeniden başlatılıyor).
+- Sonraki adım: LL sonucu; 25–27 Aralık günlük provalar.
+
+## 2026-12-24 19:13 – 22:25 - Sistem 30 dk önceden açılabiliyor (4/4); kod donduruldu
+
+- Kayıt durumu: DONE (bu adım); KK provaları koşuyor (gece).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et"; onaylı plan: kod dondurma 24 Aralık akşamı.
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu değişmedi.
+- Başlangıç durumu: aynı oturumda ikinci tur 6/6 doğrulanmıştı; önceden açıp bekletmek sınanmamıştı.
+- Ayrıntılı yapılanlar:
+  - Sistem açılıp 30 dakika boşta bekletildikten sonra koşulan tur 4 provanın 4'ünde geçti; rover çukur ve hendekten her zamanki kadar uzak durdu, bellek kullanımı değişmedi. Kılavuza "gösterimden 30 dakikaya kadar önce açılabilir" girdi.
+  - Toplam: canlı tur **117/117** (başlayan), gösterim taraması **39/39**.
+  - Kod dondurma 22:24'te başladı: sunum sürümü `sim-v0.6`, robot koduna dokunulmuyor.
+  - Gece serisi KK: 60 dakika bekletme (2/2 olursa sınır 60 dakikaya çıkar) ve olağan tur/tarama provaları.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, `sunum/batch_kk.sh`.
+- Kararlar ve contract etkisi: kod dondurma (onaylı plana göre). Contract etkisi yok.
+- Doğrulama: JJ 10/10; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: 30 dakikadan uzun bekleme (KK sınıyor).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kılavuzla kendi provası.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi (yakalanıp yeniden başlatılıyor).
+- Sonraki adım: KK sonucu; 25–27 Aralık günlük provalar.
+
+## 2026-12-24 17:12 – 19:13 - Tur yeniden başlatmadan ikinci kez gösterilebiliyor (6/6)
+
+- Kayıt durumu: DONE (bu adım); JJ provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu değişmedi.
+- Başlangıç durumu: penceresiz düzen 12/12 doğrulanmıştı; aynı oturumda ikinci tur hiç sınanmamıştı.
+- Ayrıntılı yapılanlar:
+  - Seyirci turu tekrar görmek isterse: sistem kapatılıp açılmadan ikinci tur 6 provanın 6'sında geçti. İkinci turda rover çukur ve hendekten ilk turdaki kadar uzak durdu, hedeflere aynı yakınlıkta vardı. Kılavuza komutuyla birlikte eklendi.
+  - Toplam: canlı tur **109/109** (başlayan), gösterim taraması **37/37**.
+  - Yeni soru sınanıyor: sistem konuşmadan önce açılıp tur 30 dakika sonra koşulursa sorun olur mu? 4 prova bunu deniyor; 4/4 olursa kılavuza "30 dakika önceden açılabilir" yazılacak, olmazsa "gösterimden hemen önce açın".
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/rehearse_idle.sh`, `sunum/batch_jj.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: II 12/12; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yok (bu adım için).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kılavuzla kendi provası.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi (yakalanıp yeniden başlatılıyor).
+- Sonraki adım: JJ sonucu; kod dondurma bu akşam, sonra yalnız prova.
+
+## 2026-12-24 15:47 – 17:12 - Penceresiz provalar 12/12; "turu ikinci kez gösterme" sınanıyor
+
+- Kayıt durumu: DONE (bu adım); II provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu değişmedi.
+- Başlangıç durumu: başlatma düzeltmesi Gazebo pencereli 12/12 doğrulanmıştı; penceresiz yolda sınanmamıştı.
+- Ayrıntılı yapılanlar:
+  - Önerilen sunum düzeninde (Gazebo penceresi kapalı) 12 prova: 12'si de ilk denemede düzgün başladı ve geçti, hiç yeniden başlatma gerekmedi. Rover 3–6 saniyede, Nav2 6–12 saniyede hazır.
+  - Toplam: canlı tur **93/93** (başlayan), gösterim taraması **35/35**.
+  - Yeni soru sınanıyor: sunumda seyirci turu tekrar görmek isterse, sistemi kapatıp açmadan ikinci tur koşar mı? 6 prova bunu deniyor; 6/6 olursa kılavuza "yeniden başlatmadan tekrar" yazılacak, olmazsa "önce kapat-aç" yazılacak.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/rehearse2.sh`, `sunum/batch_ii.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: HH 12/12; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yok (bu adım için).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; sunumda Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kılavuzla kendi provası.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi (yakalanıp yeniden başlatılıyor).
+- Sonraki adım: II sonucu; kod dondurma bu akşam, sonra yalnız prova.
+
+## 2026-12-24 14:15 – 15:47 - Başlatma düzeltmesi 12/12 doğrulandı; disk açıldı; sensör tutucu görsel promptu
+
+- Kayıt durumu: DONE (bu adım); HH provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-24): "tamam durmadan devam et"; "önceki testleri gereksizse silebilirsin. yer kalmamış gözüküyor"; tank üstündeki LiDAR ve kameralarla tutucu parçanın görseli için kopyalanabilir prompt.
+- İstek ve kapsam: sunum provaları, disk temizliği, görsel promptu. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu değişmedi.
+- Başlangıç durumu: başlatma öz denetimi yeni yazılmıştı, sınanmamıştı; disk 2,6 GB boş.
+- Ayrıntılı yapılanlar:
+  - Gazebo pencereli 12 provanın 12'si düzgün başladı ve geçti. Birinde rover yine eklenemedi; başlatma bunu yakalayıp kendini yeniden başlattı ve prova geçti. Düzeltme gerçek bir arızada çalıştı.
+  - Toplam: canlı tur **85/85** (başlayan), gösterim taraması **31/31**.
+  - Rover eklenememesi yalnız Gazebo penceresi açıkken görüldü (47 başlatmada 2, penceresiz 102'de 0). Kılavuza öneri: sunumda Gazebo penceresi kapalı.
+  - Disk: 21 Aralık'tan eski denemelerin büyük ham verisi silindi; 25 GB boş. `color017` (R17 için kaynak kayıtlar, 49 GB) silinmedi; gerekirse sıradaki aday, Oğuzhan'a soruldu.
+  - Görsel promptu (İngilizce) verildi: Airy LiDAR'ın tankın ön üstündeki dik plakaya kubbesi öne bakacak biçimde vidalanması, iki IMX219-200 balıkgözü kameranın ±8 cm yanlarda ±45° dışa dönük olması (C2q). Plakanın ölçü ve biçiminin kayıtlarda olmadığı, görsel için tahmin edildiği söylendi.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/temizle_eski_testler.sh`, `sunum/batch_hh.sh`, `sunum/KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok. Sunum önerisi (Gazebo penceresiz) Oğuzhan'ın kararına bırakıldı.
+- Doğrulama: GG 12/12; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yok (bu adım için).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; sunumda Gazebo penceresi kararı.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığının kendisi çözülmedi (yalnız yakalanıp yeniden başlatılıyor).
+- Sonraki adım: HH sonucu; kod dondurma bu akşam, sonra yalnız prova.
+
+## 2026-12-24 06:26 – 14:15 - Bir prova 7 saat takıldı: nedeni bulundu, başlatma kendini denetler oldu
+
+- Kayıt durumu: IN_PROGRESS (düzeltmeler GG serisinde sınanıyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-24): "durum ne" ve "durup durma, durursan sebebini çözüp devam et".
+- İstek ve kapsam: takılmanın nedenini bulup düzeltmek ve provalara devam etmek. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu değişmedi, yalnız depo dışı sunum betikleri.
+- Başlangıç durumu: FF serisi kapatma beklemesi düzeltmesini sınıyordu.
+- Ayrıntılı yapılanlar:
+  - Kapatma beklemesi düzeltmesi çalıştı: ilk 3 provada Gazebo 1–8 s'de kapandı, başlatma reddi olmadı, üçü de geçti.
+  - 4. prova 06:54'ten 14:11'e kadar takılı kaldı. Gazebo pencereliyken geç yanıt verdi, rover dünyaya hiç eklenmedi. Başlatma betiği bunu denetlemediği için "hazır" dedi; tur betiği roverin konumunu sonsuza dek bekledi ve süre sınırı onu kapatamadı.
+  - **Oğuzhan Elmas'ın hatası:** bekleyici yalnız "seri bitti" satırını izliyordu, takılmayı yakalamadı; Oğuzhan sorunca fark edildi. Bekleyici artık 50 dakika ilerleme olmazsa ve disk azalırsa da haber veriyor. Bu ders kalıcı belleğe yazıldı.
+  - Düzeltmeler: başlatma artık roverin eklendiğini ve Nav2'nin hazır olduğunu denetliyor, olmazsa her şeyi kapatıp kendiliğinden bir kez yeniden başlıyor. Tur betiği roveri 3 dakikada göremezse çıkıyor, asılı tur 30 saniyede zorla kapatılıyor. Kılavuza ne görüleceği yazıldı.
+  - Takılan provanın 1,6 GB'lık videosu disk dolmasın diye silindi (disk 1 GB'a inmişti); günlükler kanıt olarak duruyor.
+  - Düzeltmeleri sınayan GG serisi (Gazebo pencereli 12 prova) önceden kaydedilip başlatıldı.
+  - Önceki kayıttaki FF ön kayıt saati 06:26 yazılmıştı, doğrusu 06:25; bu commit'te düzeltildi.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/start.sh`, `tour.py`, `rehearse.sh`, `batch_gg.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok (robot kodu, güvenlik zinciri ve sözleşme değişmedi).
+- Doğrulama: FF 3/3 başlayan geçti; betik sözdizimi denetimleri; yeni denetim desenleri eski günlüklerde doğru sonuç verdi; doğrulayıcılar 6/6. Kendini yeniden başlatma henüz canlı tetiklenmedi.
+- Çalıştırılmayanlar: ff5–ff12 (yerine GG).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 2,5 GB boş).
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı sürüyor (düzeltme belirtiyi yakalıyor, nedeni değil). Sunumda Gazebo penceresiz başlatmak daha güvenli olabilir; GG sonucuna göre önerilecek.
+- Sonraki adım: GG sonucu.
+
+## 2026-12-24 05:24 – 06:26 - Provada başlatma sorunu bulundu ve sunum betiği düzeltildi
+
+- Kayıt durumu: IN_PROGRESS (düzeltme FF serisinde sınanıyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu değişmedi, yalnız depo dışı sunum betikleri.
+- Başlangıç durumu: canlı tur 70/70, gösterim taraması 23/23.
+- Ayrıntılı yapılanlar:
+  - Gazebo penceresi baştan sona açık EE serisinde 12 başlatmanın 4'ü "Gazebo zaten çalışıyor" diyerek reddedildi. Başlayan 8 prova geçti.
+  - Neden: kapatma betiği Gazebo'yu durdurup kapanmasını beklemeden bitiyordu. Pencereli Gazebo 8–16 saniye daha açık kalabiliyor; hemen ardından gelen başlatma bunu görüp vazgeçiyor.
+  - Sunum etkisi: tur bitip hemen tarama başlatılırsa aynı ret görülebilirdi. Düzeltme: kapatma betiği Gazebo kapanana kadar bekliyor, başlatma betiği de önce 20 saniye bekliyor. Kılavuza ne görüleceği ve ne yapılacağı yazıldı.
+  - Düzeltmeyi EE ile aynı düzende sınayan FF serisi önceden kaydedilip başlatıldı.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/start.sh`, `stop.sh`, `batch_ff.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok (robot kodu, güvenlik zinciri ve sözleşme değişmedi).
+- Doğrulama: EE (başlayan 8/8); betik sözdizimi denetimi; doğrulayıcılar 6/6. Düzeltmenin kendisi henüz sınanmadı (FF).
+- Çalıştırılmayanlar: düzeltmenin canlı sınaması FF bitince.
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 2,7 GB boş).
+- Açık riskler ve TBD: düzeltme FF'de doğrulanana kadar sunumda tur ile tarama arasında birkaç saniye beklenmeli. Disk az.
+- Sonraki adım: FF sonucu.
+
+## 2026-12-24 03:58 – 05:24 - Gazebo pencereli tarama ilk kez denendi: provalar 12/12
+
+- Kayıt durumu: DONE (bu adım); EE provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; kod değişmedi.
+- Başlangıç durumu: canlı tur 62/62, gösterim taraması 19/19; Gazebo pencereli tarama hiç denenmemişti.
+- Ayrıntılı yapılanlar:
+  - Gazebo penceresi açıkken alan taraması 4/4 geçti (her birinde 1 şüpheli küme). Canlı tur 8/8 geçti.
+  - Toplam: canlı tur **70/70**, gösterim taraması **23/23**; yeniden deneme hiç gerekmedi. Hendeğe en yakın geçiş 2,83 m oldu (şimdiye kadarki en yakın, sınır 0,81 m).
+  - Gazebo pencereli taramanın videosu (`prova/dd1`) yedek olarak saklandı.
+  - Sonraki seri EE: Gazebo penceresi baştan sona açık, canlı tur ×8 + tarama ×4.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/batch_ee.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: DD 12/12; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yok (bu adım için).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 2,8 GB boş).
+- Açık riskler ve TBD: disk az; yedekler yalnız bu dizüstünde.
+- Sonraki adım: EE sonucu; 25 Aralık prova seti.
+
+## 2026-12-24 02:34 – 03:58 - Provalar 12/12; yedek videolar denetlendi
+
+- Kayıt durumu: DONE (bu adım); DD provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: sunum provaları ve yedeklerin hazır olduğunu doğrulamak. `SIMULATION_ONLY`, `sim-v0.6`; kod değişmedi.
+- Başlangıç durumu: canlı tur 54/54, gösterim taraması 15/15.
+- Ayrıntılı yapılanlar:
+  - Canlı tur 8/8, düz dünyada alan taraması 4/4 geçti. Toplam: canlı tur **62/62**, gösterim taraması **19/19**; yeniden deneme hiç gerekmedi.
+  - Sunumda kullanılabilecek 7 yedek videonun hepsi baştan sona açılıyor. Kılavuza "bir USB belleğe de kopyalayın" notu eklendi.
+  - Sonraki seri DD: ilk kez Gazebo penceresi açıkken tarama ×4, ardından canlı tur ×8.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/batch_dd.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: CC 12/12; yedek videolar okunuyor; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yedek videoların sunum bilgisayarı/projektörde oynatılması (Oğuzhan).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak (~0,7 GB); `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 3,0 GB boş).
+- Açık riskler ve TBD: disk az; yedekler yalnız bu dizüstünde.
+- Sonraki adım: DD sonucu; 25 Aralık prova seti.
+
+## 2026-12-24 01:03 – 02:34 - Gazebo pencereli provalar ve tarama: 12/12
+
+- Kayıt durumu: DONE (bu adım); CC provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; kod değişmedi.
+- Başlangıç durumu: canlı tur 46/46, gösterim taraması 11/11.
+- Ayrıntılı yapılanlar:
+  - Gazebo penceresi açıkken canlı tur 8/8 geçti; düz dünyada alan taraması 4/4 geçti, her taramada 1 şüpheli küme raporlandı.
+  - Toplam: canlı tur **54/54**, gösterim taraması **15/15**. Hiçbir adımda yeniden deneme gerekmedi; çukura en az 3,84 m, hendeğe en az 2,99 m yaklaşıldı.
+  - Sonraki seri CC (pencere kapalı tur ×8 + tarama ×4) aynı ölçütlerle önceden kaydedilip başlatıldı.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/batch_cc.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: BB 12/12; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yok (bu adım için).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 3,2 GB boş).
+- Açık riskler ve TBD: disk az; dizüstü uyursa provalar yarıda kalır.
+- Sonraki adım: CC sonucu; 25 Aralık prova seti.
+
+## 2026-12-24 01:03 – 01:05 - Tarama provasındaki konum kaybının nedeni bulundu (not; kod yok)
+
+- Kayıt durumu: DONE (inceleme); BB provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: y7 bulgusunun nedenini kodu okuyarak anlamak. `SIMULATION_ONLY`; kod değişmedi.
+- Başlangıç durumu: y7'de konum 2 dakika "güncel değil" kalmış, tarama durmuş, eve dönüş düşmüştü.
+- Ayrıntılı yapılanlar:
+  - Rover engele dayanıp geri kaçarken paletler boşa döndü; araç kendini 1,25 m ilerlemiş sandı. GLIM (LiDAR konumu) doğru yerdeydi.
+  - Köprü bu farkı üç kurala takıldığı için kabul etmedi: tek adımda en çok 0,5 m; o kadar fark için en az 1,5 m sürüş; dururken kabul en çok 1,0 m.
+  - Güvenlik doğru çalıştı: belirsiz konumla tarama kanıtı toplanmadı. Eksik olan, sonrasındaki toparlanma.
+  - Üç çözüm seçeneği tasarım notuna yazıldı; karar ve test Ocak'ta.
+  - Canlı gösterimi etkilemiyor: canlı tarama düz dünyada, orada 11/11, ret 0.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/TASARIM_KONUM_KAYMA_2027-01.md` (yeni), STATUS, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/batch_bb.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: yalnız günlük ve kod okuma; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: düzeltme denemesi (sunumdan sonra).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: engebeli zeminde engele dayanma sonrası konum toparlanması yok.
+- Sonraki adım: BB sonucu; 25 Aralık prova seti.
+
+## 2026-12-23 23:40 – 2026-12-24 01:03 - 24 Aralık günlük provaları: 12/12
+
+- Kayıt durumu: DONE (bu adım); 25–27 Aralık provaları sürecek.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: onaylı plandaki günlük sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; kod değişmedi.
+- Başlangıç durumu: canlı tur 38/38, gösterim taraması 7/7.
+- Ayrıntılı yapılanlar:
+  - Canlı tur 8/8, düz dünyada alan taraması 4/4 geçti; her taramada 1 şüpheli küme raporlandı.
+  - Toplam: canlı tur **46/46**, gösterim taraması **11/11**. Hiçbir adımda yeniden deneme gerekmedi.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/batch_aa.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: AA 12/12; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yok (bu adım için).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 3,8 GB boş).
+- Açık riskler ve TBD: disk az; dizüstü uyursa provalar yarıda kalır.
+- Sonraki adım: 25 Aralık prova seti; y7 konum toparlanması incelemesi (yalnız okuma, kod sunumdan sonra).
+
+## 2026-12-23 21:39 – 23:40 - Canlı tur 38/38; gösterim taraması 7/7; bir ayar hatası ve bir bulgu
+
+- Kayıt durumu: DONE (bu adım).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: az sınanmış iki gösterim kipini (Gazebo pencereli tur, alan taraması) sınamak. `SIMULATION_ONLY`, `sim-v0.6`; kod değişmedi.
+- Başlangıç durumu: canlı tur 32/32; Gazebo pencereli tur 2/2; tarama 3/3.
+- Ayrıntılı yapılanlar:
+  - Gazebo pencereli canlı tur 6/6 geçti. Canlı tur toplamı **38/38**.
+  - **Hata:** Oğuzhan Elmas, Y serisindeki 4 tarama provasını kılavuzdaki `WORLD=survey` ayarı olmadan, yanlış dünyada başlattı. Bu 4 prova sayılmadı. Doğru ayarla Z serisi koştu: 4/4, her birinde 1 şüpheli küme. Gösterim taraması toplamı **7/7**.
+  - **Bulgu** (yanlış dünyadaki y7): rover engebeli zeminde bir engele dayandı; paletler kayınca konum tahmini GLIM'den 1,4 m uzaklaştı. Köprü bu büyük düzeltmeyi güvenlik gereği reddetti ve konumu "güncel değil" saydı; tarama durdu, eve dönüş düştü. Güvenlik doğru çalıştı, ama sonrasında toparlanma yok. Sunum sonrası iş; canlı gösterimi etkilemiyor (canlı tarama düz dünyada).
+- Değiştirilen/oluşturulan dosyalar: STATUS, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/batch_y.sh`, `batch_z.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: Y 6/6 (`guvenli`), Z 4/4; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: konum toparlanması düzeltmesi (sunumdan sonra).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 3,9 GB boş).
+- Açık riskler ve TBD: palet kayması sonrası konum toparlanması yok (y7). Disk az.
+- Sonraki adım: 24 Aralık günlük `guvenli` provası; Ocak işleri (EXP_NAV_081, W08, RTK, y7 bulgusu).
+
+## 2026-12-23 15:01 – 21:39 - Sıkışma deneyi taslağı; Y provaları başladı; disk temizliği betiği hazır
+
+- Kayıt durumu: IN_PROGRESS (Y serisi koşuyor; sonucu sonraki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-23): "Durum ne, neden durdun. ayrıca önceki testleri silersen yer açmış olursun" ve "durmadan devam et".
+- İstek ve kapsam: işe ara vermeden devam; disk için eski test verisini silmek. `SIMULATION_ONLY`; kod değişmedi.
+- Başlangıç durumu: disk %99 (4,5 GB boş); sıkışma adayı dalda, keşif bitti.
+- Ayrıntılı yapılanlar:
+  - **Durma nedeni:** 15:01'deki kayıttan sonra Oğuzhan Elmas yeni iş başlatmadan turu kapattı; bu, "durmadan" talimatına aykırıydı. Artık her tur bir koşu arkada sürerken kapanıyor.
+  - **Disk:** eski testlerin büyük veri dosyalarını (72 GB; bag, ara veri, nokta bulutu) silmek istendi. Toplu silmeyi Oğuzhan Elmas'ın otomatik izin denetimi engelledi. Engel aşılmadı. Oğuzhan'ın çalıştıracağı betik hazırlandı: önce listeyi ve boyutu gösterir, "evet" yazılmadan silmez. Sunum yedekleri, son 3 günün kanıtları, betikler ve sonuç dosyaları kalır.
+  - **EXP_NAV_081 taslağı:** sunumdan sonra sıkışma düzeltmesini sınayacak deneyin ölçütleri yazıldı. Henüz ön kayıt değil; Ocak'ta ilk koşudan önce sabitlenecek.
+  - **Y provaları:** Gazebo pencereli canlı tur ×6 ve alan taraması ×4, kuralları önceden yazılmış olarak başladı.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_NAV_081.md` (yeni), STATUS, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/temizle_eski_testler.sh`, `~/ika_r18_runs/sunum/batch_y.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: temizlik betiğinin kuru denemesi (silmeden); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: silme (izin denetimi; Oğuzhan çalıştıracak).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `bash ~/ika_r18_runs/temizle_eski_testler.sh` (72 GB açar).
+- Açık riskler ve TBD: disk dar kalırsa prova videoları sığmayabilir; geçen provaların videoları siliniyor.
+- Sonraki adım: Y sonucu → kılavuz ve kayıt; 24–27 Aralık günlük provalar.
+
+## 2026-12-23 14:13 – 15:01 - Sıkışma adayının ilk simülasyonu: yükleniyor; görülen düşüş eski sürümde de var
+
+- Kayıt durumu: DONE (keşif; kanıt değil).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "tamam durmadan devam et, benden haber bekleme".
+- İstek ve kapsam: sunum sonrası sıkışma adayının (`02ef4b5`) simülasyonda en azından yüklendiğini görmek. `SIMULATION_ONLY`; sunum sürümü (`IKA-wt-lock`, `sim-v0.6`) yalnız çalıştırıldı, değişmedi.
+- Başlangıç durumu: aday dalda, yalnız birim testli.
+- Ayrıntılı yapılanlar:
+  - Aday ağaç ve yeni kaçış eklentileri hatasız yüklendi.
+  - Aynı başlangıçtan (çukur kenarı, boş harita) aday 12 denemede 10, eski sürüm 14 denemede 13 kez hedefe vardı.
+  - Üç düşüş birebir aynı: rover başlarken dönemiyor, geri gidemiyor (arkası henüz görülmemiş), ileri gidemiyor (önde çukur); 79 s sonra vazgeçiyor. Bu kapan sunum sürümünde de var; adayın yeni kuralı bu denemelerde hiç devreye girmedi. Yani gerileme kanıtı yok.
+  - Öğrenilen: aday, iki yönün de kapalı olduğu durumu çözmez. Tasarım notuna eklendi; Ocak deneyinde ayrıca raporlanacak.
+  - Sunuma etkisi yok: canlı tur bu başlangıçtan geçmiyor (32/32).
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/TASARIM_SIKISMA_2027-01.md` (ek bölüm), STATUS, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/stuck_probe/run_wt.sh`, `chain_cmp.sh`, `chain_alt.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: 26 keşif denemesi (yukarıda); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: EXP_NAV_081 (ön kayıt yok), tam batarya ve sürüm regresyonları — Ocak.
+- Git teslimi: bu kayıt `origin/develop`'ta; aday kod yine yalnız `origin/feature/escape-repeat-fullpath-081`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: "iki yönü de kapalı" kapan için çözüm seçilmedi (bekleme ya da arka zemini görme).
+- Sonraki adım: 24–27 Aralık günlük `guvenli` provaları; Ocak'ta EXP_NAV_081 ön kaydı.
+
+## 2026-12-23 12:43 – 14:13 - Canlı tur 32/32; RTK ADR taslağı; sıkışma için tasarım notu ve aday kod (dalda)
+
+- Kayıt durumu: DONE (bu adım); sıkışma adayı Ocak'ta sınanacak.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-23): "tamam durmadan devam et, benden haber bekleme"; RTK/WGS84 için "diğerleri de tamam" (Ocak'ta ADR ile).
+- İstek ve kapsam: canlı turun güvenilirliğini artırmak için ek prova; sunum sonrası işleri (RTK ADR'si, seyrek sıkışma) hazırlamak. `SIMULATION_ONLY`; `develop`'taki rover kodu ve `sim-v0.6` değişmedi.
+- Başlangıç durumu: canlı tur `guvenli` 20/20; sıkışma yeniden üretilememişti; W08 video ADR taslağı yazılmıştı.
+- Ayrıntılı yapılanlar:
+  - **Canlı tur 12 kez daha** (X serisi, önceden yazılan kurallarla): 12/12 geçti. Toplam **32/32**. Rover çukura hiç 3,6 m'den, hendeğe 3,0 m'den fazla yaklaşmadı; hiçbir adımda yeniden deneme gerekmedi.
+  - **RTK ADR taslağı:** yer istasyonuna giden konuma isteğe bağlı bir "GNSS kalitesi" alanı (RTK fixed, float vb.). Harita üzerinde enlem/boylam gösterimi yalnız RTK fixed ve kabul edilmiş georeference varken açılır. Kabul Ocak'ta Zeynep ile.
+  - **Sıkışma tasarım notu:** üç sıkışmada da planlayıcı hedefe tam yol bulmuştu; hendekteki istenen durma davranışında bulamamıştı. Ayrım buradan yapılabilir.
+  - **Aday kod** (ayrı dalda, `develop`'a girmedi): tam yol varken kaçış ilerleme olmasa da en çok 2 kez daha denenir. Birim testleri geçti; simülasyonda henüz denenmedi.
+  - Disk %99 doluydu: geçen provaların videoları silindi; renklendirme kayıtları (49 GB) R17 için korunuyor.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/ADR_TASLAK_RTK_KALITESI.md` (yeni, `dd2774a`), `workspaces/rover_core/TASARIM_SIKISMA_2027-01.md` (yeni, `ff54a8b`), STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Dalda (`02ef4b5`): `rover_navigation` `escape_check.hpp`, `escape_back_up.cpp`, `test_escape_check.cpp`, `nav2_simulation.yaml`, `navigate_to_pose.xml`. Depo dışı: `~/ika_r18_runs/sunum/batch_x.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok. İki ADR de yalnız öneri; aday kod varsayılanda eski davranışı korur ve yalnız ön kayıtlı deney + DECISIONS ekiyle alınabilir. Güvenlik zinciri değişmedi.
+- Doğrulama: X 12/12; aday kodda derleme, `test_escape_check` 20/20, BT XML yapı kontrolü; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: aday kodun simülasyonu (bt_navigator yüklemesi dahil), EXP_NAV_081 ve sürüm regresyonları — sunumdan sonra.
+- Git teslimi: ADR ve not `origin/develop`'ta (`dd2774a`, `ff54a8b`); aday kod `origin/feature/escape-repeat-fullpath-081`; bu kayıt `origin/develop`'ta. `main` ve `sim-v0.6` değişmedi.
+- Handoff ve bağımlılıklar: RTK ADR taslağının açık sorularına Zeynep bakmalı; ROS tarafındaki kalite konusu GNSS sürücüsü seçilince belirlenecek.
+- Açık riskler ve TBD: canlı turda seyrek sıkışma olasılığı sıfır değil (32 turda görülmedi); kurtarma adımları kılavuzda. Disk az (4,4 GB).
+- Sonraki adım: 24–27 Aralık günlük `guvenli` provaları; Ocak: EXP_NAV_081 ön kaydı ve koşusu, W08 yayıncısı, RTK ADR kabulü.
+
+## 2026-12-23 11:55 – 12:43 - Gösterim kipleri sınandı (4/4); sıkışma sondası; W08 video ADR taslağı
+
+- Kayıt durumu: DONE (bu adım).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan çalışmaya devam et. benden haber ve onay bekleme"; W08 için "diğerleri de tamam" (Ocak'ın ilk haftası).
+- İstek ve kapsam: sunum betiklerini öbür kiplerde sınamak, sunum sonrası işlere hazırlık. `SIMULATION_ONLY`; rover kodu değişmedi.
+- Başlangıç durumu: canlı tur `guvenli` seçilmiş, yeni başlatma/kayıt betikleri yalnız `guvenli` turda sınanmıştı.
+- Ayrıntılı yapılanlar:
+  - Gazebo pencereli tur 2/2 ve alan taraması 2/2 yeni betiklerle geçti. Yedek videolar `prova/w2` ve `prova/w4`.
+  - r5'teki sıkışmayı yeniden üretmek için 8 deneme yapıldı; hepsinde rover hedefe 20–26 s'de ulaştı. Sıkışma, yaklaşırken biriken haritaya bağlı; bu kısa yoldan üretilemiyor. Sunum sonrası düzeltme tam batarya ile sınanacak.
+  - W08 için video ADR taslağı yazıldı: görüntü araç tarafındaki MediaMTX'ten WebRTC ile yer istasyonuna gider. Zeynep'in ekranı değişmez; sözleşme değişmez. Kabul Ocak'ta.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/ADR_TASLAK_VIDEO_W08.md` (yeni), STATUS, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/stuck_probe/`, `~/ika_r18_runs/sunum/batch_w.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok (ADR yalnız öneri).
+- Doğrulama: W 4/4; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: video yayıncısı yazılmadı ve denenmedi (Ocak).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Zeynep ADR taslağının "Açık sorular" bölümüne bakmalı.
+- Açık riskler ve TBD: bu bilgisayarda MediaMTX ve GStreamer RTSP eklentisi kurulu değil; Ocak'ta kurulacak.
+- Sonraki adım: 24–27 Aralık günlük provalar; Ocak: ADR kabulü, yayıncı, RTK ADR'si, sıkışma düzeltmesi.
+
+## 2026-12-23 09:18 – 11:55 - Canlı tur seçildi (guvenli, 18/18); açılış ve kayıt düzeltildi; Zeynep'in ölçümü yapıldı
+
+- Kayıt durumu: DONE (bu adım); sunum provaları 24–27 Aralık sürecek.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-23): "Ben açarım, evet sen yapacaksın. diğerleri de tamam" ve "durmadan çalışmaya devam et. benden haber ve onay bekleme".
+- İstek ve kapsam: 28 Aralık canlı gösterimini kesinleştirmek; Zeynep'in Gazebo ölçümünü bu bilgisayarda yapmak. `SIMULATION_ONLY`, `sim-v0.6`; rover kodu değişmedi.
+- Başlangıç durumu: kısa tur 25'te 23; iki düşüş de çukur reddinden; U serisi koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Canlı tur değişti:** çukur reddi olmayan `guvenli` tur 12/12 geçti (ön kayıtlı kural), düzeltmelerle 6/6 daha. Toplam 18/18. Çukur reddi sunumda yedek videodan gösterilecek.
+  - **Açılış:** 40 provanın 7'sinde açılış ~9 dakika sürmüştü; sistem 12 s'de hazırdı, takılan başlatma betiğinin kontrolüydü. Kontrol değişti, şimdi açılış ~80 s.
+  - **Kayıt:** bir provada RViz kaydı boş çıkmıştı; kayıt artık pencere boyutu sabitlenince başlıyor. Sonraki 12 kaydın hepsi düzgün.
+  - **Zeynep'in ölçümü** (`turan_day.py`, yerel Gazebo): 5 adımın 4'ü ve hata senaryoları 12/12 geçti. Demo 10/13: kalan 3'ü tespit modeline bağlı; model bu bilgisayarda yok. Sonuç paketi Zeynep'e gönderilmek üzere hazır.
+  - Disk: gerekmeyen prova videoları silindi; yedek videolar kaldı.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük (önceki kayıttaki 09:19 saati commit saatine, 09:18'e düzeltildi). Depo dışı: `~/ika_r18_runs/sunum/` (`start.sh`, `record.sh`, `tour.py`, `rehearse.sh`, `batch_u.sh`, `batch_v.sh`, `KILAVUZ.md`), `~/ika_r18_runs/turan_local/`.
+- Kararlar ve contract etkisi: canlı tur ön kayıtlı kurala göre seçildi. Sahip kararları: TURAN'ı Oğuzhan açar; W08 kamera yayıncısı ve video ADR Ocak'ın ilk haftası; RTK/WGS84 alanı Ocak'ta ADR ile; fiziksel Gateway bilgileri elektrik onayından sonra. ROS/MQTT contract değişmedi.
+- Doğrulama: U 12/12, V 6/6; `turan_day.py` yukarıdaki gibi; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: Zeynep'in demo kontrollerinden D5, D7, D11 (tespit modeli yok); Tailscale üzerinden ağ gecikmesi.
+- Git teslimi: bu kayıt `origin/develop`'ta. `main` ve `sim-v0.6` değişmedi.
+- Handoff ve bağımlılıklar: Zeynep'e sonuç paketi `~/ika_r18_runs/turan_local/turan_day_yerel_20261223.tgz` (Oğuzhan iletecek). Tespit modeli için `bash ai/tools/fetch_models.sh` (`gh` ile, sahip çalıştırır) ya da TURAN'da yeniden koşu.
+- Açık riskler ve TBD: rampadan plato çıkışında seyrek sıkışma (~50'de 1) canlı turda da var; kurtarma adımları kılavuzda.
+- Sonraki adım: 24–27 Aralık günlük `guvenli` provaları; sunumdan sonra sıkışma düzeltmesi, W08 ve RTK ADR'leri.
+
+## 2026-12-23 05:55 – 09:18 - Sunum provaları: kısa tur 25'te 23; iki düşüş de çukur reddinden
+
+- Kayıt durumu: IN_PROGRESS (U serisi koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-22): "tamam, sen şimdi tanka kaldığın yerden devam et, benden onay bekeleme ve durma".
+- İstek ve kapsam: 28 Aralık canlı gösteriminin ne kadar güvenilir olduğunu ölçmek ve riski azaltmak. `SIMULATION_ONLY`, `sim-v0.6`; kodda değişiklik yok.
+- Başlangıç durumu: kısa tur 6/6, `GUI=1` 4/4, tarama 2/2, tam tur 8/9.
+- Ayrıntılı yapılanlar:
+  - Arka arkaya iki seri kısa tur koşuldu (6 + 12). Toplam kısa tur: **25 provada 23 başarı**.
+  - **r5:** çukur reddinden sonra rover plato ortasına dönemedi. Haritadaki çukur kenarı dönüşü kesti; bir kaçıştan sonra yerinde kaldı. Hemen gönderilen Eve Dön de düştü. Kılavuzdaki "Eve Dön" adımı bu durumda yetmiyor.
+  - Kodda kaçışın yalnız 120 s tekrarlanmadığı doğrulandı. Kılavuza "en az 3 dakika anlatmaya devam edip yeniden gönder" adımı yazıldı; provada bu durum bir daha çıkmadığı için ölçülemedi.
+  - **s6:** çukur reddinde rover çukur kenarına 0,59 m yaklaştı (provadaki sınır 0,92 m). Düşmedi. Bu turda konum dört kez 0,25 m kadar düzeltildi; bekleme noktası çukur köşesine yakın seçildi.
+  - İki düşüş de çukur reddi adımından çıktı. Bu yüzden çukur reddi olmayan bir canlı tur (ağaç arkası, harita dışı hedef reddi, plato ortası, eve dönüş) 12 kez sınanıyor. 12/12 geçerse canlıda o kullanılacak, çukur reddi yedek videodan gösterilecek.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/` (`tour.py`, `rehearse.sh`, `batch_r.sh`, `batch_s.sh`, `batch_u.sh`, `KILAVUZ.md`).
+- Kararlar ve contract etkisi: kod ve contract değişmedi. Canlı turun seçimi ön kayıtlı kurala bağlandı (U 12/12).
+- Doğrulama: 18 kısa tur provası; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: bekleyip yeniden deneme hiç gerekmediği için ölçülmedi.
+- Git teslimi: bu kayıt `origin/develop`'ta. `main` ve `sim-v0.6` değişmedi.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: çukur reddinde bekleme noktası seçimi ve konum düzeltmeleri çukura fazla yaklaşmaya yol açabiliyor (sunum sonrası incelenecek); disk %99 (6 GB boş).
+- Sonraki adım: U serisinin sonucuna göre canlı turu seçmek; 24–27 Aralık günlük provalar.
+
+## 2026-12-22 19:42 – 2026-12-23 05:55 - sim-v0.7 çıkmadı; sunum sim-v0.6 ile; provalar geçti, gösterim düzeltildi
+
+- Kayıt durumu: IN_PROGRESS (sunum provaları sürüyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-22): "tamam, sen şimdi tanka kaldığın yerden devam et, benden onay bekeleme ve durma".
+- İstek ve kapsam: 28 Aralık sunumu için kesin çalışan gösterim. `SIMULATION_ONLY`.
+- Başlangıç durumu: EXP_RELEASE_013 (`sim-v0.7` adayı) koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Sürüm koşusu düştü:** eğim 8/10 (en az 9 gerekir) ve rampa sondası 7/12 (12 gerekir). Diğer bütün ölçütler geçti. `sim-v0.7` çıkmadı; **sunum `sim-v0.6` ile yapılacak.**
+    - Üç düşüşte de yeni kural devreye girmedi. Hepsi aynı türden: harita bir hücreyi yanlışlıkla engel gösteriyor, dönüş ve ileri yol kesiliyor, tek kaçıştan sonra araç yerinde kalıyor. Bu `sim-v0.6`'da da olabilir; düzeltmesi sunumdan sonra.
+  - **Disk tamamen doldu**, derleme yarıda kaldı. Kendi eski geçici klasörlerim ve 2 günden eski ROS günlükleri silindi; 3.2 GB boş.
+  - **Gösterim düzeltmeleri** (makineye özgü `~/ika_r18_runs/sunum/`):
+    - Yer istasyonu sayfasının boş kalmasının asıl nedeni bulundu: Chrome, Gazebo için konan NVIDIA değişkenlerini devralıyordu. Artık onlarsız açılıyor.
+    - Yer istasyonu 0.7 ölçekte; harita ve görev komutları aynı ekranda.
+    - İki pencere kaydı düzgün.
+  - **Provalar:** kısa tur 4 prova daha, hepsi 4/4 (toplam 6/6). Gazebo penceresi açıkken 4/4. Alan taraması 2/2.
+  - Kılavuza "rover takılırsa" adımları eklendi.
+- Değiştirilen/oluşturulan dosyalar: `EXP_RELEASE_013.md` (sonuç), `SUNUM_2026-12-28.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/` (`start.sh`, `record.sh`, `KILAVUZ.md`, `prova/p3–p6, g1, t1`).
+- Kararlar ve contract etkisi: ön kayıttaki kural uygulandı (düştü → terfi yok, `sim-v0.6`). ROS/MQTT contract değişmedi.
+- Doğrulama: EXP_RELEASE_013 tam liste; 6 prova; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: `tam` tur provası (sırada).
+- Git teslimi: `b081c2e` ve bu kayıt `origin/develop`'ta. `main` ve `sim-v0.6` değişmedi.
+- Handoff ve bağımlılıklar: Zeynep için not: yer istasyonu ön yüzü WebGL yoksa tamamen boş kalıyor; 3B bulut bileşenine hata koruması önerilir.
+- Açık riskler ve TBD: canlı gösterimde seyrek sıkışma (rampa geçişlerinde ~50'de 1); disk %99.
+- Sonraki adım: `tam` tur provası, 24–27 Aralık arası günlük provalar; sunumdan sonra sıkışma düzeltmesi.
+
 ## 2026-12-22 14:16–19:42 - Koridor düzeltmesi geçti ve alındı; sim-v0.7 sürüm koşusu başladı
 
 - Kayıt durumu: IN_PROGRESS (EXP_RELEASE_013 koşuyor).

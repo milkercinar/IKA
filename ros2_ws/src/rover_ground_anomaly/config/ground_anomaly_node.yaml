@@ -1,0 +1,16 @@
+# Parameters for scripts/ground_anomaly_node.py (Hat B, MVP B4).
+# Topic names, frames and QoS come from compatibility/topic_contract.yaml and qos_profiles.yaml.
+# Baseline parameter rationale is documented in ai/experiments/EXP_GROUND_001/README.md.
+perception_ground_anomaly:
+  ros__parameters:
+    signal_threshold: 0.28
+    min_signal_quality: 0.50
+    eps_m: 0.45
+    min_samples: 4
+    min_uncertainty_m: 0.20
+    merge_radius_m: 0.55
+    tf_wait_timeout_s: 0.5
+    max_pending_readings: 200
+    drain_period_s: 0.02
+    evidence_source: "ai_ground_clustering_v0.1"
+    anomaly_id_prefix: "anom"

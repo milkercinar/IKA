@@ -1,6 +1,397 @@
 # Worklog - Rover Core
 
-## 2026-12-22 14:16–19:42 - EXP_NAV_080 geçti; develop 280f7fd; EXP_RELEASE_013 başladı
+## 2026-12-27 16:37 - Kısayol: tek simge `TURAN`
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Kapat simgesi ve `kapat.sh` silindi (Oğuzhan kendisi kapatıyor); Başlat simgesinin adı `TURAN`; `ac.sh` mesajları buna göre; kılavuz notu güncellendi. `desktop-file-validate` temiz, güvenilir işareti duruyor.
+
+## 2026-12-27 15:14 – 16:28 - Masaüstü kısayolu: sistemi tek tıkla aç/kapat
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `~/ika_r18_runs/sunum/kisayol/`: `ac.sh`, `kapat.sh`, iki `.desktop`, iki simge; masaüstüne ve `~/.local/share/applications`'a kuruldu, `metadata::trusted` verildi (VS Code snap ortamında gio desteklemiyor; temiz `env -i` ile verildi).
+- Canlı tur simgesi Oğuzhan'ın "hareket koyma" sözüyle kaldırıldı; sınama turu durduruldu.
+- Temiz tr_TR ortamında Kapat → Başlat 2/2, READY ~80 s; pencereler öne geliyor. Kılavuz 1. adıma not (yedek `KILAVUZ.md.bak_kisayol`).
+
+## 2026-12-27 11:43 – 15:14 - Yer istasyonu TURAN logosu ve tema; testler durdu (AH 7/7)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- AH (ön kayıt 11:43): ah1–ah7 FINAL PASS, `gs [OK]`; 15:02 `DUR` (Oğuzhan testleri durdurdu), ah7 15:07:16'da bitti, "yielded to owner before ah8". Turlar 14 tur / 56 adım: çukur ≥ 3,79 m, hendek ≥ 3,07 m, en uzun adım 196,3 s, düşüş ≤ 0,06 m, tur 306–373 s; ah*/sim.log "Failed to make progress" 0; `stop.sh` 19/19 1 s. Taramalar 7/7 (233,3–311,8 s), şüpheli bölge (aday) 1.
+- Yer istasyonu: yeni `src/theme.ts` (tema okuma/uygulama, logo yolları, 3B renkleri), `src/theme.css` (styles.css'ten sonra; koyu ve açık değişkenler, mavi vurgu yerine siyah/beyaz; `--rover` mavisi korunur), `src/theme.test.ts` (6 test), `public/brand/` (kurt ve yazı, beyaz/siyah, 160/64 px yükseklik; favicon). `TopBar.tsx`: logo görselleri + güneş/ay düğmesi; `main.tsx`: tema ilk boyamadan önce; `CloudView.tsx`: 3B zemin/ızgara temadan, değişince yenilenir; `index.html`: favicon. Başlık "IKA Ground Station" değişmedi (`start.sh` pencereyi bu adla buluyor).
+- Logolar: alfa kanallı, kurt satır 146–932, yazı 950–1120 (arada 17 boş satır); kesip ölçeklendi.
+- Git: `feature/gs-turan-brand-theme` → `develop` `0a0d8278`; `demo/sunum-2026-12-28` (`1d943ed8`) `origin`'e itildi; `IKA-wt-lock` bu dalda. `start.sh` artık `commit 1d943ed8 (no tag)` yazıyor.
+- Kılavuz: tema/sürüm maddesi, eski görünüme dönüş komutu, ah satırı, 381/381, 220/220 (yedek `KILAVUZ.md.bak_theme`).
+
+## 2026-12-27 07:51 – 11:43 - AG 8/8; AH ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ag.sh` (ön kayıt 07:51): ag1–ag8 FINAL PASS, `gs [OK kayit_gs 7112–7896k]`, bitiş 11:42:28; `DUR` oluşmadı. 16 başlatmada "ground station page up", yeniden başlatma 0; `stop.sh` 24/24 "gazebo gone after 1 s". Turlar 64/64 adım: çukur ≥ 3,77 m, hendek ≥ 2,99 m, en uzun adım 135,6 s, düşüş ≤ 0,06 m, tur 299–324 s; ag*/sim.log'larda "Failed to make progress" 0. Taramalar 8/8 (239,1–272,6 s), şüpheli bölge (aday) 1.
+- `sunum/batch_ah.sh` (ön kayıt 11:43) başladı: AG ile aynı. Bekleyici aynı koşullarla.
+- Kılavuz: ag satırı, 367/367, 213/213 (yedek `KILAVUZ.md.bak_ag`).
+
+## 2026-12-27 04:00 – 07:51 - AF 8/8; AG ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_af.sh` (ön kayıt 03:59): af1–af8 FINAL PASS, `gs [OK kayit_gs 6996–8588k]`, bitiş 07:50:37; `DUR` oluşmadı. 16 başlatmada "ground station page up", yeniden başlatma 0; `stop.sh` 24/24 "gazebo gone after 1 s". Turlar 64/64 adım: çukur ≥ 3,74 m, hendek ≥ 3,03 m, en uzun adım 139,7 s, düşüş ≤ 0,07 m, tur 304–322 s; af*/sim.log'larda "Failed to make progress" 0. Taramalar 8/8 (236,1–302,4 s), şüpheli bölge (aday) 1.
+- `sunum/batch_ag.sh` (ön kayıt 07:51) başladı: AF ile aynı. Bekleyici aynı koşullarla.
+- Kılavuz: af satırı, 351/351, 205/205 (yedek `KILAVUZ.md.bak_af`).
+
+## 2026-12-27 00:07 – 04:00 - AE 8/8; AF ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ae.sh` (ön kayıt 00:06): ae1–ae8 FINAL PASS, `gs [OK kayit_gs 7068–8664k]`, bitiş 03:58:48; `DUR` oluşmadı. 16 başlatmada "ground station page up", yeniden başlatma 0; `stop.sh` 24/24 "gazebo gone after 1 s". Turlar 64/64 adım: çukur ≥ 3,80 m, hendek ≥ 2,96 m, en uzun adım 135,4 s, düşüş ≤ 0,06 m, tur 299–324 s; ae*/sim.log'larda "Failed to make progress" 0. Taramalar 8/8 (239,0–305,6 s), şüpheli bölge (aday) 1.
+- `sunum/batch_af.sh` (ön kayıt 03:59) başladı: AE ile aynı. Bekleyici aynı koşullarla.
+- Kılavuz: ae satırı, 335/335, 197/197 (yedek `KILAVUZ.md.bak_ae`).
+
+## 2026-12-26 20:14 – 2026-12-27 00:07 - AD 8/8; AE ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ad.sh` (ön kayıt 2026-12-26 20:14): ad1–ad8 FINAL PASS, `gs [OK kayit_gs 7228–8516k]`, bitiş 00:06:29; `DUR` oluşmadı. 16 başlatmada "ground station page up", yeniden başlatma 0; `stop.sh` 24/24 "gazebo gone after 1 s". Turlar 64/64 adım: çukur ≥ 3,91 m, hendek ≥ 2,91 m, en uzun adım 141,5 s, düşüş ≤ 0,06 m, tur 303–323 s; ad*/sim.log'larda "Failed to make progress" 0. Taramalar 8/8 (247,9–293,3 s), şüpheli bölge (aday) 1.
+- `sunum/batch_ae.sh` (ön kayıt 2026-12-27 00:06) başladı: AD ile aynı. Bekleyici aynı koşullarla.
+- Kılavuz: ad satırı, 319/319, 189/189 (yedek `KILAVUZ.md.bak_ad`).
+
+## 2026-12-26 16:21 – 20:14 - AC 8/8; AD ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ac.sh` (ön kayıt 16:21): ac1–ac8 FINAL PASS, `gs [OK kayit_gs 6972–8644k]`, bitiş 20:12:46; `DUR` oluşmadı. 16 başlatmada "ground station page up", yeniden başlatma 0; `stop.sh` 24/24 "gazebo gone after 1 s". Turlar 64/64 adım: çukur ≥ 3,80 m, hendek ≥ 3,09 m, düşüş ≤ 0,06 m, tur 301–358 s; en uzun adım ac3 `tur` B7 181,9 s, ac*/sim.log'larda "Failed to make progress" 0. Taramalar 8/8 (235,7–305,2 s), şüpheli bölge (aday) 1.
+- `sunum/batch_ad.sh` (ön kayıt 20:14) başladı: AC ile aynı. Bekleyici aynı koşullarla.
+- Kılavuz: ac satırı, 303/303, 181/181 (yedek `KILAVUZ.md.bak_ac`).
+
+## 2026-12-26 12:29 – 16:21 - AB 8/8 (ab3 plato 242 s); teslim paketi; AC ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ab.sh` (ön kayıt 12:28): ab1–ab8 FINAL PASS, `gs [OK kayit_gs 6892–8076k]`, bitiş 16:19:54; `DUR` oluşmadı. 16 başlatmada "ground station page up", yeniden başlatma 0; `stop.sh` 24/24 "gazebo gone after 1 s". Turlar 64/64 adım: çukur ≥ 3,86 m, hendek ≥ 3,09 m, düşüş ≤ 0,06 m. ab3 `tur` B7 242,3 s (13:39:55–13:43:58): `sim.log`'da +96 s "Failed to make progress" ×2, local/global costmap temizliği, sonra hedef (son uzaklık 0,38 m); aynı aralıkta "Control loop missed its desired rate" ×54 ve `lio_map_bridge` düzeltme uyarıları. Diğer 15 tur 301–331 s. Taramalar 8/8 (232,7–278,0 s), şüpheli bölge (aday) 1.
+- Teslim paketi: `TESLIM_USB/1_ilker_sekiller` (11 PNG + zip), `2_yedek_videolar` (v6, p6, w4, t1, w2, g1, dd1, f1; RViz + yer istasyonu, açıklayıcı adlar), `OKU.txt`; `~/Desktop/sunum.zip` 783 MB.
+- `sunum/batch_ac.sh` (ön kayıt 16:21) başladı: AB ile aynı. Bekleyici aynı koşullarla.
+- Kılavuz: ab satırı, 287/287, 173/173, "Kendi kendine toparlarsa" maddesi (yedek `KILAVUZ.md.bak_ab`).
+
+## 2026-12-26 08:37 – 12:29 - ZZ 8/8; AB ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_zz.sh` (ön kayıt 08:36): zz1–zz8 FINAL PASS, `gs [OK kayit_gs 7052–8948k]`, bitiş 12:27:37; `DUR` oluşmadı. 16 başlatmanın hepsinde "ground station page up", yeniden başlatma 0; `stop.sh` 24/24 "gazebo gone after 1 s". Turlar 16 tur / 64 adım geçti: çukur ≥ 3,88 m, hendek ≥ 2,94 m, en uzun adım 141,3 s, düşüş ≤ 0,06 m, tur 299–331 s. Taramalar 8/8 (238,7–320,3 s; zz1 320,3 s, önceki 61 taramanın en uzunu 316,5 s), şüpheli bölge (aday) 1.
+- `sunum/batch_ab.sh` (ön kayıt 12:28) başladı: ZZ ile aynı (8 × `rehearse_final.sh` IDLE=600, penceresiz, `DUR` ile yol verme). Bekleyici aynı koşullarla.
+- Kılavuz: zz satırı, 271/271, 165/165 (yedek `KILAVUZ.md.bak_zz`).
+
+## 2026-12-26 04:45 – 08:37 - YY 8/8; ZZ ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_yy.sh` (ön kayıt 04:45): yy1–yy8 FINAL PASS, `gs [OK kayit_gs 6824–7928k]`, bitiş 08:34:50. 16 başlatmanın hepsinde "ground station page up", yeniden başlatma 0; `stop.sh` 24/24 "gazebo gone after 1 s". Turlar 16 tur / 64 adım geçti: çukur ≥ 3,79 m, hendek ≥ 2,86 m, en uzun adım 139,2 s, düşüş ≤ 0,06 m, tur 299–329 s. Taramalar 8/8 (232,6–275,0 s), şüpheli bölge (aday) 1.
+- `sunum/batch_zz.sh` (ön kayıt 08:36) başladı: 8 × `rehearse_final.sh` IDLE=600, penceresiz; her provadan önce `sunum/DUR` varsa durur ("yielded to owner"), prova sırasında `DUR` oluştuysa o prova "owner interruption" sayılır. Bekleyici aynı koşullarla.
+- Kılavuz: yy satırı, 255/255, 157/157, "Kendi provanızdan önce" maddesi (yedek `KILAVUZ.md.bak_yy`).
+
+## 2026-12-26 00:50 – 04:45 - XX 8/8; YY ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_xx.sh` (ön kayıt 00:49): xx1–xx8 FINAL PASS, `gs [OK kayit_gs 6912–8196k]`, bitiş 04:43:28. 16 başlatmanın hepsinde "ground station page up", yeniden başlatma 0. Turlar 16 tur / 64 adım geçti: çukur ≥ 3,84 m, hendek ≥ 2,96 m, en uzun adım 147,3 s, düşüş ≤ 0,06 m. Pencereli (xx1–xx2) tur 334–350 s, penceresiz 303–321 s. `stop.sh`: penceresiz 1 s, xx1/xx2 9 ve 11 s (RR/GG pencereli 3–10 s ile uyumlu). Taramalar 8/8 (235,5–284,0 s), şüpheli bölge (aday) 1.
+- Bekleyici hatası: `nohup setsid … &` sonrası `pgrep` ara süreci (2258883) verdi; bekleyici 00:51'de "batch process gone" ile bitti. `ps` ile seri 2258886 olarak koşuyordu, xx1 READY 00:51:08; bekleyici doğru PID ile yeniden kuruldu. YY'de `pgrep -fx` ile doğru PID alındı.
+- `sunum/batch_yy.sh` (ön kayıt 04:45) başladı: 8 × `rehearse_final.sh` IDLE=600, penceresiz. Bekleyici aynı koşullarla.
+- Kılavuz: xx satırı, 239/239, 149/149, pencereli başlatma 56'da 3 (yedek `KILAVUZ.md.bak_xx`).
+
+## 2026-12-25 20:58 – 2026-12-26 00:50 - WW 8/8; XX ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ww.sh` (ön kayıt 2026-12-25 20:58): ww1–ww8 FINAL PASS, `gs [OK kayit_gs 6980–7892k]`, bitiş 2026-12-26 00:48:34. Başlatmaların hepsinde "ground station page up", yeniden başlatma 0; `stop.sh` 16/16 "gazebo gone after 1 s". Turlar 16 tur / 64 adım, hepsi geçti: çukur ≥ 3,90 m, hendek ≥ 3,00 m, en uzun adım 139,0 s, 1 s düşüş ≤ 0,06 m; tur toplamı 296–319 s. Taramalar 8/8, tarama adımı 236–272 s, raporda "Şüpheli bölge sayısı (aday)" 1. Tarama videoları denetimden sonra silindi.
+- `sunum/batch_xx.sh` (ön kayıt 2026-12-26 00:49) başladı: 8 × `rehearse_final.sh` IDLE=600; xx1–xx2 `START_ENV="GUI=1"`. Bekleyici: bitiş, süreç kaybı, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+- Kılavuz: ww satırı, 223/223, 141/141 (yedek `KILAVUZ.md.bak_ww`).
+
+## 2026-12-25 20:19 – 20:58 - Rapor şekilleri 14, 15, 17; WW ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Plato oturumu (`sekiller/plato_2017` açılış 20:17, `plato_2020` çekimler): `GUI=1 start.sh` READY 20:18:52; `sekil_plato.sh` `native_env.sh`'yi `set -u` altında yüklerken çıktı → `set +u` ile düzeltilip `SKIP_START=1` ile açık sisteme bağlandı. Gazebo kareleri `gst-launch ximagesrc xid=`, kamera `ign service /gui/move_to/pose` (`IGN_PARTITION=ika_oguzhan` gerekli). Sürüş: B7 39 s, B2 169 s, B4a 211 s, B4b 33 s, B1 202 s, ev 287 s, hepsi completed. Betik `stop.sh`'den önce tam PID ile durduruldu (2117848), RViz görünümleri `tools/rvshot.sh` ile; `stop.sh` "gazebo gone after 1 s".
+- Tarama oturumları `tarama_2039` (harita küçük) ve `tarama_2049` (harita 4 kez yakınlaştırıldı, Gazebo tam ekran): ikisi de `TOUR_DONE 2/2 PASS`.
+- Teslim: `sekiller/teslim/*.png` (11), `sekiller/sekiller_14_15_17.zip`.
+- `sunum/batch_ww.sh` (ön kayıt 20:58) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+
+## 2026-12-25 17:15 – 20:19 - VV 6/6 (3 saatlik oturum); rapor şekilleri oturumu başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_vv.sh` (ön kayıt 17:14): vv1 LONG PASS (17:14–20:17), `t1`–`t6` hepsi "TOUR_DONE 4/4 PASS page". Rover 6 s, Nav2 9 s, "ground station page up", Gazebo kapanışı 1 s. `mem.txt`: kullanılan 10083/10899/9985/9919/10065/10499/10588 MB; yük 10,05–15,24. Tur toplamları 305–315 s.
+- Kılavuz: "Önceden açmak" maddesine VV, vv satırı, 207/207 (yedek `KILAVUZ.md.bak_vv`).
+- Şekiller: `~/ika_r18_runs/sekiller/tools/{fig_drive.py,sekil_plato.sh,sekil_tarama.sh,sekil_*.rviz}`; zincir VV bitince 20:18'de başladı (tek Gazebo kuralı).
+
+## 2026-12-25 16:14 – 17:15 - UU 3/3 (`power-saver`); VV ön kaydı (3 saatlik oturum)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_uu.sh` (ön kayıt 16:14): uu1–uu3 FINAL PASS, `gs [OK kayit_gs 7644–7848k]` (16:14–17:13); her provadan önce `profile: power-saver`; sonda "profile restored: balanced 17:13:20", bekleyici "profile now: balanced". Rover 3–6 s, Nav2 6–9 s, Gazebo kapanışı 1 s. Turlar 24/24, çukur ≥ 3,92 m, hendek ≥ 3,07 m, en uzun adım 137,0 s; tur toplamları 300–319 s (TT 298–324 s).
+- Yeni `sunum/rehearse_long.sh` (tek açılış, `GAP`/`K`, `mem.txt`, her turdan sonra 5173 denetimi). `sunum/batch_vv.sh` (ön kayıt 17:14) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+- Kılavuz: uu satırı, 201/201, 78/78, "Şarj aleti takılı olsun" maddesi (yedek `KILAVUZ.md.bak_uu`).
+
+## 2026-12-25 14:14 – 16:14 - TT 6/6; UU ön kaydı (`power-saver`)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_tt.sh` (ön kayıt 14:14): tt1–tt6 FINAL PASS, `gs [OK kayit_gs 6884–7756k]` (14:14–16:12). Rover 3–6 s, Nav2 6–9 s, Gazebo kapanışı 1 s, yeniden başlatma 0. Turlar 48/48: çukur ≥ 3,90 m, hendek ≥ 3,07 m, en uzun adım 139,1 s, düşüş ≤ 0,06 m.
+- Güç: `powerprofilesctl get` → `balanced`; `on_ac_power` 0 (prizde); pil 100 %, 65,788 Wh; CPU yöneticisi `powersave` (intel_pstate); GPU RTX 5060 Laptop.
+- `sunum/batch_uu.sh` (ön kayıt 16:14) başladı: `powerprofilesctl set power-saver`, çıkışta trap `balanced`; bekleyici bitişte profili denetleyip gerekirse `balanced` yapıyor; ayrıca DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+- Kılavuz: tt satırı, 195/195, 75/75 (yedek `KILAVUZ.md.bak_tt`).
+
+## 2026-12-25 12:22 – 14:14 - SS 4/4 (`COLOR=0` dahil); TT ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ss.sh` (ön kayıt 12:22): ss1–ss4 FINAL PASS, `gs [OK kayit_gs 6476–7788k]` (12:22–14:13). Rover 3–6 s, Nav2 6–9 s, Gazebo kapanışı 1 s, yeniden başlatma 0. `COLOR=0` turları 16/16: çukur ≥ 3,71 m, hendek ≥ 2,98 m, en uzun adım 110,7 s, tur 256–264 s; varsayılan 16/16: 3,83 m, 3,08 m, 155,1 s, tur 300–332 s.
+- Kılavuz: "İşlemci yükü" maddesine SS, ss satırı, 183/183, 69/69 (yedek `KILAVUZ.md.bak_ss`).
+- `sunum/batch_tt.sh` (ön kayıt 14:14) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+
+## 2026-12-25 10:21 – 12:22 - RR 4/4 (`GUI=1` dahil); SS ön kaydı (`COLOR=0`)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_rr.sh` (ön kayıt 10:20; önceki kayıttaki "10:21" yanlıştı, başlıktaki saat 10:20): rr1–rr4 FINAL PASS, `gs [OK kayit_gs 8064–8788k]` (10:20–12:20). rr1_t `start.log`: "rover spawn failed (spawn request timed out) 10:44:03", "restarting once", sonra rover 3 s, Nav2 9 s. Pencereli turlar 16/16: çukur ≥ 4,07 m, hendek ≥ 2,92 m, en uzun adım 145,0 s; penceresiz 16/16: 3,73 m, 2,99 m, 130,9 s; düşüş ≤ 0,06 m. Gazebo kapanışı pencereli 3 ve 7 s, penceresiz 1 s.
+- Kılavuz: `GUI=1` maddeleri (52 başlatmada 3 zaman aşımı), rr satırı, 175/175, 65/65 (yedek `KILAVUZ.md.bak_rr`).
+- `sunum/batch_ss.sh` (ön kayıt 12:22) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+
+## 2026-12-25 08:24 – 10:21 - QQ 4/4 ekran dahil; RR ön kaydı (`GUI=1`)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_qq.sh` (ön kayıt 08:22): qq1–qq4 FINAL PASS, `gs [OK kayit_gs 7612–7972k]` (08:22–10:18). Turlar 32/32, çukur ≥ 3,79 m, hendek ≥ 3,00 m, en uzun adım 159,0 s, düşüş ≤ 0,06 m; tarama 2/2 ×4, küme 1. Rover 3–6 s, Nav2 6–9 s, sayfa her açılışta, `WARNING` 0, Gazebo kapanışı 1 s.
+- `sunum/rehearse_final.sh` (yedek scratchpad `rehearse_final.sh.bak2`): `START_ENV`. `sunum/batch_rr.sh` (ön kayıt 10:21) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+- Kılavuz: qq satırı, 167/167, 61/61 (yedek `KILAVUZ.md.bak_qq`).
+
+## 2026-12-25 06:28 – 08:24 - PP 4/4; yer istasyonu sayfası READY'de denetleniyor; QQ ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_pp.sh` (ön kayıt 06:27): pp1–pp4 FINAL PASS (06:27–08:21). Turlar: 32/32 adım, çukur ≥ 3,79 m, hendek ≥ 3,06 m, en uzun adım 130,9 s, düşüş ≤ 0,06 m; tarama 2/2 ×4, küme 1. Rover 3–6 s, Nav2 6–12 s, Gazebo kapanışı 1 s.
+- Bulgu: `prova/pp1/frontend.log` `nohup: failed to run command 'npm'`; temiz ortamın PATH'i `/usr/local/bin:/usr/bin:/bin`. `gnome-shell` ortamında PATH `~/.local/bin` ile başlıyor.
+- `sunum/start.sh` (yedek scratchpad `start.sh.bak4`): `export PATH="$HOME/.local/bin:$PATH"`; "stack up"tan sonra 5173 sayfa denetimi (60 s, yoksa `fail_start` → bir kez yeniden başlatma); READY'den önce pencere `WARNING`'i. `sunum/rehearse_final.sh` (yedek `rehearse_final.sh.bak1`): `FRESH_PATH`, `gs [OK|MISSING kayit_gs Nk]`. `bash -n` geçti.
+- `sunum/batch_qq.sh` (ön kayıt 08:22) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+- Kılavuz: akış paragrafına PP ve `start.sh` notu, pp satırı, 159/159, 57/57 (yedek `KILAVUZ.md.bak_pp`).
+- İlker'in W10 bildirimi ve sürüm önerisi STATUS/ACTIVE_TASK'ta.
+
+## 2026-12-25 05:29 – 06:28 - OO 6/6; kılavuz `tur.sh`'ye geçti; PP ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_oo.sh` (ön kayıt 05:28): oo1–oo4 `rehearse_fresh.sh` (`LANG=tr_TR.UTF-8`, `LC_ALL` yok) FRESH PASS; ikinci turlar `prova/ooN/tur_HHMMSS`. Turlar: çukur ≥ 3,92 m, hendek ≥ 3,06 m, en uzun adım 122,8 s, düşüş ≤ 0,06 m, hedefe kalan ≤ 0,46 m; yeniden deneme 0. oo5–oo6 `WORLD=survey rehearse.sh` (temiz ortam) 2/2, küme 1. Rover 3–6 s, Nav2 6–9 s, Gazebo kapanışı 1 s. 05:28–06:26.
+- Kılavuz: akış 2–3. adımlar ve "Yalnız tur için" `tur.sh`; tekrar maddesi; nn1/oo satırları; 151/151; "Yerel ayar" maddesi. Yedek scratchpad `KILAVUZ.md.bak_oo`.
+- Yeni `sunum/rehearse_final.sh`; `sunum/batch_pp.sh` (ön kayıt 06:27) başladı; bekleyici bitiş, DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+
+## 2026-12-25 05:26 – 05:29 - NN durduruldu: Türkçe yerel ayarda CycloneDDS; `LC_ALL` sabitlendi; OO ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- nn1 `start.sh` (temiz ortam) "broker up"ta kaldı; `log/sim.log` (kopya `prova/nn1/sim_cleanenv_fail.log`): `config: //CycloneDDS/Domain: id: unknown attribute (compatibility/cyclonedds.xml line 3)`, `rmw_create_node: failed to create domain`. Batch 1638238, `rehearse_fresh.sh` 1638239, `start.sh` 1638242 tam PID ile durduruldu, `stop.sh` "gazebo gone after 1 s". Her prova ~13 dk boşa gidecekti.
+- Ayırma: `ROS_DOMAIN_ID` 41/0 ikisi de düştü (neden değil). Yerel ayar: `LANG=tr_TR.UTF-8` düşüyor; `+LC_ALL=C.UTF-8`, `LANG=en_US.UTF-8`, `+LC_CTYPE=C.UTF-8` çalışıyor. `/etc/default/locale` ve `gnome-shell` ortamı `LC_ALL=en_US.UTF-8`. Oğuzhan Elmas'ın kabuğu: `LC_ALL=en_US.UTF-8` + `guvenlik-drone`/px4 `AMENT_PREFIX_PATH`, `PYTHONPATH` (py3.12), `ROS_DOMAIN_ID=0`.
+- `sunum/start.sh` (yedek scratchpad `start.sh.bak3`), `rehearse.sh` (`rehearse.sh.bak2`), `tur.sh`: `export LC_ALL=en_US.UTF-8`; `bash -n` geçti. `sunum/batch_oo.sh` (ön kayıt 05:28) başladı; bekleyici bitiş, `sim.log`'da DDS ayar hatası, 50 dk ilerlemesizlik, disk < 600 MB.
+
+## 2026-12-25 03:26 – 05:26 - MM: sunum günü akışı 4/4; yeni terminal bulgusu, `tur.sh`; NN ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_mm.sh` (ön kayıt 03:25): mm1–mm4 `rehearse_dress.sh IDLE=600 RETRY_WAIT=180` hepsi DRESS PASS (tur 4/4 + 4/4, tarama 2/2 küme 1). Turlar: çukur ≥ 3,88 m, hendek ≥ 2,94 m, en uzun adım 149,0 s, düşüş ≤ 0,05 m, hedefe kalan ≤ 0,38 m. 8/8 başlatma ilk denemede (rover 3–6 s, Nav2 9 s), Gazebo kapanışı 1 s. 03:25–05:23.
+- Kılavuz: "Sunum günü akışı (sınandı, MM 4/4)" bölümü, mm satırı, 143/143.
+- Bulgu: `env -i HOME USER PATH LANG bash -lc 'python3 -c "import rclpy"'` → `ModuleNotFoundError`; `~/.bashrc` ROS içermiyor. Kılavuzun akış 2–3. adımları ve "Yalnız tur için" maddesi yeni terminalde düşerdi. Yeni `sunum/tur.sh`, `sunum/rehearse_fresh.sh` (yalnız HOME USER PATH LANG DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR ile). `sunum/batch_nn.sh` (ön kayıt 05:25) başladı; bekleyici bitiş, 50 dk ilerlemesizlik, disk < 600 MB.
+
+## 2026-12-25 02:05 – 03:26 - LL: `COLOR=0` yedeği 6/6; MM ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ll.sh` (ön kayıt 02:04): ll1–ll4 `COLOR=0 RETRY_WAIT=180 guvenli` 4/4 (çukur ≥ 3,85 m, hendek ≥ 3,13 m, en uzun adım 162,8 s, düşüş ≤ 0,06 m, hedefe kalan ≤ 0,46 m, tur 264–318 s); ll5–ll6 `COLOR=0 WORLD=survey tarama` 2/2 (küme 1); ll7–ll10 `guvenli` 4/4 (çukur ≥ 3,76 m, hendek ≥ 3,16 m, en uzun adım 136,8 s, tur 312–316 s); ll11–ll12 tarama 2/2 (küme 1). Yeniden deneme 0, "restarting once" yok, Gazebo kapanışı 1 s. 02:04–03:24. Not: `COLOR=0` provalarındaki `colorize.log` önceki koşudan kalan kopya (betik yalnız varsa kopyalıyor), değerlendirmede kullanılmadı.
+- Kılavuz: "İşlemci yükü" maddesine LL sonucu, ll satırı, 135/135.
+- Yeni depo dışı `sunum/rehearse_dress.sh`; `sunum/batch_mm.sh` (ön kayıt 03:25) başladı; bekleyici bitiş, 50 dk ilerlemesizlik, disk < 600 MB.
+
+## 2026-12-24 22:25 – 2026-12-25 02:05 - KK: 60 dk bekleme 2/2; internet incelemesi; LL ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_kk.sh` (ön kayıt 22:24): kk1–kk2 `rehearse_idle.sh IDLE=3600` 4/4 (çukur ≥ 4,16 m, hendek ≥ 3,01 m, en uzun adım 146,8 s, düşüş ≤ 0,05 m, hedefe kalan ≤ 0,40 m; `free -m` kullanılan +305 / +702 MB); kk3–kk10 `RETRY_WAIT=180 guvenli` 4/4 (çukur ≥ 3,89 m, hendek ≥ 3,14 m, en uzun adım 136,8 s, hedefe kalan ≤ 0,49 m); kk11–kk14 tarama 2/2 (küme 1). Yeniden deneme 0, "restarting once" yok, Gazebo kapanışı 1 s. 22:24–02:02.
+- İnceleme: `sunum/*.sh|*.py|rig.yaml`, `IKA-wt-lock/ground_station/frontend/{index.html,src}`, `ground_station/backend/src`, `r17_live_colorize.py` içinde `127.0.0.1`/`localhost` dışı `http(s)://` yok; `docker image inspect eclipse-mosquitto:2.0.18` yerel; `systemctl is-enabled docker` enabled.
+- Kılavuz: önceden açma 60 dk, kk satırı, 127/127; "İnternet gerekmez", "yeniden başlatmak sorun değil", "silinmemesi gereken klasörler" maddeleri.
+- `sunum/batch_ll.sh` (ön kayıt 02:04) başladı; bekleyici bitiş, 50 dk ilerlemesizlik, disk < 600 MB.
+
+## 2026-12-24 19:13 – 22:25 - JJ: 30 dk boşta bekleme 4/4; kod dondurma; KK ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_jj.sh` (ön kayıt 19:12): jj1–jj4 `rehearse_idle.sh IDLE=1800` 4/4 (çukur ≥ 3,97 m, hendek ≥ 3,20 m, en uzun adım 140,9 s, düşüş ≤ 0,06 m, hedefe kalan ≤ 0,45 m; `free -m` kullanılan bellek boşta −48…+232 MB); jj5–jj8 `RETRY_WAIT=180 guvenli` 4/4 (çukur ≥ 3,89 m, hendek ≥ 3,12 m, en uzun adım 134,8 s); jj9–jj10 `WORLD=survey tarama` 2/2 (küme 1). Yeniden deneme 0, "restarting once" yok, Gazebo kapanışı 1 s. 19:12–22:23.
+- Kılavuz: "Önceden açmak" maddesi (30 dk), jj satırı, 117/117.
+- Kod dondurma 22:24: `sim-v0.6` sabit; depo dışı sunum betiklerine yalnız sunumu bozacak arıza için dokunulur.
+- `sunum/batch_kk.sh` (ön kayıt 22:24) başladı: kk1–kk2 `IDLE=3600`, kk3–kk10 `guvenli`, kk11–kk14 tarama. Bekleyici: bitiş, 80 dk ilerlemesizlik, disk < 600 MB.
+
+## 2026-12-24 17:12 – 19:13 - II: aynı oturumda iki tur 6/6; JJ ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ii.sh` (ön kayıt 17:11): ii1–ii6 `rehearse2.sh` (20 s ara, ikinci tur `prova/iiN/tur2`) iki tur da 4/4; ii7–ii10 `RETRY_WAIT=180 guvenli` 4/4; ii11–ii12 `WORLD=survey tarama` 2/2 (küme 1, ret 0). İlk turlar: çukur ≥ 3,80 m, hendek ≥ 3,07 m, en uzun adım 148,8 s, düşüş ≤ 0,06 m, hedefe kalan ≤ 0,40 m. İkinci turlar: çukur ≥ 3,94 m, hendek ≥ 3,06 m, en uzun adım 142,8 s, düşüş ≤ 0,06 m, hedefe kalan ≤ 0,36 m. Yeniden deneme 0, "restarting once" yok, Gazebo kapanışı 1 s. 17:11–19:11.
+- Kılavuz: turu tekrar gösterme maddesi (`tour.py … canli2 guvenli`), ii satırı, 109/109.
+- Yeni depo dışı `sunum/rehearse_idle.sh` (READY sonrası `IDLE` s bekleme, öncesi/sonrası `free -m`). `sunum/batch_jj.sh` (ön kayıt 19:12) başladı; bekleyici bitiş, 50 dk ilerlemesizlik ve disk < 600 MB'ı izliyor.
+
+## 2026-12-24 15:47 – 17:12 - HH 12/12 penceresiz; II ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_hh.sh` (ön kayıt 15:46): hh1–hh8 `RETRY_WAIT=180 guvenli` 4/4 (çukur ≥ 3,81 m, hendek ≥ 3,20 m, en uzun adım 138,7 s, düşüş ≤ 0,06 m, ret 0), hh9–hh12 `WORLD=survey tarama` 2/2 (küme 1). `start.log`: rover 3–6 s, Nav2 6–12 s, "restarting once" yok; `stop.log` "gazebo gone after 1 s" ×12. 15:46–17:10. Geçen provaların videoları silindi.
+- Kılavuz: hh satırı, güvenilirlik cümlesi 93/93 (dağınık cümle sadeleştirildi).
+- Yeni depo dışı `sunum/rehearse2.sh` (aynı oturumda `guvenli` iki kez, 20 s ara, ikinci tur `prova/NAME/tur2`). `sunum/batch_ii.sh` (ön kayıt 17:11) başladı; bekleyici bitiş, 50 dk ilerlemesizlik ve disk < 600 MB'ı izliyor.
+
+## 2026-12-24 14:15 – 15:47 - GG 12/12; disk temizliği
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_gg.sh`: gg1–gg8 `GUI=1 RETRY_WAIT=180 guvenli` 4/4 (rover 6 s, Nav2 6–9 s; çukur ≥ 3,92 m, hendek ≥ 3,18 m, en uzun adım 160,9 s, düşüş ≤ 0,05 m, ret 0), gg9–gg12 `GUI=1 WORLD=survey tarama` 2/2 (küme 1, ret 0, tarama 253,1–286,2 s). gg10 `start.log`: "rover spawn failed (spawn request timed out) 15:25:37", "restarting once", "rover spawned after 3 s"; ilk denemenin günlüğü `sunum/log/sim_startfail_152537.log`. `stop.log` Gazebo kapanışı 1–10 s. 14:14–15:46.
+- Sayım (`prova/*/sim.log`, `spawn_rover` zaman aşımı satırı): `GUI=1` 45 klasörde 1 (ff4) + gg10 ilk denemesi; penceresiz 102 klasörde 0.
+- `~/ika_r18_runs/temizle_eski_testler.sh`: `! -name color017` eklendi; kuru deneme (hayir) sonra "evet": 21 Aralık'tan eski klasörlerde >1 MB `.db3/.npz/.npy/.ply/.crash`; disk 2,6 → 25 GB boş (%93). En büyükler diagbat*, diag30, nat0xx.
+- Kılavuz: tablo satırı gg, güvenilirlik cümlesi 85/85, "sunumda Gazebo penceresini açmayın" önerisi. `sunum/batch_hh.sh` (ön kayıt 15:46) başladı.
+
+## 2026-12-24 06:26 – 14:15 - FF: ff4 takılması; başlatma öz denetimi
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- FF: ff1 (06:33) ff2 (06:41) ff3 (06:49) `GUI=1 guvenli` 4/4; `stop.log` "gazebo gone after 1/6/8 s". ff4 `start.log`: "nav2 active after 240 s" (döngü sonu, "Managed nodes are active" yok), READY 06:54:22. `sim.log` 311: `[spawn_rover]: Request to create entity from service [/world/ika_survey_field/create] timed out..`, 326: "OK creation of entity." (aynı ms; araç zaman aşımından sonra da yazıyor). 4 sanal hedefte de aynı. 53 184 satır controller "Invalid frame ID odom". `tour.log`: 07:34 `ExternalShutdownException` (ana iş parçacığı `while state["truth"] is None` döngüsünde). 14:11 `kill 927472` (batch), `kill -KILL 945573` (tour.py); `rehearse.sh` temizledi, `stop.sh` "gazebo gone after 1 s". Videolar 1,04 + 0,58 GB silindi (`ffmpeg` yok, kırpılamadı); günlükler duruyor.
+- Plato dünyasının SDF adı da `ika_survey_field` (dünya uyuşmazlığı yok).
+- `start.sh`: başlatmadan sonra en çok 120 s `spawn_rover` sonucu beklenir; zaman aşımı satırı → `fail_start` (günlüğü `log/sim_startfail_*.log`'a kopyala, `stop.sh`, `START_ATTEMPT=2 exec bash "$0"`; ikinci başarısızlıkta çık). Nav2 240 s'de etkin değilse aynı yol. `tour.py`: 180 s gerçek konum yoksa "NO_GROUND_TRUTH … TOUR_DONE 0/0 FAIL", `os._exit(2)`. `rehearse.sh`: `timeout -k 30 2400`. Yedekler scratchpad'de; `bash -n`, `py_compile` geçti; desenler ff3 (zaman aşımı 0) ve ff4 (1) günlüklerinde doğrulandı.
+- `sunum/batch_gg.sh` (ön kayıt 14:14) başladı; bekleyici bitiş + 50 dk ilerlemesizlik + disk < 600 MB.
+
+## 2026-12-24 05:24 – 06:26 - EE provaları: 4 başlatma reddi; sunum betiği düzeltmesi
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ee.sh`: ee1, ee3, ee6, ee7 `GUI=1 guvenli` 4/4 (Nav2 12–15 s; çukur ≥ 3,96 m, hendek ≥ 3,19 m, en uzun adım 156,8 s, ret 0); ee9–ee12 `GUI=1 WORLD=survey tarama` 2/2 (küme 1, ret 0, tarama 250,0–289,3 s). ee2 (05:32:10), ee4 (05:40:19), ee5 (05:40:27), ee8 (05:55:57): `start.log` = "a Gazebo is already running - stop it first" (`start.sh` 15. satır `pgrep` denetimi). Önceki provaların `stop.log`'unda her seferinde "KILL sim" (INT 8 s'de yetmiyor). Diğer serilerin günlüklerinde "start failed" 0.
+- `stop.sh`: `docker rm` sonrasına en çok 30 s bekleme döngüsü (`pgrep` ile algılama; ilk turda kalan süreçleri "still running:" ile yazar; sonunda "gazebo gone after N s" ya da WARNING). `start.sh`: denetimden önce 20 s bekleme. Yedekler scratchpad'de. `bash -n` geçti.
+- Disk: 1,1 GB'a indi; büyüyen dosya bu sohbetin oturum kaydı (~600 MB). EE videoları silindi → 2,7 GB. FF betiği geçen provanın videolarını hemen siliyor.
+- `sunum/batch_ff.sh` (ön kayıt 06:25; ilk yazımda 06:26 yanlıştı) başladı.
+
+## 2026-12-24 03:58 – 05:24 - DD provaları (12/12)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_dd.sh`: dd1–dd4 `GUI=1 WORLD=survey tarama` 2/2 ×4 (Nav2 12 s, küme 1, ret 0, tarama 244,0–280,1 s), dd5–dd12 `RETRY_WAIT=180 guvenli` 4/4 ×8 (Nav2 15 s; çukur ≥ 3,88 m, hendek ≥ 2,83 m, en uzun adım 136,6 s, 1 s düşüş ≤ 0,06 m, ret 0). 03:58–05:23. dd2–dd12 videoları silindi, dd1 yedek olarak kaldı. Son 90 dakikada 5 MB'tan büyük yeni dosya yok (disk kayması küçük); disk 2,8 GB boş.
+- `sunum/batch_ee.sh` (ön kayıt 05:24) başladı.
+
+## 2026-12-24 02:34 – 03:58 - CC provaları (12/12); yedek video denetimi
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_cc.sh`: cc1–cc8 `RETRY_WAIT=180 guvenli` 4/4 ×8 (Nav2 12–15 s; çukur ≥ 3,90 m, hendek ≥ 3,21 m, en uzun adım 144,6 s, 1 s düşüş ≤ 0,06 m, ret 0), cc9–cc12 `WORLD=survey tarama` 2/2 ×4 (Nav2 9–12 s, küme 1, ret 0, tarama 231,8–310,1 s). 02:33–03:57. Geçen videolar silindi.
+- Yedekler (OpenCV `VideoCapture`, ilk + son−5 kare okundu): v6 338 s, p6 345 s, w2 375 s, g1 403 s, w4 323 s, t1 314 s, f1 1519 s; hepsi okunuyor. `ffprobe` kurulu değil. Kılavuza USB'ye kopyalama önerisi eklendi.
+- `sunum/batch_dd.sh` (ön kayıt 03:58) başladı. Disk 3,0 GB boş.
+
+## 2026-12-24 01:03 – 02:34 - BB provaları (12/12)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_bb.sh`: bb1–bb8 `GUI=1 RETRY_WAIT=180 guvenli` 4/4 ×8 (Nav2 12 s; çukur ≥ 3,84 m, hendek ≥ 2,99 m, en uzun adım 154,7 s, 1 s düşüş ≤ 0,05 m; bb1 ve bb4'te birer düzeltme reddi), bb9–bb12 `WORLD=survey tarama` 2/2 ×4 (Nav2 9–12 s, küme 1, ret 0, tarama 240,8–265,0 s). 01:03–02:33. Geçen videolar silindi; kılavuz güncellendi. Disk 3,2 GB boş. `sunum/batch_cc.sh` (ön kayıt 02:33) başladı.
+
+## 2026-12-24 01:03 – 01:05 - y7 kök nedeni (okuma)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `lio_map_bridge.py` 128–240 (`plausible`, `still_settled`, `consistent`), 900–1000 (ret dalı); varsayılanlar `max_correction_jump_m` 0.5, `plausible_correction_base_m`/`per_m` 0.5/0.5, `accept_after_rejections` 20, `still_accept_spread_m` 0.05, `still_accept_max_m` 1.0. y7 `sim.log`: 939 ilk ret 0.62 m; 948 0.91 m (backup sırasında); 1027 0.87 m; 1086 "standing still: accepting … 0.92 m". `TASARIM_KONUM_KAYMA_2027-01.md` yazıldı. `sunum/batch_bb.sh` başladı.
+
+## 2026-12-23 23:40 – 2026-12-24 01:03 - 24 Aralık prova seti (AA 12/12)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_aa.sh`: aa1–aa8 `RETRY_WAIT=180 guvenli` 4/4 ×8 (Nav2 15 s), aa9–aa12 `WORLD=survey tarama` 2/2 ×4 (Nav2 9–12 s, küme 1, ret 0). 23:40–01:03. Geçen videolar silindi; kılavuz güncellendi. Disk 3,8 GB boş.
+
+## 2026-12-23 21:39 – 23:40 - Y ve Z provaları
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Y `batch_y.sh`: y1–y6 `GUI=1 RETRY_WAIT=180 guvenli` 6/6, Nav2 12 s, çukur ≥ 3,87 m, hendek ≥ 3,17 m, en uzun adım 158,6 s. y7–y10 `tarama` `WORLD` verilmeden (varsayılan `plateau`): 1/2, 2/2, 2/2, 2/2; şüpheli küme 0 (sanal hedef yok). y7 `sim.log` 939: ilk "rejected map -> odom correction (0.62 m)"; 959 survey "no valid samples (localization not current), holding position"; 1018 partial.
+- Z `batch_z.sh`: `WORLD=survey tarama` ×4 4/4, Nav2 9–12 s, küme 1/1/1/1, ret 0.
+- Geçen provaların videoları silindi; `prova/y7` saklandı. Kılavuz tablo ve güvenilirlik sayıları güncellendi.
+
+## 2026-12-23 15:01 – 21:39 - EXP_NAV_081 taslağı; Y serisi; temizlik betiği
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `experiments/EXP_NAV_081.md` taslak (aday `02ef4b5`, taban `ff54a8b`; araçlar `nav068/ramp.py`, `nat010/tools/ditch_envelope.sh`, `stuck_probe/run_wt.sh` var).
+- `~/ika_r18_runs/temizle_eski_testler.sh`: 2026-12-21'den eski 245 klasörde (`sunum`, `turan_local`, `stuck_probe` hariç) >1 MB `.db3/.npz/.npy/.ply/.crash`; kuru deneme 14 968 dosya, 72,1 GB ("hayır" → hiçbir şey silinmedi). Betik, sonuç, `.sdf`, `.so`, `.png` kalır.
+- `sunum/batch_y.sh` (ön kayıt 21:38) başladı.
+
+## 2026-12-23 14:13 – 15:01 - Aday dalın dumanı ve başlangıç kapanı karşılaştırması
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `~/ika_r18_runs/stuck_probe/run_wt.sh` (ağaç `WT` ile seçilir; satırda `fullpath`/`bterr` sayıları), `chain_cmp.sh`, `chain_alt.sh`. Hepsi `rough_terrain_textured`, dünya (−26.72, −0.11) z 1.8, yön 1.70, hedef B7.
+- Aday (`IKA-wt-tilt` `02ef4b5`): fp 1/2, fq 3/4, alc 6/6 → 10/12. Eski (`IKA-wt-lock` `af44364`): a 4/4 (önceki), ol 4/4, alo 5/6 → 13/14. Düşüşler fp2, fq1, alo2: "turn zeroed (0.6, −0.7)", `escape_backup*` "reverse zeroed (unobserved ground behind)" süre aşımı, `escape_forward*` "forward zeroed (mapped hazard ahead at (1.0, 0.8))" süre aşımı, ×2, `Goal failed` 78,7–79,2 s. Süre aşımı `remember` çağırmaz → ikinci çift eski kodda da koşar; "full path to the goal" satırı hiç yok.
+
+## 2026-12-23 13:01 – 14:13 - Sıkışma adayı dalda; X serisi 12/12
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `IKA-wt-tilt` `feature/escape-repeat-fullpath-081` `02ef4b5`: `escape_check.hpp` `repeat_allowed`/`count_escape`; `escape_back_up.cpp` `<ad>.repeat_without_progress_max` (varsayılan 0 = eski davranış); `nav2_simulation.yaml` `escape_backup_fullpath`/`escape_forward_fullpath` (`repeat_without_progress_max: 2`); `navigate_to_pose.xml` planlayıcı dallarında `full_path` karası, kaçışta `IfThenElse`. Derleme 15,4 s, `test_escape_check` 20/20, XML yapı kontrolü. bt_navigator yüklemesi sınanmadı.
+- X serisi `RETRY_WAIT=180 rehearse.sh xN guvenli` ×12, 12:44–14:12: 12/12 4/4; en yakın çukur 3,80 m, hendek 3,02 m, düşüş ≤0,05 m/s, en uzun adım 160,6 s, `retry` 0. Seri karşılaştırması: U 3,62/2,99, V 3,95/3,05, W 3,91/3,22.
+
+## 2026-12-23 12:44 – 13:01 - Sıkışma tasarım notu
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `nav077/b/test_sim_terrain_ditch` 1–3: `escape_backup` 2/4/4 kez; "forward zeroed" 2 (unobserved) / 4 (mapped hazard) + "turn zeroed" 1 / 15 (mapped hazard). Kapı işareti hendek ile sıkışmayı ayırmıyor → ayrım planlayıcı türünde. `TASARIM_SIKISMA_2027-01.md` yazıldı.
+
+## 2026-12-23 12:43 – 12:44 - RTK kalitesi ADR taslağı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `ADR_TASLAK_RTK_KALITESI.md`: `telemetry_pose.schema.json` (`additionalProperties: false`, WGS84 dalı), `topic_contract.yaml` `gnss_fix`, Gateway pose policy ve `DECISION_AUTHORITY.md` "RTK kalitesi" okundu. `NavSatStatus` float/fixed ayırmıyor → ROS tarafı sürücü seçilince (seçenek A). Kod yok, sözleşme değişmedi.
+
+## 2026-12-23 12:41 – 12:43 - W08 video ADR taslağı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `ADR_TASLAK_VIDEO_W08.md`: GS tarafı (`video.py`, `video/mediamtx.yml` `:8554`/`:8889`, yol `front`) ve sözleşme kuralları okundu; öneri araç tarafı MediaMTX + yayıncı. Bu dizüstünde `mediamtx` ve GStreamer `rtspclientsink` yok. Kod yok, sözleşme değişmedi.
+
+## 2026-12-23 11:55 – 12:41 - W serisi 4/4; sıkışma sondası
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `~/ika_r18_runs/stuck_probe/` (`run.sh`, `goal.py`): `sim-v0.6` `IKA-wt-lock`'tan yalnız çalıştırma, `rough_terrain_textured`, doğuş dünya (−26.72, −0.11) z 1.8, Nav2 `navigate_to_pose` ile B7 dünya (−30, −3). a1–a4 yön 1.70: 4/4 ulaştı 24.6–26.1 s; b yön 0.9/1.2/2.2/2.5: 4/4 ulaştı 19.6–26.1 s; kaçış 0, "not repeated" 0. Yeniden üretilmedi.
+- W (`batch_w.sh`, ön kayıt 12:11): w1, w2 `GUI=1` `guvenli` 4/4; w3, w4 `WORLD=survey` tarama 2/2 (suspected clusters 1). Nav2 12 s, 8/8 kayıt (48–64 MB / 7–9 MB). Yedek video `prova/w2`, `prova/w4`; w1 ve w3 videoları silindi.
+- Önceki kayıttaki 11:54 saati commit saatine (11:55) düzeltildi.
+
+## 2026-12-23 09:18 – 11:55 - Canlı tur guvenli; açılış ve kayıt düzeltmeleri; Zeynep ölçümü yerelde
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- U (`batch_u.sh`, ön kayıt 09:17): `guvenli` ×12, 12/12. B2 100–110 s, B6 34 s (yerinden kıpırdamadan "outside the mapped area"), B7 132–140 s, ev 42–48 s; `min_pit` ≥ 3.62; yeniden deneme 0.
+- u3, u8: "lidar after 240 s / stack up after 300 s" (döngü sonu); sim.log'da Nav2 "Managed nodes are active" açılıştan 12 s sonra. 40 provada 7 (p2, r1, r4, s6, u3, u8, f1). Kalan süreç yok. `start.sh`: hazır olma `log/sim.log` "Managed nodes are active" + backend `broker_connected` ve `local_map`; `ros2 topic echo`/`ros2 action list` kaldırıldı.
+- u12 RViz kaydı 0 bayt: "X_ShmGetImage BadMatch" kaydın başında. `record.sh`: pencere boyutu 1 s arayla iki kez aynı olana kadar bekle; gst 4 s içinde ölürse bir kez yeniden başlat.
+- V (`batch_v.sh`, ön kayıt 11:01; kural 6/6 READY, Nav2 ≤ 60 s, 6/6 tur): 6/6, Nav2 12–15 s, 12/12 kayıt (56–58 MB / 8 MB). `record.sh` değişikliği V'nin ön kaydından sonra yapıldı; kayıtlar bilgi amaçlı sayıldı.
+- `turan_day.py` (`~/ika_r18_runs/turan_local/run.sh`; `sim-v0.6` düz dünya + Nav2 + Gateway, `gazebo.env` 127.0.0.1, ROVER_ID `ika-dev-oguzhan`, temiz ortam `env -i`): 007 5/5, ayrı backend, 009 en yavaş 0.109 s, 005 10/10 p50 98 ms p95 100 ms, 006 errors 12/12; 006 demo 10/13 (D5 şüpheli 0, D7 `perception_detections` yok, D11 `hazard_new` yok: `~/ika_data` altında ONNX yok, `ai-models-v1` özel sürüm, `gh` kullanılmadı). Ham sonuçlar Zeynep'in çalışma alanına commit edilmedi; paket `turan_day_yerel_20261223.tgz`.
+- Disk: önerilmeyen prova videoları silindi (68 dosya); p6, g1, t1, f1, v6, r5, s6 kaldı. 6.5 GB boş.
+
+## 2026-12-23 05:55 – 09:18 - Gösterim güvenilirliği: kısa tur 23/25, iki düşüş çukur reddinden
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- r1–r6 (06:34–07:36, `batch_r.sh`): 5×4/4; r5 2/4. B5 duruşu (−26.72, −0.11) p1/g1 ile aynı; B7'de "turn zeroed (mapped obstacle in the turning sweep at (2.4, −4.8))", `escape_backup` bir kez, sonra 3 kez "no progress since the last escape … not repeated"; ev 30 s'de düştü.
+- `escape_back_up.cpp`/`escape_check.hpp`: `repeat_without_progress` yalnız `kRepeatWindowS` (120 s) içinde engelliyor → canlı kurtarma "≥3 dk bekle, yeniden gönder".
+- `tour.py`: `RETRY_WAIT` (başarısız 'reach' bir kez yeniden; PASS yine ilk denemeye göre) ve `guvenli` kipi (B2, B6, B7).
+- s1–s12 (07:38–09:17, `batch_s.sh`, ön kayıt 07:37, RETRY_WAIT=180): 11×4/4; s6 2/4. B5 232 s, "No drivable route", bekleme hedefi harita (4.50, −4.30), `min_pit` 0.59; `lio_map_bridge` 4× "accepting a persistent map -> odom correction" (0.23–0.25 m; diğer koşularda 0–1). B7 `min_pit` 0.85 (çukur yanından başladı). Yeniden deneme hiç gerekmedi.
+- U (09:17–, `batch_u.sh`): `guvenli` ×12, kural 12/12.
+
+## 2026-12-22 19:42 – 2026-12-23 05:55 - EXP_RELEASE_013 düştü; sunum sim-v0.6; provalar ve gösterim düzeltmeleri
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- v11 (19:41–05:02): aşama 1 `slopes` 8/10, öbürleri 10/10; aşama 2 20/20; aşama 3 `negative` 10/10, `survey_lidar` 10/10, `survey` 2/2, `ditch` zarfı 3/3 (8.02/7.65/7.62), `hazard_approach` 5/5, `ramp_over` 2/2, `grass`, `nav_escape` 2/2; GS backend; E geçti; R 7/12 + ev; doğal 1/4.
+  - `slopes` 4: e) 5.14 m (kuzeydoğu köşe). `slopes` 8: b) 15° tepesinde dönüş "turning sweep" ile kesildi, tek kaçış, "not repeated".
+  - R: P4 rampa altı (−8.81, −0.22), "collision ahead" + "not repeated"; G5/P5/G6/P6 aynı noktadan düştü; ev 40 s'de geçti.
+  - "forwards instead": batarya c3 1 (0.00 → 0.27 m), `natural hills` 1; düşen koşularda 0.
+- Sonuç `b081c2e`. Terfi yok.
+- `IKA-wt-lock` → `af44364`; ilk derleme disk dolu ("Aygıt üzerinde boş yer yok") düştü. Scratchpad'deki 12-13 klasörleri (t2build, t2install, bi, nat*, w1body) ve `~/.ros/log` içinde 2 günden eski 117168 dosya silindi. Yeniden derleme tamam; kurulu `libescape_back_up_behavior.so` içinde "forwards instead" yok.
+- Provalar: p3 4/4 (GS sayfası boş: Chrome `__NV_PRIME_RENDER_OFFLOAD`/`__GLX_VENDOR_LIBRARY_NAME` devralıyordu → ANGLE "Invalid visual ID"; GS kaydı 0 bayt: tek sayılı yükseklik → x264 açılmadı). p4 4/4 (düzeltmelerle). t1 tarama 2/2 (4,5 dk, 1 küme). p5 4/4 (Chrome x=2038 ekran dışı → X BadMatch). p6 4/4 (son düzen). g1 `GUI=1` 4/4.
+- `sunum/start.sh`: `env -u` ile Chrome, `--force-device-scale-factor=0.7 --window-size=1286,1500 --window-position=1016,0`, RViz büyütme kaldırma, `xdotool windowmove`. `record.sh`: `videocrop` ile çift boyut.
+
+19:42 - EXP_NAV_080 geçti; develop 280f7fd; EXP_RELEASE_013 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas
 - Çalışan: Oğuzhan Elmas

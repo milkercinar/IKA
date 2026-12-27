@@ -1,0 +1,83 @@
+{
+  "experiment": "EXP_AI_013_cand_dataset_v0.2",
+  "created_utc": "2026-12-24T16:18:25+00:00",
+  "mode": "offline_zero_shot",
+  "hardware": "none",
+  "dataset": {
+    "version": "dataset_v0.2",
+    "split": "test",
+    "images": 300,
+    "annotation_sha256": "6452c9b4b481a675b568623f0a924076bd09db0c34e4f22ddceabdbf2295dc15"
+  },
+  "model": {
+    "backend": "rfdetr",
+    "license_code": "Apache-2.0 (Roboflow RF-DETR Nano/Small)",
+    "settings": {
+      "variant": "nano",
+      "resolution": 384,
+      "num_select": 300,
+      "threshold": 0.0,
+      "rfdetr_version": "1.11.2"
+    },
+    "params": null,
+    "max_detections_per_image": 100,
+    "weights_sha256": "4bb3e267818febb91f110db1fb92df6f2aa3f2c8b678636ded5ec3e149df95d5"
+  },
+  "metrics": {
+    "AP": 0.6853012324137928,
+    "AP50": 0.8567233479751601,
+    "AP75": 0.7460376450861407,
+    "AP_small": 0.20905403192106595,
+    "AP_medium": 0.41601005597358476,
+    "AP_large": 0.7923235214095375,
+    "AR1": 0.6446533378507681,
+    "AR10": 0.7926454073671462,
+    "AR100": 0.8019766968540566,
+    "AR_small": 0.2552083333333333,
+    "AR_medium": 0.5597804360993337,
+    "AR_large": 0.8954768595864893
+  },
+  "per_class": {
+    "person": {
+      "AP": 0.5823466229259517,
+      "AP50": 0.8753513277388001
+    },
+    "car": {
+      "AP": 0.7841199813454798,
+      "AP50": 0.842329181426205
+    },
+    "truck": {
+      "AP": 0.6370719161639627,
+      "AP50": 0.7379857600233644
+    },
+    "backpack": {
+      "AP": 0.7376664092197769,
+      "AP50": 0.9712271227122711
+    }
+  },
+  "timing_desktop_baseline": {
+    "note": "Laptop GPU, batch 1, includes JPEG decode + preprocess + forward + postprocess; not a Jetson result.",
+    "device": "cuda",
+    "warmup_images": 10,
+    "latency_ms_mean": 21.009530786200074,
+    "latency_ms_p50": 20.431572999996206,
+    "latency_ms_p95": 22.372711100001652,
+    "fps_mean": 47.5974456629389,
+    "peak_vram_mb": 158.3
+  },
+  "environment": {
+    "python": "3.10.12",
+    "torch": "2.14.1+cu130",
+    "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "git": {
+      "commit": "0d3a940ecddac2daa53b61e7c30fd89f3878e4d4",
+      "branch": "feature/ai-dataset-v0.3-natural",
+      "dirty": false
+    }
+  },
+  "artifacts": {
+    "detections": "/data/ika/experiments/EXP_AI_013_cand_dataset_v0.2/rfdetr-nano/detections_test.json",
+    "detections_sha256": "e47efd5f81e67fcc9952c0a44fe6777038e5c47da447d10bb5f3c1a255db3596",
+    "detections_count": 30000
+  }
+}

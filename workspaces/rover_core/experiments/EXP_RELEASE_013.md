@@ -61,4 +61,29 @@
 
 ## Sonuç
 
-(Koşu bitince yazılır.)
+**Düştü — iki ölçüt: `slopes` 8/10 ve R 7/12.** Aday `fce815f` (kod `280f7fd`), `~/ika_r18_runs/v11`, 2026-12-22 19:41 – 2026-12-23 05:02. Altyapı yeniden koşusu gerekmedi. **Terfi yok: `main` ve `sim-v0.6` yerinde kalır; 28 Aralık sunumu `sim-v0.6` ile yapılır.**
+
+1. **×10 parkurlar** (19:41–23:10):
+   - 10/10: `mapping`, `mountain`, `plain`, `rough`, `slippery`; aşama 3'te `negative` ve `survey_lidar`.
+   - **`slopes` 8/10:**
+     - Koşu 4: e) 30° kuzeydoğu köşesinde 5.14 m'de kaldı; sınır 4.5 m. Bu, EXP_RELEASE_012'de de açık risk olarak duran türdür.
+     - Koşu 8: b) dönüşü 15° tepesinde kaldı. Yerinde dönüşü "mapped obstacle in the turning sweep" kesti. Tek geri kaçıştan sonra araç ilerleyemedi ve "not repeated" kuralıyla bütün sonraki hedefler düştü. Bu tür 12-10'dan beri yaklaşık 300 eğim koşusunda görülmemişti.
+2. **`test_sim_survey`** 3/3 (aşama 2'de 1, aşama 3'te 2). "collision ahead" 18 / 12 / 12.
+3. **Tam kabul** (23:10–00:11): 20/20 `PASSED`. `test_sim_ground_station_backend` `PASSED` (03:32).
+4. **Batarya ×3 + rampa:**
+   - Batarya: G1 18/18, G2 9/9, G3 ve L1 geçti. L1 medyan 0.09 / 0.12 / 0.11 m, p95 0.21 / 0.27 / 0.24 m.
+   - **R 7/12, eve dönüş tamam:**
+     - P4 (ağaç arkası B2'den plato ortasına) rampanın alt kısmında, harita (−8.81, −0.22)'de durdu. Rampa yüzeyinde görünen bir harita engeli önce dönüşü kesti, (−9.2, −0.8); ardından RPP sürekli "collision ahead" verdi.
+     - Tek geri kaçıştan sonra araç yerinden kıpırdamadı ve kaçış "not repeated" kuralıyla tekrarlanmadı.
+     - Aynı noktadan G5, P5, G6 ve P6 da düştü. Aynı noktadan eve dönüş (doğuya, rampadan yukarı) 40 s içinde geçti.
+5. **B** (aşama 3): `ditch` zarfı 3/3 (x−137 = 8.02 / 7.65 / 7.62, |y−44| = 0.00), `hazard_approach` 5/5, `ramp_over` 2/2.
+
+**Bilgi (eşik değil):**
+- `grass` 1/1, `nav_escape` 2/2.
+- Doğal araziler 1/4 (`mountain` geçti).
+- Yeni kural ("forwards instead") iki kez tetiklendi: batarya c3'te (geri gitmek 0.00 m açıklık, ileri 0.27 m; koşu geçti) ve `natural hills`'te.
+- Bu listedeki üç düşüşün hiçbirinde yeni kural tetiklenmedi. Tetiklenmediğinde aday kod `sim-v0.6` ile aynı davranır. Yani düşüşler yeni kuralın yan etkisi değil; mevcut koddaki seyrek sıkışma türleri.
+
+**Sonraki iş (sunumdan sonra):**
+- Harita engeli yerinde dönüşü ve ileri yolu kestikten sonra tek kaçış ve "not repeated" ile kalıcı sıkışma (15° tepesi, rampa altı).
+- `slopes` e) kuzeydoğu köşesi.

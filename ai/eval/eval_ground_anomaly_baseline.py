@@ -421,6 +421,7 @@ def run_benchmark(
     eps_m: float = 0.45,
     min_samples: int = 4,
     match_radius_m: float = 0.50,
+    merge_radius_m: float = 0.0,
 ) -> Dict[str, Any]:
     """Executes full benchmark evaluation on given split."""
     splits_file = dataset_dir / "splits" / f"{split_name}.txt"
@@ -440,6 +441,7 @@ def run_benchmark(
         min_samples=min_samples,
         weighting_power=2.0,
         min_uncertainty_m=0.20,
+        merge_radius_m=merge_radius_m,
     )
 
     scenario_results: List[Dict[str, Any]] = []
@@ -476,6 +478,7 @@ def run_benchmark(
         "required_health": "HEALTH_OK",
         "weighting_power": 2.0,
         "min_uncertainty_m": 0.20,
+        "merge_radius_m": merge_radius_m,
     }
 
     metrics = compute_aggregate_metrics(
@@ -559,6 +562,12 @@ def main() -> None:
         default=0.50,
         help="Ground-truth match radius in meters",
     )
+    parser.add_argument(
+        "--merge-radius",
+        type=float,
+        default=0.0,
+        help="Optional post-clustering centroid merge radius in meters (0.0 disables; 0.55 for EXP_GROUND_002)",
+    )
 
     args = parser.parse_args()
 
@@ -588,6 +597,7 @@ def main() -> None:
             eps_m=args.eps,
             min_samples=args.min_samples,
             match_radius_m=args.match_radius,
+            merge_radius_m=args.merge_radius,
         )
 
         p = metrics["primary_metrics"]

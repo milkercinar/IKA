@@ -34,6 +34,7 @@ import SourceTag from "./SourceTag";
 import { useLiveMap } from "./useLiveMap";
 import { COLORS, frameBox, overlayLines, robustBox, type Box3, type Overlay } from "./scene3d";
 import { cornerFrom3D, drawHint, polygonArea, polygonProblem } from "./survey";
+import { readTheme, sceneColors, THEME_EVENT, type Theme } from "./theme";
 import type { LocalPose, Point } from "./types";
 
 const POINT_SIZE_M = 0.06;
@@ -252,16 +253,29 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a1017);
+    // Background and grid follow the TURAN theme (theme.ts); rebuilt when it changes.
+    const look = sceneColors(readTheme());
+    scene.background = new THREE.Color(look.background);
     const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 500);
     camera.up.set(0, 0, 1); // REP-103: z is up
     camera.position.set(-12, -12, 10);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
 
-    const grid = new THREE.GridHelper(40, 40, 0x34465a, 0x1d2935);
+    let grid = new THREE.GridHelper(40, 40, look.gridMajor, look.grid);
     grid.rotation.x = Math.PI / 2; // GridHelper lies on x-z; turn it onto the x-y ground
     scene.add(grid);
+    const onTheme = (e: Event) => {
+      const c = sceneColors((e as CustomEvent<Theme>).detail);
+      scene.background = new THREE.Color(c.background);
+      scene.remove(grid);
+      grid.geometry.dispose();
+      (grid.material as THREE.Material).dispose();
+      grid = new THREE.GridHelper(40, 40, c.gridMajor, c.grid);
+      grid.rotation.x = Math.PI / 2;
+      scene.add(grid);
+    };
+    window.addEventListener(THEME_EVENT, onTheme);
     scene.add(new THREE.AxesHelper(2)); // x red (forward), y green (left), z blue (up)
     const rover = makeRover();
     scene.add(rover);
@@ -311,6 +325,7 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
     });
 
     return () => {
+      window.removeEventListener(THEME_EVENT, onTheme);
       renderer.setAnimationLoop(null);
       renderer.domElement.removeEventListener("pointerdown", onDown);
       renderer.domElement.removeEventListener("pointerup", onUp);

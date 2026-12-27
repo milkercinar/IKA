@@ -97,6 +97,9 @@ changes, so the change has to be written down here in the same PR.
   (RTK position in map metres + gap); every old field keeps its name and meaning. MQTT 1.2.0 -> 1.3.0 is
   additive (optional `gnss` on WGS84 `telemetry_pose`, new retained `navigation_georeference`). WGS84
   commands stay 409. No route, WebSocket type or error code changed.
+- **GS-DOG-LABEL-REMOVE-001 (2026-12-24):** screen only. The AI team dropped the `dog` class from its plan
+  (`workspaces/ai_perception/HANDOFF.md`, 2026-12-24), so the "Köpek" label is removed. A `dog` id would
+  again show as "dog (tanımsız sınıf)". Schema and MQTT unchanged.
 
 ## Not frozen (still TBD, outside the Ground Station)
 

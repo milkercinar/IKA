@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0.0",
+  "message_id": "7c24c980-a81d-45c4-8cce-dde5818b9246",
+  "rover_id": "01",
+  "timestamp": "2026-12-20T19:11:43Z",
+  "data": {
+    "mission_id": "benchmark-test",
+    "coordinate_system": "local_map",
+    "frame_id": "map",
+    "anomalies": [
+      {
+        "anomaly_id": "scen_test_01-anom-0001",
+        "position": {
+          "x_m": 1.361,
+          "y_m": 2.131,
+          "z_m": 0.0
+        },
+        "position_uncertainty_m": 0.499,
+        "confidence": 0.518,
+        "detector_id": "ground_detector_0",
+        "observation_count": 28,
+        "classification": "suspected_hazard",
+        "evidence_source": "ground_detector"
+      },
+      {
+        "anomaly_id": "scen_test_01-anom-0003",
+        "position": {
+          "x_m": 5.028,
+          "y_m": 5.97,
+          "z_m": 0.0
+        },
+        "position_uncertainty_m": 0.535,
+        "confidence": 0.525,
+        "detector_id": "ground_detector_0",
+        "observation_count": 30,
+        "classification": "suspected_hazard",
+        "evidence_source": "ground_detector"
+      },
+      {
+        "anomaly_id": "scen_test_01-anom-0005",
+        "position": {
+          "x_m": 8.981,
+          "y_m": 10.943,
+          "z_m": 0.0
+        },
+        "position_uncertainty_m": 0.43,
+        "confidence": 0.995,
+        "detector_id": "ground_detector_0",
+        "observation_count": 21,
+        "classification": "suspected_hazard",
+        "evidence_source": "ground_detector"
+      },
+      {
+        "anomaly_id": "scen_test_01-anom-0006",
+        "position": {
+          "x_m": 2.97,
+          "y_m": 10.978,
+          "z_m": 0.0
+        },
+        "position_uncertainty_m": 0.684,
+        "confidence": 0.7,
+        "detector_id": "ground_detector_0",
+        "observation_count": 53,
+        "classification": "suspected_hazard",
+        "evidence_source": "ground_detector"
+      },
+      {
+        "anomaly_id": "scen_test_01-anom-0010",
+        "position": {
+          "x_m": 13.106,
+          "y_m": 11.925,
+          "z_m": 0.0
+        },
+        "position_uncertainty_m": 0.331,
+        "confidence": 0.429,
+        "detector_id": "ground_detector_0",
+        "observation_count": 17,
+        "classification": "suspected_hazard",
+        "evidence_source": "ground_detector"
+      },
+      {
+        "anomaly_id": "scen_test_01-anom-0011",
+        "position": {
+          "x_m": 11.831,
+          "y_m": 13.062,
+          "z_m": 0.0
+        },
+        "position_uncertainty_m": 0.687,
+        "confidence": 1.0,
+        "detector_id": "ground_detector_0",
+        "observation_count": 54,
+        "classification": "suspected_hazard",
+        "evidence_source": "ground_detector"
+      },
+      {
+        "anomaly_id": "scen_test_02-anom-0001",
+        "position": {
+          "x_m": 13.405,
+          "y_m": 2.564,
+          "z_m": 0.0
+        },
+        "position_uncertainty_m": 0.607,
+        "confidence": 0.837,
+        "detector_id": "ground_detector_0",
+        "observation_count": 41,
+        "classification": "suspected_hazard",
+        "evidence_source": "ground_detector"
+      },
+      {
+        "anomaly_id": "scen_test_02-anom-0003",
+        "position": {
+          "x_m": 9.128,
+          "y_m": 6.321,
+          "z_m": 0.0
+        },
+        "position_uncertainty_m": 0.504,
+        "confidence": 0.485,
+        "detector_id": "ground_detector_0",
+        "observation_count": 27,
+        "classification": "suspected_hazard",
+        "evidence_source": "ground_detector"
+      },
+      {
+        "anomaly_id": "scen_test_02-anom-0005",
+        "position": {
+          "x_m": 3.433,
+          "y_m": 8.704,
+          "z_m": 0.0
+        },
+        "position_uncertainty_m": 0.449,
+        "confidence": 0.493,
+        "detector_id": "ground_detector_0",
+        "observation_count": 27,
+        "classification": "suspected_hazard",
+        "evidence_source": "ground_detector"
+      },
+      {
+        "anomaly_id": "scen_test_02-anom-0007",
+        "position": {
+          "x_m": 1.46,
+          "y_m": 9.731,
+          "z_m": 0.0
+        },
+        "position_uncertainty_m": 0.443,
+        "confidence": 0.545,
+        "detector_id": "ground_detector_0",
+        "observation_count": 27,
+        "classification": "suspected_hazard",
+        "evidence_source": "ground_detector"
+      }
+    ]
+  }
+}

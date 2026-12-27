@@ -2,6 +2,19 @@
 
 ## Açık Teslimler
 
+
+### 2026-12-24 - İstek: Ground Station'daki "Köpek" (`dog`) etiketini kaldır -> Zeynep
+
+- Status: OPEN
+- Gönderen: Mustafa İlker Çınar (AI-W10-FREEZE-001; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Zeynep Çakır
+- Görev sahibi: Zeynep Çakır (`ground_station/`)
+- İstenen eylem veya karar: İlker'in 2026-12-24 kararı: modele hayvan sınıfı eklenmeyecek (MVP I12 plandan çıkarıldı). Dondurulan model yalnız `person`, `car`, `truck`, `backpack` gönderir; `dog` hiç gelmeyecek. GS-DOG-LABEL-001 ile eklenen `dog → "Köpek"` (`animal` türü) eşlemesinin ve testinin kaldırılması isteniyor. Bilinmeyen bir sınıf gelirse mevcut "(tanımsız sınıf)" davranışı yeterli.
+- İlgili model/dataset/config/interface: `ground_station/frontend/src/detections.ts` (`CLASS_INFO.dog`), `detections.test.ts` (GS-DOG-LABEL-001), `types.ts` yorum satırı; model kartı `ai/models/rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2.yaml` (`logit_index_to_class` dört sınıf). Şema değişmez.
+- Mevcut doğrulama: W10 dondurmasında (`develop` `3fc827e`) TURAN Ground ekranında yalnız İnsan ve Sırt çantası görüldü (`docs/06_ai_perception/W10_FREEZE.md`).
+- Kabul ölçütü: `dog` eşlemesi ve testi `develop`'tan kalkar; GS testleri geçer; Zeynep kaydına yazar.
+- Sonraki adım: Zeynep kaldırır ve bu kaydı kapatır.
+
 ### 2026-12-03 - Bilgi: `lidar_scan_container` kapanışta ara sıra çöküyor (SIGSEGV), `test_sim_colorized_points` "exit cleanly" kalıyor
 
 - Status: CLOSED (2026-12-14). Rover Core EXP_SHUTDOWN_001 ile düzeltti (`scan_container`: yürütücü önce yıkılıyor). İlker'in konteynerinde `develop` `8b6ed48` üzerinde 5/5 kapanış temiz (`_shared` HANDOFF 2026-12-04).
@@ -41,6 +54,18 @@
   - **A/B:** dedektör işlem süresi host ağında 353 ms, bridge'de 333 ms (fark yok). Kasım'a göre ~3× yavaşlama laptop CPU'sunun güncel simle doymasından (%97–98).
 - Kabul ölçütü: Oğuzhan native makinede `ai` ↔ host ROS'u doğrular; anahtar listesi P1'e alınır.
 - Sonraki adım: P1 iskeleti gelince AI değerleri `common/sim/real`'e taşınır ve TBD kapısı testlerle eklenir.
+
+### 2026-11-27 - B4 `/perception/ground_anomalies` ROS 2 node'u hazır -> Rover Core (R14 stand-in geçişi)
+
+- Status: OPEN
+- Gönderen: Baran Azabağaoğlu (Hat B, `AI-GROUND-003`)
+- Beklenen alıcı: Oğuzhan Elmas (Rover Core, R14 `rover_hazard` / `rover_survey`)
+- Görev sahibi: Baran Azabağaoğlu (node), Oğuzhan Elmas (bringup/entegre kabul)
+- İstenen eylem veya karar: Ayrı `rover_ground_anomaly` paketinde (`ros2_ws/src/rover_ground_anomaly/`) yer alan `ground_anomaly_node.py` (`launch/ground_anomalies.launch.py`, `config/ground_anomaly_node.yaml`) `/sensors/ground_detector/reading` dinleyip TF2 (`map <- ground_detector_link`, `spin_thread=True` + gecikmeli TF kuyruğu) ile `/perception/ground_anomalies` (`GroundAnomalyArray`) yayınlar. `rover_survey/anomaly.py` içindeki geçici `anomaly_baseline` stand-in'inin kapatılıp B4 düğümünün R14 keep-out zincirine bağlanması için Jammy/Humble konteynerinde `colcon build/test` ve B5 Gazebo canlı denemesi beklenmektedir.
+- İlgili model/dataset/config/interface: `ros2_ws/src/rover_ground_anomaly/scripts/ground_anomaly_node.py`, `ros2_ws/src/rover_ground_anomaly/rover_ground_anomaly/ground_clustering.py`, `ros2_ws/src/rover_ground_anomaly/launch/ground_anomalies.launch.py`, `ros2_ws/src/rover_survey/rover_survey/anomaly.py`, `compatibility/topic_contract.yaml`.
+- Mevcut doğrulama: `test_ground_clustering.py` (3/3), `py_compile`, `eval_ground_anomaly_baseline.py --split val`, `validate_repository.py`, `validate_person_history.py` geçti; ROS 2 Humble konteyner (`test_ground_anomaly_node.py` + gecikmeli TF testi, `colcon test`) ve canlı Gazebo doğrulaması tekrarlanacak.
+- Kabul ölçütü: Gazebo'da `anomaly_baseline:=false` + `ros2 launch rover_ground_anomaly ground_anomalies.launch.py use_sim_time:=true` ile R14 `hazard_zone_manager` keep-out üretir. `duplicate_cluster_ratio <= 0.10` hedefi, `EXP_GROUND_001` offline gözleminden sonra ancak B5 canlı Gazebo ölçümünden **önce** (ön-kayıtlı hedef olarak) belirlenmiştir.
+- Sonraki adım: PR #47 review onayı ve merge sonrası Jammy/Humble konteynerinde B5 canlı Gazebo testi.
 
 ### 2026-11-25 - Algılama nodları rover akışında çalışmıyor: başlatma, model dosyası ve imaj kararı (R11/R15 öncesi)
 

@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-24 - GS-DOG-LABEL-REMOVE-001 "Köpek" etiketi kaldırıldı
+
+- İlker'in isteğiyle (köpek sınıfı plandan çıktı) tespit panelinden `dog` = "Köpek" kaldırıldı; gelirse "dog (tanımsız sınıf)" görünür. Şema değişmedi.
+
 ## 2026-12-22 - GS-RTK-PREP-001 RTK ve harita bağı hazırlığı (W12)
 
 - MQTT 1.3.0 önerisi: WGS84 konumuna isteğe bağlı `gnss` kalitesi, yeni kalıcı `navigation_georeference`. Fake Rover `--rtk`, `--rtk-offset`. Ekranda RTK doğruluğu, haritada RTK halkası ve "harita farkı" (0,5 m üstü turuncu), "Uydu" çipi durum gösterir. WGS84 komutları kapalı. Rover Core onayı bekleniyor. Bulut: backend 279, Fake Rover 55, frontend 153 + build. GS-HANDOFF-UPDATE-001 merge edildi (#78).

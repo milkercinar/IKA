@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-24 - GS-DOG-LABEL-REMOVE-001 "Köpek" etiketi kaldırıldı
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (değişiklik, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-DOG-LABEL-REMOVE-001`, branch `feature/gs-dog-label-remove`
+- Yapılanlar: `detections.ts` `CLASS_INFO.dog` + yorum, köpek testi, `types.ts` yorumu, README satırları kaldırıldı; FREEZE notu, TESLIM satırına not.
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge.
+
 ## 2026-12-22 - GS-RTK-PREP-001 RTK ve harita bağı hazırlığı
 
 - İnsan sorumlu: Zeynep Çakır
