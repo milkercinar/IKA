@@ -1,5 +1,11 @@
 # Worklog - Rover Core
 
+## 2026-12-27 16:37 - Kısayol: tek simge `TURAN`
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Kapat simgesi ve `kapat.sh` silindi (Oğuzhan kendisi kapatıyor); Başlat simgesinin adı `TURAN`; `ac.sh` mesajları buna göre; kılavuz notu güncellendi. `desktop-file-validate` temiz, güvenilir işareti duruyor.
+
 ## 2026-12-27 15:14 – 16:28 - Masaüstü kısayolu: sistemi tek tıkla aç/kapat
 
 - İnsan sorumlu: Oğuzhan Elmas

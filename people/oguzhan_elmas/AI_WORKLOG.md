@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-27 16:37 - Masaüstü kısayolu sadeleşti: tek simge `TURAN`
+
+- Kayıt durumu: DONE.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "Turan sunum kapat a gerek yok, zaten ben kapatabiliyorum. Bir de TURAN Sunum Başlat ın adını sadece TURAN yap."
+- İstek ve kapsam: depo dışı kısayollar; robot kodu ve betikler değişmedi.
+- Başlangıç durumu: `develop` `9acfd3e0`; masaüstünde Başlat + Kapat simgeleri; sistem 16:27'den beri açık.
+- Ayrıntılı yapılanlar: Kapat simgesi (masaüstü + uygulama listesi), `kapat.sh`, `turan_kapat.png` silindi; `Name=TURAN`; `ac.sh` kapatma yönergesi `stop.sh` ya da simgeye yeniden tıklayıp `e`; kılavuz 1. adım notu.
+- Değiştirilen/oluşturulan dosyalar: `~/ika_r18_runs/sunum/kisayol/ac.sh`, `turan-sunum-baslat.desktop` (3 kopya), `KILAVUZ.md`; depoda yalnız bu kayıtlar.
+- Kararlar ve contract etkisi: contract etkisi yok.
+- Doğrulama: `desktop-file-validate` temiz; `metadata::trusted: true`; `bash -n ac.sh` temiz; validator 6/6.
+- Çalıştırılmayanlar: yeniden başlatma denemesi (yalnız ad ve mesaj metni değişti; başlatma yolu 16:27'de denenmişti).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: RViz/Chrome pencerelerini kapatmak Gazebo, broker ve arka ucu kapatmaz; sonraki çift tıklama "baştan açayım mı?" diye sorar, `e` temizleyip açar.
+- Sonraki adım: Oğuzhan'ın sunum toparlama talimatları.
+
 ## 2026-12-27 15:14 – 16:28 - Sunum için masaüstü kısayolu (sistemi aç/kapat)
 
 - Kayıt durumu: DONE.
