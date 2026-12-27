@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-27 04:00 — AE 8/8 (ekran dahil); canlı tur 335/335, tarama 142/142; `~/Desktop/sunum.zip` hazır; AF (×8) koşuyor
+- Son güncelleme: 2026-12-27 07:51 — AF 8/8 (ekran dahil); canlı tur 351/351, tarama 150/150; `~/Desktop/sunum.zip` hazır; AG (×8) koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):

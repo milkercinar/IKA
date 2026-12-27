@@ -4,9 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-27 04:00 – 07:51 - AF 8/8; AG başladı
+
+- Kayıt durumu: DONE (bu adım); AG provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-26): "tamam durmadan devam et".
+- İstek ve kapsam: 28 Aralık sunumu için günlük provalar. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu donduruldu, değişmedi.
+- Başlangıç durumu: `develop` `da1dfa2a`; AF koşuyordu.
+- Ayrıntılı yapılanlar:
+  - AF (ön kayıt 2026-12-27 03:59): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (03:59–07:50); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım, tur 304–322 s, "Failed to make progress" 0; çukura en yakın 3,74 m, hendeğe 3,03 m, en uzun adım 140 s, düşüş ≤ 0,07 m. Taramalar 8/8 (236–302 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **351/351** (başlayan), gösterim taraması **150/150**, GG→AF 205/205 prova.
+  - AG koşuyor (ön kayıt 2026-12-27 07:51): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Geçme: sayılan provaların hepsi, aynı kural.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/batch_ag.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: AF 8/8 (ekran dahil); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek pil ve Wi-Fi kapalı deneme (Oğuzhan'ın kendi provasında).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `sunum.zip`'i USB'ye, `1_ilker_sekiller/sekiller_14_15_17.zip`'i İlker'e iletmek, İlker'e sürüm yanıtı, yedek videoları USB'ye, Gazebo penceresi kararı (öneri: kapalı), 27 Aralık'ta kendi terminalinden Wi-Fi kapalı prova (önce `touch ~/ika_r18_runs/sunum/DUR` + `stop.sh`); sunumda şarj aleti takılı olsun.
+- Açık riskler ve TBD: pilde güç kısıtı ölçülmedi; `hazard_approach` 0,90 m ve yerel ayar ADR'si (ocak).
+- Sonraki adım: AG sonucu; 27 Aralık provaları; 28 Aralık sabahı sunumdan önce seri durdurulur, makine boş bırakılır.
+
 ## 2026-12-27 00:07 – 04:00 - AE 8/8; AF başladı
 
-- Kayıt durumu: DONE (bu adım); AF provaları koşuyor.
+- Kayıt durumu: DONE (AF sonucu bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (2026-12-26): "tamam durmadan devam et".
