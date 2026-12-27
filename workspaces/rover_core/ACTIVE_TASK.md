@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-27 11:43 — AG 8/8 (ekran dahil); canlı tur 367/367, tarama 158/158; `~/Desktop/sunum.zip` hazır; AH (×8) koşuyor
+- Son güncelleme: 2026-12-27 15:14 — yer istasyonuna TURAN logosu + koyu/açık tema (`develop` 0a0d8278; sunum dalı `demo/sunum-2026-12-28` 1d943ed8); testler Oğuzhan'ın isteğiyle durdu (AH 7/7; 381/381, 165/165)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):

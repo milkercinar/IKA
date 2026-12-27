@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-12-27 11:43 – 15:14 - Yer istasyonu TURAN logosu ve tema; testler durdu (AH 7/7)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- AH (ön kayıt 11:43): ah1–ah7 FINAL PASS, `gs [OK]`; 15:02 `DUR` (Oğuzhan testleri durdurdu), ah7 15:07:16'da bitti, "yielded to owner before ah8". Turlar 14 tur / 56 adım: çukur ≥ 3,79 m, hendek ≥ 3,07 m, en uzun adım 196,3 s, düşüş ≤ 0,06 m, tur 306–373 s; ah*/sim.log "Failed to make progress" 0; `stop.sh` 19/19 1 s. Taramalar 7/7 (233,3–311,8 s), şüpheli bölge (aday) 1.
+- Yer istasyonu: yeni `src/theme.ts` (tema okuma/uygulama, logo yolları, 3B renkleri), `src/theme.css` (styles.css'ten sonra; koyu ve açık değişkenler, mavi vurgu yerine siyah/beyaz; `--rover` mavisi korunur), `src/theme.test.ts` (6 test), `public/brand/` (kurt ve yazı, beyaz/siyah, 160/64 px yükseklik; favicon). `TopBar.tsx`: logo görselleri + güneş/ay düğmesi; `main.tsx`: tema ilk boyamadan önce; `CloudView.tsx`: 3B zemin/ızgara temadan, değişince yenilenir; `index.html`: favicon. Başlık "IKA Ground Station" değişmedi (`start.sh` pencereyi bu adla buluyor).
+- Logolar: alfa kanallı, kurt satır 146–932, yazı 950–1120 (arada 17 boş satır); kesip ölçeklendi.
+- Git: `feature/gs-turan-brand-theme` → `develop` `0a0d8278`; `demo/sunum-2026-12-28` (`1d943ed8`) `origin`'e itildi; `IKA-wt-lock` bu dalda. `start.sh` artık `commit 1d943ed8 (no tag)` yazıyor.
+- Kılavuz: tema/sürüm maddesi, eski görünüme dönüş komutu, ah satırı, 381/381, 220/220 (yedek `KILAVUZ.md.bak_theme`).
+
 ## 2026-12-27 07:51 – 11:43 - AG 8/8; AH ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

@@ -4,9 +4,30 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-27 11:43 – 15:14 - Yer istasyonuna TURAN logosu ve koyu/açık tema; testler durdu
+
+- Kayıt durumu: DONE (bu adım); sunum toparlama Oğuzhan'ın talimatlarıyla sürüyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-27): "logos klasörü oluşturdum … zeynepin yaptığı ground station üzerinde değişiklikler yapıcaz tasarım olarak … konsept renklerimiz siyah ve beyaz … durumlar … yeşil kırmızı … onlara dokunma … TURAN yazılı yeri sil, onun yerine logomuzu koy … dark ve açık tema modu koy … yarın ben sana söyleyene kadar testleri durduralım, artık sunacağımız şekle getirelim."
+- İstek ve kapsam: yer istasyonu ön yüzünün görünümü (Zeynep'in kodu; Oğuzhan açıkça istedi). Robot kodu, contract, MQTT/ROS arayüzü değişmedi. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `4b46ba03`; AH koşuyordu; sunum `sim-v0.6` (`af443642`).
+- Ayrıntılı yapılanlar:
+  - Oğuzhan'ın isteği (2026-12-27 ~15:00): yer istasyonu (Zeynep'in ön yüzü) TURAN konseptine: üstteki çizim + "TURAN" yazısı yerine Oğuzhan'ın logosu (kurt) ve logonun altındaki TURAN yazısı (`logos/turan_beyaz.png`, `logos/turan_siyah.png`'den kesildi); koyu/açık tema düğmesi (koyu: beyaz logo, açık: siyah logo; varsayılan koyu, tarayıcıda hatırlanır). Değişen yalnız nötr renkler (zemin, panel, çizgi, yazı, düğme, seçili sekme); durum renkleri (yeşil/turuncu/kırmızı, mavi "running"), harita veri renkleri, tespit renkleri ve pencere başlığı aynı. 3B görünüm iki temada da koyu (açık zeminde nokta bulutu kayboluyordu).
+  - `develop` `0a0d8278` (dal `feature/gs-turan-brand-theme`). Sunum için `demo/sunum-2026-12-28` = `sim-v0.6` (`af443642`) + aynı değişiklik (`1d943ed8`, yalnız `ground_station/frontend/`); `IKA-wt-lock` bu dalda. Doğrulama: `tsc --noEmit` temiz, vitest 21 dosya / 154 test (`develop`), 155 (demo), `vite build` temiz; iki temanın ekran görüntüsü; temiz Türkçe ortamda `start.sh`: "ground station page up", pencere bulundu, `READY 15:12:54`, yeni görünüm ekranda.
+  - Testler Oğuzhan'ın isteğiyle durduruldu ("yarın ben sana söyleyene kadar testleri durduralım"): AH 7/7 (ah7 15:07'de bitti, ah8 `DUR` ile başlamadı). Toplam: canlı tur **381/381**, gösterim taraması **165/165**, GG→AH 220/220 prova (hepsi eski mavi görünümle).
+- Değiştirilen/oluşturulan dosyalar: depo `ground_station/frontend/`: `src/theme.ts`, `src/theme.css`, `src/theme.test.ts`, `public/brand/turan_kurt_beyaz.png`, `turan_kurt_siyah.png`, `turan_yazi_beyaz.png`, `turan_yazi_siyah.png`, `favicon.png`, `src/TopBar.tsx`, `src/main.tsx`, `src/CloudView.tsx`, `index.html`; kayıtlar STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`.
+- Kararlar ve contract etkisi: contract etkisi yok (yalnız görünüm). Karar: 3B görünüm açık temada da koyu kalır; mavi rover/iz ve "running" rozeti veri/durum rengi sayıldı, korundu; "Ground" yazısı logonun yanında bırakıldı.
+- Doğrulama: tsc temiz; vitest 154 (`develop`) / 155 (demo) geçti; vite build temiz; iki temanın ekran görüntüsü; demo dalından temiz ortamda `start.sh` READY ve yer istasyonu sayfası. Doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yeni görünümle tur/tarama provası (Oğuzhan testleri durdurdu; değişiklik yalnız ön yüz); Safari/Mac görünümü; açık temanın projeksiyonda görünümü.
+- Git teslimi: `develop` `0a0d8278`; `origin/demo/sunum-2026-12-28` `1d943ed8`; bu kayıt `origin/develop`'ta. `main` değişmedi.
+- Handoff ve bağımlılıklar: Zeynep → ön yüzüne tema katmanı eklendi (`theme.css` styles.css'ten sonra yüklenir; renk değişkenleri orada); haberi olsun. Oğuzhan → yeni görünümü dener (sağ üstte güneş/ay); `sunum.zip`'teki yedek videolar ve İlker'in Şekil 15'i eski mavi görünümde.
+- Açık riskler ve TBD: yedek videolar/Şekil 15 eski görünümde (istenirse yeniden çekilir, tur koşturmak gerekir); açık temada turuncu/mor küçük etiketlerin okunurluğu düşük (durum renkleri isteğe göre değiştirilmedi).
+- Sonraki adım: Oğuzhan'ın sunum toparlama talimatları; testler onun sözüyle yeniden.
+
 ## 2026-12-27 07:51 – 11:43 - AG 8/8; AH başladı
 
-- Kayıt durumu: DONE (bu adım); AH provaları koşuyor.
+- Kayıt durumu: DONE (AH sonucu bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (2026-12-26): "tamam durmadan devam et".

@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-27 11:43
+Son güncelleme: 2026-12-27 15:14
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-27 11:43
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-27 15:14):
+  - Oğuzhan'ın isteği (2026-12-27 ~15:00): yer istasyonu (Zeynep'in ön yüzü) TURAN konseptine: üstteki çizim + "TURAN" yazısı yerine Oğuzhan'ın logosu (kurt) ve logonun altındaki TURAN yazısı (`logos/turan_beyaz.png`, `logos/turan_siyah.png`'den kesildi); koyu/açık tema düğmesi (koyu: beyaz logo, açık: siyah logo; varsayılan koyu, tarayıcıda hatırlanır). Değişen yalnız nötr renkler (zemin, panel, çizgi, yazı, düğme, seçili sekme); durum renkleri (yeşil/turuncu/kırmızı, mavi "running"), harita veri renkleri, tespit renkleri ve pencere başlığı aynı. 3B görünüm iki temada da koyu (açık zeminde nokta bulutu kayboluyordu).
+  - `develop` `0a0d8278` (dal `feature/gs-turan-brand-theme`). Sunum için `demo/sunum-2026-12-28` = `sim-v0.6` (`af443642`) + aynı değişiklik (`1d943ed8`, yalnız `ground_station/frontend/`); `IKA-wt-lock` bu dalda. Doğrulama: `tsc --noEmit` temiz, vitest 21 dosya / 154 test (`develop`), 155 (demo), `vite build` temiz; iki temanın ekran görüntüsü; temiz Türkçe ortamda `start.sh`: "ground station page up", pencere bulundu, `READY 15:12:54`, yeni görünüm ekranda.
+  - Testler Oğuzhan'ın isteğiyle durduruldu ("yarın ben sana söyleyene kadar testleri durduralım"): AH 7/7 (ah7 15:07'de bitti, ah8 `DUR` ile başlamadı). Toplam: canlı tur **381/381**, gösterim taraması **165/165**, GG→AH 220/220 prova (hepsi eski mavi görünümle).
 - Güncel (2026-12-27 11:43):
   - AG (ön kayıt 2026-12-27 07:51): **sunum ayarıyla tam akış 8/8, yer istasyonu ekranı dahil** (07:51–11:42); `DUR` kullanılmadı, yeniden başlatma 0. Turlar 64/64 adım, tur 299–324 s, "Failed to make progress" 0; çukura en yakın 3,77 m, hendeğe 2,99 m, en uzun adım 136 s, düşüş ≤ 0,06 m. Taramalar 8/8 (239–273 s), her birinde 1 şüpheli bölge (aday). Toplam: canlı tur **367/367** (başlayan), gösterim taraması **158/158**, GG→AG 213/213 prova.
   - AH koşuyor (ön kayıt 2026-12-27 11:43): aynı akış ×8, sunum ayarı, `DUR` ile yol verme. Plan: 27 Aralık gecesi son seri biter, sonra yeni seri yok; 28 Aralık'ta makine boş.
