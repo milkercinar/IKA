@@ -4,6 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-27 15:14 – 16:28 - Sunum için masaüstü kısayolu (sistemi aç/kapat)
+
+- Kayıt durumu: DONE.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "yarın sunumda bütün sistemi açmamız gerekecek. bunu nasıl her şeyi otomatik açacak bir kısayol haline getirebiliriz." Ardından: "kısayola hareket ettirme falan koyma, sadece sistemi başlatsın. rviz ground station falan açsın."
+- İstek ve kapsam: sunum sisteminin tek tıkla açılması; depo dışı yardımcılar. Robot kodu, contract, `start.sh`/`stop.sh` değişmedi.
+- Başlangıç durumu: `develop` `e9a58dae`; sunum sistemi 15:12'den beri açıktı; testler durdurulmuştu.
+- Ayrıntılı yapılanlar:
+  - Oğuzhan'ın isteği (16:1x): "bütün sistemi otomatik açacak bir kısayol". Masaüstüne iki simge (depo dışı, `~/ika_r18_runs/sunum/kisayol/`): `TURAN Sunum Başlat` (`ac.sh` → mevcut `start.sh` bir terminal penceresinde; READY sonrası RViz ve yer istasyonu pencereleri öne; sistem açıksa "baştan açayım mı?" sorar, varsayılan dokunmaz) ve `TURAN Sunum Kapat` (`kapat.sh` → `stop.sh`). Simgeler logodan (kurt, siyah kare). `~/.local/share/applications`'a da kopyalandı.
+  - Oğuzhan'ın düzeltmesi: "kısayola hareket ettirme falan koyma, sadece sistemi başlatsın" → denemede yaptığım `TURAN Canlı Tur` simgesi silindi; sınama turu (B2 geçti, 119,7 s) B6 ayağında durduruldu (SIGINT). `start.sh`/`stop.sh` değişmedi.
+  - Doğrulama: Türkçe yerel ayarlı temiz ortamda (`env -i`, LANG=tr_TR, LC_ALL yok) `gio launch` ile Kapat → Başlat 2 kez: READY 16:22:35 ve 16:27:25 (her biri ~80 s), `commit 1d943ed8 (no tag)`, ekran görüntüsünde RViz solda, yer istasyonu sağda, rover yerinde. Sistem 16:27'den beri açık.
+- Değiştirilen/oluşturulan dosyalar: depo dışı `~/ika_r18_runs/sunum/kisayol/{ac.sh,kapat.sh,turan-sunum-baslat.desktop,turan-sunum-kapat.desktop,turan_baslat.png,turan_kapat.png}`, `~/Desktop/turan-sunum-{baslat,kapat}.desktop`, `~/.local/share/applications/` kopyaları, `~/ika_r18_runs/sunum/KILAVUZ.md`; depoda yalnız bu kayıtlar.
+- Kararlar ve contract etkisi: contract etkisi yok. Kısayol hareket başlatmaz (Oğuzhan); tur yine terminalden `tur.sh`.
+- Doğrulama: temiz tr_TR ortamında Kapat → Başlat 2/2 (READY ~80 s), ekran görüntüsü; `desktop-file-validate` temiz; validator 6/6.
+- Çalıştırılmayanlar: Oğuzhan'ın kendi çift tıklaması (masaüstü simgesine fareyle) — `gio launch` ile aynı yol denendi; yeni test serisi (testler durdu).
+- Git teslimi: bu kayıt `origin/develop`'ta. Kısayollar depo dışında.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: Başlat penceresinde Enter'a basmak açık sisteme dokunmaz; "e" yazılırsa sistemi kapatıp yeniden açar (~1,5 dk).
+- Sonraki adım: Oğuzhan'ın sunum toparlama talimatları.
+
 ## 2026-12-27 11:43 – 15:14 - Yer istasyonuna TURAN logosu ve koyu/açık tema; testler durdu
 
 - Kayıt durumu: DONE (bu adım); sunum toparlama Oğuzhan'ın talimatlarıyla sürüyor.

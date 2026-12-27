@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-27 15:14 – 16:28 - Masaüstü kısayolu: sistemi tek tıkla aç/kapat
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `~/ika_r18_runs/sunum/kisayol/`: `ac.sh`, `kapat.sh`, iki `.desktop`, iki simge; masaüstüne ve `~/.local/share/applications`'a kuruldu, `metadata::trusted` verildi (VS Code snap ortamında gio desteklemiyor; temiz `env -i` ile verildi).
+- Canlı tur simgesi Oğuzhan'ın "hareket koyma" sözüyle kaldırıldı; sınama turu durduruldu.
+- Temiz tr_TR ortamında Kapat → Başlat 2/2, READY ~80 s; pencereler öne geliyor. Kılavuz 1. adıma not (yedek `KILAVUZ.md.bak_kisayol`).
+
 ## 2026-12-27 11:43 – 15:14 - Yer istasyonu TURAN logosu ve tema; testler durdu (AH 7/7)
 
 - İnsan sorumlu: Oğuzhan Elmas
