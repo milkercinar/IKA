@@ -1,0 +1,5 @@
+{"phase": "check", "id": "C1", "title": "Gateway ayarı okundu", "ok": true, "detail": "gazebo -> localhost:1883, TLS kapalı, şifre yok, rover_id ika-dev-oguzhan"}
+{"phase": "check", "id": "C2", "title": "Broker adresine ağdan ulaşılıyor", "ok": true, "detail": "localhost:1883 açık (1 ms)"}
+{"phase": "check", "id": "C3", "title": "MQTT girişi (şifre/TLS)", "ok": true, "detail": "Success"}
+{"phase": "check", "id": "C4", "title": "Rover duyuldu (telemetry/status)", "ok": true, "detail": "runtime_mode gazebo"}
+{"phase": "check", "id": "C5", "title": "Video adresi", "ok": true, "detail": "VIDEO_TRANSPORT=TBD: video yok, kontrol atlandı"}

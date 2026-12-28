@@ -1,0 +1,5 @@
+[GEÇTİ] C1 Gateway ayarı okundu — gazebo -> localhost:1883, TLS kapalı, şifre yok, rover_id ika-dev-oguzhan
+  [GEÇTİ] C2 Broker adresine ağdan ulaşılıyor — localhost:1883 açık (1 ms)
+  [GEÇTİ] C3 MQTT girişi (şifre/TLS) — Success
+  [GEÇTİ] C4 Rover duyuldu (telemetry/status) — runtime_mode gazebo
+  [GEÇTİ] C5 Video adresi — VIDEO_TRANSPORT=TBD: video yok, kontrol atlandı

@@ -1,0 +1,14 @@
+== Uçtan uca demo (http://127.0.0.1:8010) ==
+  [GEÇTİ] D1 Backend açık, broker bağlı — rover_id ika-dev-oguzhan, sözleşme 1.2.0
+  [GEÇTİ] D2 Rover verisi ekranda (taze durum mesajı) — 0.0 s, mod gazebo
+  [GEÇTİ] D3 Noktaya git (2, 1) tamamlandı ve rover hedefte — HTTP 202, durum completed, 7.6 s, konum (1.828, 0.825)
+  [GEÇTİ] D4 Alan taraması kabul edildi (24 m²) — HTTP 202
+  [KALDI] D5 Tarama rotası ve şüpheli nokta ekranda — şüpheli nokta 0 (300. s), rota var
+  [GEÇTİ] D6 Tarama son durumu geldi (completed/partial) — completed, %100, şüpheli bölge 1, 0 s
+  [KALDI] D7 Tespit mesajları geliyor (kamera kutuları) — perception_detections hiç gelmedi
+  [GEÇTİ] D8 Yazılı/sesli istek -> taslak -> onay -> görev tamamlandı — taslak Yerel haritada x=1 m, y=2 m noktasına git., onay HTTP 202, durum completed
+  [GEÇTİ] D9 Durdur: giden görev iptal oldu — durdur -> cancelled 57 ms (sınır 2000)
+  [GEÇTİ] D10 Eve dön tamamlandı, rover evde — durum completed, 13.1 s, konum (0.202, 0.179)
+  [KALDI] D11 Olay kaydı demo adımlarını yazdı — eksik: ['hazard_new']
+  [GEÇTİ] D12 MQTT'de video yok: yalnız sözleşme konuları, küçük mesajlar (3B harita ayrı sınırla) — 11 konu, en büyük mesaj 1022 B (sınır 65536), 3B harita en büyük 320435 B (sınır 409600), sözleşme dışı: yok
+  [GEÇTİ] D13 Canlı 3B harita panele geliyor, anlık durum ve olay akışına girmiyor — 40000 nokta, yaş 4.8 s, kırpıldı: True, anlık durumda: False
