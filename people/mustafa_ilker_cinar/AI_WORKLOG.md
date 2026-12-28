@@ -11,8 +11,9 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - İşi yapan: Mustafa İlker Çınar. İlker "githubdaki conflicti hallet açık prdaki" dedi.
 - Kişinin bu görevdeki rolü: contributor (PR Zeynep Çakır'ın, `GS-RTK-PREP-001`)
 - İstek ve kapsam: PR #81 (`feature/gs-rtk-prep`) `develop` ile çakışıyordu. Yalnız çakışma çözüldü; Zeynep'in kodu ve MQTT 1.3.0 önerisi değiştirilmedi.
+- Başlangıç durumu: PR #81 GitHub'da `CONFLICTING`; dal tabanı `913737f`, `develop` `5f3a351`.
 - Ayrıntılı yapılanlar: `origin/develop` (`5f3a351`) dala birleştirildi. Tek çakışma `workspaces/_shared/HANDOFF.md`: iki bağımsız yeni kayıt (develop: 2026-12-28 TURAN günü Gazebo tekrarları → Zeynep; dal: 2026-12-22 RTK/MQTT 1.3.0 önerisi → Oğuzhan) ikisi de korundu, en yeni üstte. Develop'un sözleşme/şema dosyalarına dokunmadığı kontrol edildi (gizli sürüm çakışması yok).
-- Değiştirilen dosyalar: `workspaces/_shared/HANDOFF.md` (birleştirme), `people/mustafa_ilker_cinar/AI_WORKLOG.md`.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/_shared/HANDOFF.md` (birleştirme), `people/mustafa_ilker_cinar/AI_WORKLOG.md`.
 - Kararlar ve contract etkisi: none. PR'ın HANDOFF kabul ölçütü ("Oğuzhan onayı olmadan merge edilmez") korunur; PR birleştirilmedi.
 - Doğrulama: çakışma işareti kalmadı; CI PR üzerinde. Yerel validator çalıştırılmadı (Windows Python'da PyYAML yok).
 - Çalıştırılmayanlar: GS backend/frontend testleri (dosyaları değişmedi).
