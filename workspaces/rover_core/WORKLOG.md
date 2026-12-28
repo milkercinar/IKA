@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-28 12:40 – 13:07 - Sunum sonrası: klasör birleştirme, veri temizliği, sürüm aracı, GS Gazebo ölçümü, EXP_NAV_081 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Worktree'ler `IKA-calisma/{kod,sim,kayit,sunum}`; 47 eski klasör kaldırıldı (hepsi temiz, uzakta). `lock`'taki takip dışı `test_sim_start_probe.py` `~/ika_r18_runs/_arsiv/`e kopyalandı.
+- `~/ika_r18_runs` 102 → 12 GB.
+- `scripts/sim_release/` (`87729778`), `turan_day.py` Gazebo sonuçları (`d2fc3b6b`), EXP_NAV_081 ön kaydı (`d76e7486`), koşu 13:06.
+
 ## 2026-12-27 19:46 - Ekip PR'ları: #81 çakışması çözüldü, merge bekliyor
 
 - İnsan sorumlu: Oğuzhan Elmas

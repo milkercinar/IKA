@@ -4,6 +4,30 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-28 12:40 – 13:07 - Sunum sonrası: klasörler, veri temizliği, sürüm aracı, GS Gazebo ölçümü, EXP_NAV_081
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_081 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-28 ~12:50): "1,2 maddelerine katılıyorum, 2. madde için aceleye gerek kalmadı. deneriz çalışan bir mvp çıktıkça maine alırsın. şimdi hiç durmadan çalış, en iyi haline getireye çalışcaz. durmadan testler yapıp eskimiş testleri silerek en iyi haline getir, bir de Projelerim klasörüne bir sürü İKA klasörü oluşturmuşsun. yapabiliyorsan onları tek klasörde birleştir. benden haber bekleme ... bu otonomi işini bitirene kadar çalış. bitirince ilker ve baranın alanına el atacağız."
+- İstek ve kapsam: otonomiyi en iyi hâle getirmek; klasör ve veri düzeni; sürüm testi. Fiziksel hareket yok.
+- Başlangıç durumu: `develop` `5422c353`; 47 `IKA-wt-*` worktree (19 GB); `~/ika_r18_runs` 102 GB; sistem yeniden başlamıştı.
+- Ayrıntılı yapılanlar:
+  - 28 Aralık sunumu bitti. Oğuzhan (12:50): "hiç durmadan çalış ... eskimiş testleri silerek en iyi haline getir ... İKA klasörlerini tek klasörde birleştir ... otonomi işini bitirene kadar çalış; sonra İlker ve Baran'ın alanı". #81 ocakta (sözleşme ADR); `develop` → `main` "çalışan bir MVP çıktıkça". Testler yeniden açık.
+  - **Klasör birleştirme:** 47 `IKA-wt-*` worktree'nin hepsi temizdi ve HEAD'leri `origin`'deydi; kaldırıldı (yerel dallar ana `.git`'te duruyor). Yeni düzen `~/Desktop/Projeler/IKA-calisma/{kod,sim,kayit,sunum}`; yer istasyonu `.venv` + `node_modules` `sim` ve `sunum` içinde. `sunum/start.sh` ve TURAN kısayolu `IKA-calisma/sunum`'dan; temiz tr_TR ortamında READY ~80 s (12:53).
+  - **Eski test verisi:** `~/ika_r18_runs` 102 GB → 12 GB (rosbag `.db3`, `.npz/.npy`, 20 MB üstü dosyalar). Korunan: `sunum`, `TESLIM_USB`, renk değerlendirme veri setleri `color017/data{,_tex,_rec}` + araçlar.
+  - **Sürüm testi aracı depoda:** `scripts/sim_release/` (`run_release.sh OUT [AŞAMALAR]` + batarya/rampa/hendek araçları; `develop` `87729778`). Hendek aracı EXP_RELEASE_013 verisinde aynı sonucu verdi (8.02/7.65/7.62).
+  - **Yer istasyonu Gazebo ölçümü (slayt 13 sözü):** Zeynep'in `turan_day.py`'si bu makinede: EXP_GCS_005 komutlar 10/10, p50 98 ms, p95 101 ms; EXP_GCS_009 en yavaş 0,156 s; EXP_GCS_006 hata 12/12, demo 10/13 (D5/D11 300 s bekleme Fake'e göre; D7 model yok). `develop` `d2fc3b6b`, HANDOFF → Zeynep.
+  - **EXP_NAV_081** ön kayıt `d76e7486` (eşikler 12-23 taslağıyla aynı). Aday `edd37407` (`02ef4b5` + `develop`). Koşu 13:06'da başladı (`~/ika_r18_runs/nav081/run.sh`, ~14 saat).
+- Değiştirilen/oluşturulan dosyalar: depo `scripts/sim_release/*` (yeni), `workspaces/_shared/HANDOFF.md`, `workspaces/ground_station/experiments/raw/turan_day_gazebo_20261228_0956/`, `workspaces/rover_core/experiments/EXP_NAV_081.md`, bu kayıtlar; depo dışı `~/ika_r18_runs/sunum/{start,tur,rehearse*}.sh` + `KILAVUZ.md` yolları, `~/ika_r18_runs/gcs1228/stack.sh`, `~/ika_r18_runs/nav081/{run,wait}.sh`.
+- Kararlar ve contract etkisi: contract etkisi yok. EXP_NAV_081 eşikleri taslakla aynı tutuldu. Zeynep'in aracına dokunulmadı (D5 süresi önerisi HANDOFF'ta).
+- Doğrulama: temiz tr_TR ortamında `start.sh` READY (yeni klasör); hendek aracı eski veride aynı sonuç; doğrulayıcılar 6/6 (her commit).
+- Çalıştırılmayanlar: `run_release.sh`'ın tam koşusu (aşama 5 EXP_NAV_081 içinde koşacak); D7 (model yok).
+- Git teslimi: `develop` `87729778`, `d2fc3b6b`, `d76e7486` ve bu kayıt; `feature/escape-repeat-fullpath-081` `edd37407` `origin`'de. `main` değişmedi.
+- Handoff ve bağımlılıklar: Zeynep → D5 süresi ve Gazebo sonuçları (HANDOFF 2026-12-28). İlker → model indirilmeden D7 koşulamaz.
+- Açık riskler ve TBD: K3 kısa turlarında her seferinde RViz + Chrome pencereleri açılır (ekran kullanımı); 50 dk takılma bekçisi kurulu.
+- Sonraki adım: EXP_NAV_081 sonucu → geçerse DECISIONS eki + `develop` + tam sürüm listesi (`sim-v0.7` adayı); bu arada y7 konum kaybı tasarımı.
+
 ## 2026-12-27 19:46 - Ekip PR çakışmaları: Zeynep #81 çözüldü, merge onay bekliyor
 
 - Kayıt durumu: DONE (çakışma); merge Oğuzhan kararını bekliyor.

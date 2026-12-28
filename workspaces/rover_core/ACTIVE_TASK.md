@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-27 19:46 — Zeynep #81 çakışmaları çözüldü (`e094b00e`, MERGEABLE; merge Oğuzhan onayı/ADR bekler); İlker/Baran PR'ları zaten `develop`'ta; testler hâlâ durdu
+- Son güncelleme: 2026-12-28 13:07 — sunum bitti; klasörler `IKA-calisma`'da birleşti, eski veri 102→12 GB, sürüm aracı depoda, GS Gazebo ölçümü yapıldı, EXP_NAV_081 koşuyor (ön kayıt `d76e7486`)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
