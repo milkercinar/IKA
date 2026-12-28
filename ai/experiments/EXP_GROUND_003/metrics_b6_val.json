@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "EXP_GROUND_003",
+  "split": "val",
+  "evaluated_at": "2026-12-20T19:58:30Z",
+  "classifier_threshold": 0.2,
+  "summary": {
+    "total_scenarios": 4,
+    "surveyed_area_total_m2": 576.0,
+    "inert_targets_total": 16,
+    "nuisance_pockets_total": 3,
+    "high_priority_markers": 14,
+    "flagged_low_priority_nuisance": 4,
+    "markers_per_inert_target": 0.875,
+    "true_positives_inert": 14,
+    "false_positives_inert_total": 0,
+    "false_positives_spurious_only": 0,
+    "nuisance_clusters_mineralized_pocket": 0,
+    "false_negatives_inert": 2,
+    "duplicate_clusters_inert": 0
+  },
+  "primary_metrics": {
+    "event_precision": 1.0,
+    "event_recall": 0.875,
+    "event_f1": 0.9333,
+    "operator_screen_precision": 1.0,
+    "nuisance_alarm_trigger_rate": 0.0,
+    "nuisance_pockets_triggered": 0
+  },
+  "localization_metrics": {
+    "centroid_localization_error_mean_m": 0.0949,
+    "centroid_localization_error_median_m": 0.0791,
+    "centroid_localization_error_p95_m": 0.1869,
+    "centroid_localization_error_max_m": 0.1973,
+    "uncertainty_calibration_ratio": 1.0
+  },
+  "operational_metrics": {
+    "duplicate_cluster_ratio_inert": 0.0,
+    "false_positive_density_inert_per_m2": 0.0
+  }
+}

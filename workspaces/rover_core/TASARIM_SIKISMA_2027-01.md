@@ -45,3 +45,12 @@ Durum: not (2026-12-23, Oğuzhan Elmas). Deney değil, karar değil. Uygulama 28
 - Gerilememesi gerekenler: hendek zarfı 3/3 (7,2 ≤ x−137 ≤ 8,1, |y−44| ≤ 0,45), `hazard_approach` ≥ 4/5, `ramp_over` 2/2, batarya G1 ≥ 17/18, G2 9/9.
 - Tam sürüm listesi (EXP_RELEASE_013 ile aynı) geçmeden `main`'e girmez.
 - Güvenlik zinciri değişikliği olduğu için DECISIONS ek kaydı gerekir.
+
+## Aday kod ve ilk keşif (2026-12-23 15:01)
+
+- Seçenek 1 dalda: `feature/escape-repeat-fullpath-081` `02ef4b5` (`develop`'ta değil). İlk kaçıştan sonra ilerlemesiz en çok 2 tekrar (`repeat_without_progress_max: 2`, toplam 3 kaçış, 0,9 m); varsayılan 0 = EXP_NAV_078 davranışı. Birim test 20/20.
+- Duman (keşif, kanıt değil): `behavior_server` `escape_backup_fullpath`/`escape_forward_fullpath` eklentilerini yükledi, `bt_navigator` ağacı yükleyip etkinleşti, hata yok.
+- Sıkışma sondası başlangıcı (dünya (−26.72, −0.11), yön 1.70, B7'ye) **başlangıç kapanı** içeriyor: araç z=1,8'den düşüp boş haritayla başlıyor; "turn zeroed" + geri kaçış "unobserved ground behind" + ileri kaçış "mapped hazard ahead"; iki kaçış da süre aşımıyla hareketsiz biter, hiçbiri kaydedilmez (`remember` yalnız ≥ hareket), Nav2 78,7 s'de vazgeçer.
+  - Eski ağaç (`sim-v0.6`, `IKA-wt-lock`): 14 denemede 1 (alo2). Aday: 12 denemede 2 (fp2, fq1). Üçünde de imza aynı (78,7–79,2 s, bitiş (−26.86, −0.04)) ve adayın tekrar kuralı tetiklenmedi ("full path" satırı 0). **Gerileme kanıtı yok; kapan `sim-v0.6`'da da var.**
+- Sonuç: seçenek 1, **iki yönün de kapı tarafından kapalı olduğu** durumu çözmez (tekrar hakkı hareketsiz kaçışa bir şey katmaz). Bu tür, haritanın dolmasını beklemek (Wait) ya da seçenek 2 benzeri bir "görülmemiş arka zemin" ele alışı ister. EXP_NAV_081 ön kaydında bu başlangıç ayrı bir keşif satırı olarak raporlanmalı, kanıt kümesine karıştırılmamalı.
+

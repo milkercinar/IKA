@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-24 - GS-DOG-LABEL-REMOVE-001 "Köpek" etiketi kaldırıldı
+
+- İlker'in isteğiyle (köpek sınıfı plandan çıktı) tespit panelinden `dog` = "Köpek" kaldırıldı; gelirse "dog (tanımsız sınıf)" görünür. Şema değişmedi.
+
 ## 2026-12-22 - GS-ANY-COMPUTER-001 Her bilgisayarda tek komut
 
 - `tools/gs_start.py` (broker, Fake Rover, kamera, backend, ekran; `--sunum`, `--gateway gazebo`) ve `tools/gs_test.py` (doğrulayıcılar, Fake Rover, backend, ekran testleri + build) Mac, Linux ve Windows'ta aynı komutla çalışır; yalnız standart kitaplık. Bulgu ve düzeltme: EXP_GCS_005 canlı 3B haritayı (`mapping_cloud`, tasarım gereği WebSocket'e gitmez) "kayıp" sayıyordu; artık ayrı sayılıyor. `turan_day.py` Fake Rover ile 6/6. Sözleşme değişmedi.

@@ -1,6 +1,6 @@
-# AI / Perception metrics report — W09 draft (visual line)
+# AI / Perception metrics report — W09, frozen for W10 (visual line)
 
-**Status: W09 DELIVERED, 2026-12-03: verified on the releases `sim-v0.1` and `sim-v0.3` (current `main`). The W10 freeze follows on 31 December.** This draft covers the visual line (front-camera detection, colorized cloud, detection position) owned by Mustafa İlker Çınar. The ground-anomaly line (Baran Azabağaoğlu, `EXP_GROUND_*`) reports separately.
+**Status: FROZEN for W10 on 2026-12-24 at `develop` `3fc827e` ([W10_FREEZE.md](W10_FREEZE.md)). W09 was delivered on 2026-12-03 (verified on `sim-v0.1` and `sim-v0.3`).** This draft covers the visual line (front-camera detection, colorized cloud, detection position) owned by Mustafa İlker Çınar. The ground-anomaly line (Baran Azabağaoğlu, `EXP_GROUND_*`) reports separately.
 
 The W09 deliverable in `deadlines.pdf` is "deliver the EXP_AI and EXP_FUSION metrics together with the release candidate".
 - **`sim-v0.1`.** Rover Core chose and promoted `sim-v0.1` = `c78ba95` (2026-11-25; tag `sim-v0.1`, `main`). The visual-line parts it contains were re-verified on that commit (§6).
@@ -90,6 +90,27 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 - **Effect.** This is wrong operator information, not a vehicle-safety issue.
 - **How the Ground Station shows detections.** It displays the score and confirms a detection only after it appears in 2 of 3 frames.
 - **Planned fix.** Animal classes (MVP I12), possibly using COCO animal photos; not started.
+
+### 3.6 Rover Core's natural terrains ([EXP_AI_012](../../ai/experiments/EXP_AI_012/README.md), 2026-12-14)
+
+The deployed detector was run on the textured natural worlds of 2026-12-12/13, with the rover static at each manifest start. Targets are those of EXP_FUSION_003/005, pre-registered.
+
+| Terrain | Person recall | Backpack recall | False alarms |
+| --- | --- | --- | --- |
+| rocky | 1.000 | 1.000 | 0 |
+| hills | 1.000 | **0.000** | 0 |
+| forest | 1.000 | **0.000** | **97 in 60 scans** (`person` on tree trunks) |
+
+- **Person stays robust:** recall 1.000 on every terrain, with the same position error of about 0.15 m.
+- **Backpack is located but not confident.** On hills and forest the backpack box is in the right place, but its confidence is 0.21–0.23, below the 0.40 threshold. This is a domain-shift pattern.
+- **Tree trunks.** In the forest, trunks are reported as `person`.
+- **Next step.** The pre-registered decision is a separate retraining task (`dataset_v0.3` with natural-terrain renders and tree trunks as negatives). The threshold is not tuned.
+
+### 3.7 Re-training on natural terrain was tried and not adopted ([EXP_AI_013](../../ai/experiments/EXP_AI_013/README.md), 2026-12-24)
+
+- New simulation set `dataset_v0.3`: 1500 renders on Rover Core's textured natural terrains. Test terrains and test object models were never used in training.
+- The re-trained candidate found more backpacks (v0.3 test backpack AP 0.668 → 0.710; recall at 0.40: 0.83 → 0.90) but raised `truck` false alarms (15 → 41) and fell below the fixed photo floor (v0.1 AP 0.381 < 0.384). Three of the five pre-registered rules failed, so **the deployed model stays**.
+- Context: the deployed model already finds 83 % of backpacks on the 300 held-out natural-terrain images. EXP_AI_012's 0 % on hills and forest is one hard pose per terrain, not a general failure.
 
 ## 4. Engineering checks
 
@@ -190,7 +211,7 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
    - replace the tool-check table in §4b with the result.
 
    The Ground Station display delay is Zeynep's side and is not in this measurement.
-3. **Freeze (W10, 31 December).** Freeze the model card, `dataset_version`, this report and the demo commands.
+3. **Freeze (W10, 31 December).** Done on 2026-12-24: [W10_FREEZE.md](W10_FREEZE.md) (model card and sha256, data versions, checks on `3fc827e`, demo commands, this report).
 
 ## Presentation table (short)
 
@@ -204,4 +225,6 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 | Works while driving and turning | 100 % detection, about 99.5 % colour, up to 0.54 m/s and 0.93 rad/s | EXP_FUSION_003/004 |
 | Reaches the Ground Station link quickly | All MQTT messages schema-valid, 5 Hz, camera → MQTT < 0.5 s (p95, laptop) | EXP_AI_010 |
 | No phantom detections while moving | 0 false alarms in 261 scans (edge-aware rule) | EXP_FUSION_005 |
-| Honest limits | Simulation only; dog seen as person; the first false-alarm definition failed and was replaced in advance | §3.5, §5 |
+| Person found on natural terrain too | 100 % on hills, rocky and forest; the backpack and tree trunks are the known weak spots | EXP_AI_012 |
+| Natural-terrain re-training | Tried with a pre-registered test, not adopted (more backpacks found, but more truck false alarms); the deployed model stays | EXP_AI_013 |
+| Honest limits | Simulation only; dog seen as person; backpack and tree trunks on natural terrain; the first false-alarm definition failed and was replaced in advance | §3.5, §3.6, §5 |

@@ -1,5 +1,19 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-12-28 — TURAN günü Gazebo tekrarları Oğuzhan'ın bilgisayarında koşuldu (`turan_day.py`) → Zeynep
+
+- Gönderen: Oğuzhan Elmas (Rover Core; uygulayan Oğuzhan Elmas). Alıcı: Zeynep Çakır. Durum: OPEN (Zeynep'in okuması).
+- Ortam: `develop` `87729778`, yerli Humble, varsayılan düz test dünyası (zararsız sanal hedefler), `rover_gateway` + Mosquitto 127.0.0.1, `ROVER_ID=ika-dev-oguzhan` (`scripts/native_env.sh oguzhan`), `ground_station/gateways/gazebo.env` = `MQTT_HOST=127.0.0.1` (git dışı). Kendi 8000 backend'i kapalıydı. Simülasyon kanıtıdır, güvenlik iddiası değildir.
+- Sonuç (`workspaces/ground_station/experiments/raw/turan_day_gazebo_20261228_0956/ozet.md`):
+  - EXP_GCS_007 bağlantı 5/5; ayrı backend (8010) GEÇTİ.
+  - EXP_GCS_009 (H2): en yavaş yanıt 0,156 sn → önerilen `GS_NO_ANSWER_S=10` (varsayılan zaten 10).
+  - EXP_GCS_005 (H11): komutlar 10/10 yanıtlandı, komut → yanıt p50 98,3 ms, p95 101,2 ms; durdur → iptal p95 98,0 ms.
+  - EXP_GCS_006 hatalar 12/12. Demo 10/13: **D5** (şüpheli nokta 300. sn'de 0), **D11** (`hazard_new` yok; D5'e bağlı), **D7** (`perception_detections` yok).
+- Yorum (araç ayarı, ekran hatası değil):
+  - D5/D11: Gazebo rover'ı 24 m² kutuyu Fake Rover'dan yavaş tarıyor; tarama sonunda olay kaydına "şüpheli bölge sayısı 1 (aday)" düştü (09:59:18 UTC), ama `SURVEY_TIMEOUT_S = 300` dolduktan sonra. Gazebo için ya süre uzatılmalı (öneri: tarama son aşamaya kadar, en çok 900 sn) ya da kutu küçültülmeli (`inert_01` (3,0; 1,5)'te). Araç senin kodun; ben değiştirmedim.
+  - D7: algılama düğümü (`detections:=true`) bu makinede yok; ONNX modeli `~/ika_data` altında indirilmemiş (`ai/tools/fetch_models.sh`, İlker). Model gelince aynı komutla tekrarlanır.
+- İlk deneme (09:55 UTC) `ROVER_ID` kabukta olmadığı için 1. adımda durdu; klasörü silindi. Not: `turan_day.py` kökte `.env` arıyor; Gazebo makinesinde `scripts/native_env.sh <kişi>` kaynaklandıktan sonra çalıştırın.
+
 ## 2026-12-15 — PR #63 (host ağı) yerli makinede denendi ve `develop`'a birleştirildi → İlker
 
 - Gönderen: Oğuzhan Elmas (Rover Core; uygulayan Oğuzhan Elmas). Alıcı: Mustafa İlker Çınar.
