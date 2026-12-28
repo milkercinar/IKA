@@ -165,7 +165,7 @@
 
 ## 2026-11-25 — Sürüm kararı: `sim-v0.1` = `c78ba95`, `sim-v0.2` engebeli arazi -> İlker (AI/Perception), Zeynep (Ground Station), herkes (bilgi)
 
-- Durum: OPEN (terfi Oğuzhan'da; `sim-v0.2` adayı henüz seçilmedi)
+- Durum: CLOSED (2026-12-28: terfiler yapıldı; `sim-v0.2` … `sim-v0.6` çıktı, güncel `sim-v0.6` `af44364`)
 - Koordinatör: Oğuzhan Elmas (ADR 2026-11-25 "Simülasyon Sürümleri")
 - İlker — W09 için baz: **`sim-v0.1` = `c78ba95`** (2026-11-24; düz alan; EXP_RELEASE_002 18/18). Senin R11 bağlantın (`c920a0e`) bu commit'ten sonra; W09'da R11 gerekiyorsa güncel `develop` kullan.
 - Herkes — `sim-v0.2` = engebeli arazide hareket edebilen sürüm (çukur/hendek/uçurum, eğimler; dağ parkuru hedefte). Aday, R16 eğim teslimi ve tam kabulden sonra seçilecek: [SIM_V0_2_RELEASE_CHECKLIST.md](../../docs/11_testing/SIM_V0_2_RELEASE_CHECKLIST.md).
@@ -208,7 +208,7 @@
 
 ## 2026-11-24 — R12 düşük batarya davranışı (Gazebo) -> Zeynep (Ground Station, Fake Rover)
 
-- Durum: ANSWERED (2026-12-01; Fake Rover'a aynı eşikler eklendi, `GS-PARITY-LATENCY-001`; Oğuzhan kapatır)
+- Durum: CLOSED (2026-12-28, Oğuzhan adına ekip: Fake Rover eşikleri 2026-12-01'den beri yerinde, sonraki GS sürümleri ve EXP_GCS koşuları bu davranışla geçti)
 - Koordinatör: Oğuzhan Elmas (`R12-LOW-BATTERY-054`; ADR "R12 Düşük Batarya Politikası: Uyarıda Yeni Tarama Reddi, Kritikte Kendi İzinden Dönüş"; deney `EXP_SURVEY_008`)
 - Zeynep — Gazebo'nun yeni davranışı (MQTT 1.1.0 / payload 1.0.0 değişmedi; yeni alan yok):
   - **Batarya ≤ %20 (uyarı):** `telemetry/status` `LOW_BATTERY` + `health: warning` (mevcut). Süren tarama devam eder. Yeni tarama reddedilir: `mission/status` `failed`, `error_code: BATTERY_LOW`; `mission/survey_status` `failed`, `completion_code: BATTERY_LOW`, geçerli alan 0. Git ve eve dön serbest.
@@ -236,7 +236,7 @@
 - Kabul: İlker uygulamaları kendi kayıtlarında bildirir; R11 Gazebo kabulü Rover Core'da.
 ## 2026-11-24 — Fake Rover taramayı kanıtsız zemin kalmışken "completed / ALL_REACHABLE_CELLS_VISITED" bitiriyor -> Zeynep (Fake Rover)
 
-- Durum: ANSWERED (2026-12-01; Zeynep düzeltti, `GS-PARITY-LATENCY-001`, Fake tarafı yeniden koşuldu: `workspaces/ground_station/experiments/EXP_GCS_004.md`; Oğuzhan kapatır)
+- Durum: CLOSED (2026-12-28, Oğuzhan adına ekip: Zeynep'in düzeltmesi EXP_GCS_004'te yeniden koşuldu; Gazebo tarafı TURAN günü 2026-12-28'de EXP_GCS_006 hata 12/12)
 - Koordinatör: Oğuzhan Elmas (`R12-GCS-PARITY-052`, deney `EXP_GCS_003`; Fake Rover kodu değiştirilmedi)
 - Zeynep yanıtı (2026-12-01): Öneri uygulandı. Tamamlama kuralı Gazebo'nun `coverage.completion`'ı ile aynı (ada ya da ulaşılabilir alanın %2'sinden fazlası bilinmeyen -> `partial` + `PARTIAL_UNSCANNED_OR_UNREACHABLE`, gerekçe `detail`'de). Keep-out içindeki rota noktaları silinmiyor, kenarına taşınıyor; araç keep-out içindeyse önce dışarı çıkıyor. Şeritler poligonun üst kenarına kadar yayılıyor. Aynı poligonda ikinci tarama artık 0.1 s'de değil ~45 s'de bitiyor, tutarlı kodla.
 - Bulgu: `repeated_anomaly` senaryosunda keep-out yeniden planlaması rotadaki noktaları siliyor. Rota bitince `SurveyRun.finish_phase()` kapsama bakmadan `completed` + `ALL_REACHABLE_CELLS_VISITED` döndürüyor. Gazebo aynı durumu `partial` ve gerekçeyle bitiriyor. Mayın farkındalıklı anlamda bu, taranmamış ulaşılabilir zemini "hepsi ziyaret edildi" diye raporlamak demek.
