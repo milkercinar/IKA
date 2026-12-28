@@ -15,6 +15,8 @@
   - Escape forwards only when backing is refused (EXP_NAV_077, DECISIONS 2026-12-20 "İleri kaçış"): EscapeDriveOnHeading
     with EscapeBackUp's newly-covered check, 0.3 m at 0.05 m/s. EXP_NAV_076 slopes 9: across a 3 m corridor between
     two 1 m platforms, tail at one wall foot, the turn and the back-up refused and all six retries spent in 29 s.
+  - Last plan fallback GridBasedSmac (EXP_NAV_082): Smac 2D, exact goal, only when both NavFn planners fail. NavFn's
+    path trace can circle in a pocket and give up although the goal is reachable (EXP_NAV_081 slopes 1).
   SurveyArea goals use their own tree (rover_survey survey_navigate_to_pose.xml); it is unchanged.
 -->
 <root main_tree_to_execute="MainTree">
@@ -27,6 +29,7 @@
               <Fallback name="GoalOrNearestReachable">
                 <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
                 <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBasedApproach"/>
+                <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBasedSmac"/>
               </Fallback>
               <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
             </RecoveryNode>

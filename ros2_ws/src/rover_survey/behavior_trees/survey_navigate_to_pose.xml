@@ -13,6 +13,8 @@
     diag020 run 3, v04c s2: 2/16/57 "Collision Ahead" and the survey ended partial).
     EscapeBackUp refuses only lethal/unknown cells the footprint newly covers;
     rover_vehicle's reverse map gate and the Collision Monitor stay in force.
+  - Plan fallback GridBasedSmac (Smac 2D, exact goal like GridBased, EXP_NAV_082) only when NavFn finds the goal but
+    cannot trace the path back (its trace circles in a pocket); the survey keeps no wider-tolerance planner.
   Fewer retries than the default: rover_survey gives a stuck goal up itself and
   covers the ground later from another side.
 -->
@@ -22,7 +24,10 @@
       <PipelineSequence name="NavigateWithReplanning">
         <RateController hz="1.0">
           <RecoveryNode number_of_retries="1" name="ComputePathToPose">
-            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+            <Fallback name="NavFnOrSmac">
+              <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+              <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBasedSmac"/>
+            </Fallback>
             <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
           </RecoveryNode>
         </RateController>

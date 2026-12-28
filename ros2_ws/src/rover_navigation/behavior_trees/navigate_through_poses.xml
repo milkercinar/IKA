@@ -4,6 +4,7 @@
   checkers (general + precise for survey lanes, ADR 2026-11-22 R13 Dilim 2b) and Humble
   rejects an unnamed checker when more than one is loaded.
   No Spin recovery (EXP_NAV_068), as navigate_to_pose.xml and survey_navigate_to_pose.xml.
+  Plan fallback GridBasedSmac (Smac 2D, EXP_NAV_082) when NavFn cannot trace a path, as in the other two trees.
 -->
 <root main_tree_to_execute="MainTree">
   <BehaviorTree ID="MainTree">
@@ -13,7 +14,10 @@
           <RecoveryNode number_of_retries="1" name="ComputePathThroughPoses">
             <ReactiveSequence>
               <RemovePassedGoals input_goals="{goals}" output_goals="{goals}" radius="0.7"/>
-              <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="GridBased"/>
+              <Fallback name="NavFnOrSmac">
+                <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="GridBased"/>
+                <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="GridBasedSmac"/>
+              </Fallback>
             </ReactiveSequence>
             <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
           </RecoveryNode>
