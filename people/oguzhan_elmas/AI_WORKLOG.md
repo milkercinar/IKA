@@ -4,6 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-28 14:53 – 16:26 - NavFn iz döngüsü kök nedeni, Smac 2D yedek adayı, yer istasyonu başlığı
+
+- Kayıt durumu: IN_PROGRESS (sırt sondası koşuyor; aday henüz ön kayıtlı değerlendirmeden geçmedi).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam durmadan devam et"; ürün adı TURAN BARS.
+- İstek ve kapsam: EXP_NAV_081 düşüşlerinin kök nedenleri ve düzeltmeleri; ürün adının arayüze yansıması. Fiziksel hareket yok.
+- Başlangıç durumu: `develop` `07195b19`; `sim` ağacı `develop` `bb0ea0c8`.
+- Ayrıntılı yapılanlar:
+  - NavFn kaynağı (1.1.20) çevrimdışı derlendi; yayınlanan costmap + robot + hedefle tekrar hatayı üretmedi (9 döküm, ±0.6 m kaydırma 0/49 hata).
+  - Canlı planlayıcıya LD_PRELOAD: `calcPath` + `gradCell` birebir kopya; hata dönüşünde planlayıcının `costarr/potarr/path` dizileri dosyaya. 24/24 hata `path_too_long`: iz, bilinmeyen-serbest sınırında 3–4 adımlık döngüde 1200 adımı bitiriyor (NavFn yalnız 2 adımlık salınımı yakalar).
+  - Aday `feature/navfn-cycle-smac-fallback` `835441c8`: Smac 2D son yedek, üç ağaç + `nav2_simulation.yaml` + `package.xml` + statik test.
+  - Duman (keşif): `negative` 3/3, `slopes` 3/3; 2 kurtarma, Smac hatası 0. `negative` c_below_cliff ayağı hem `develop`'ta hem adayda yavaş (275–414 s): ayrı iyileştirme konusu.
+  - GS başlığı "TURAN Ground" (`5f3a351c`), sunum betikleri iki başlığı tanıyor.
+- Değiştirilen/oluşturulan dosyalar: aday dalda `navigate_to_pose.xml`, `navigate_through_poses.xml`, `survey_navigate_to_pose.xml`, `nav2_simulation.yaml`, `rover_navigation/package.xml`, `CMakeLists.txt`, `test/test_planner_fallback.py`; `develop`'ta `ground_station/frontend/index.html`; kayıtlar. Depo dışı: `navfn_probe/{watch.py,run.sh,run2.sh,analyze.py,analyze_bin.py,jitter.py,preload/}`, `crest_probe/{dump.py,run.sh,view.py}`, `sunum/{start.sh,record.sh,kisayol/ac.sh}`.
+- Kararlar ve contract etkisi: contract etkisi yok. Planlayıcı yedeği güvenlik zinciri değil (kapılar, RPP çarpışma denetimi ve Collision Monitor aynı). `develop`'a ön kayıtlı değerlendirmeden sonra girer.
+- Doğrulama: statik test 3/3, `rover_survey` 77/77, ön yüz 154/154 + tsc + build, doğrulayıcılar 6/6; duman testleri yukarıda.
+- Çalıştırılmayanlar: adayın ön kayıtlı değerlendirmesi (sırt ve köşe düzeltmeleriyle birlikte yapılacak).
+- Git teslimi: `develop` `5f3a351c` (başlık) ve bu kayıt; aday dal `origin`'de. `main` değişmedi.
+- Handoff ve bağımlılıklar: Zeynep'e bilgi — sekme başlığı değişti (ön yüz tasarım yetkisi kapsamında).
+- Açık riskler ve TBD: Smac yolu NavFn yolundan biraz farklı şekilli; yalnız iki NavFn düştüğünde kullanılır.
+- Sonraki adım: sırt sondası dökümlerinin analizi → sırt/köşe düzeltmesi → birleşik ön kayıt ve değerlendirme.
+
 ## 2026-12-28 13:39 – 14:53 - EXP_NAV_081 sonucu, NavFn yol çıkarma sondası, ürün adı TURAN BARS
 
 - Kayıt durumu: IN_PROGRESS (NavFn sondası koşuyor).

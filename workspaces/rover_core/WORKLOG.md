@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-28 14:53 – 16:26 - NavFn iz döngüsü, Smac 2D yedek adayı, GS başlığı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NavFn kayıt sondası p1 (yayınlanan costmap: çevrimdışı tekrar hatayı üretmedi) → LD_PRELOAD `calcPath` kopyası (p3, s1): 24/24 `path_too_long`, 3–4 adımlık döngü.
+- Aday `835441c8` (Smac 2D son yedek) + statik test; duman `negative` 3/3, `slopes` 3/3, 2 kurtarma.
+- GS başlığı `5f3a351c`.
+
 ## 2026-12-28 13:39 – 14:53 - EXP_NAV_081 sonucu (düştü), NavFn sondası, ürün adı TURAN BARS
 
 - İnsan sorumlu: Oğuzhan Elmas

@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-28 14:53 — EXP_NAV_081 düştü (K1 slopes 7/10, aday alınmadı); NavFn yol çıkarma hatası için kayıt sondası koşuyor; ürün adı TURAN BARS
+- Son güncelleme: 2026-12-28 16:26 — NavFn iz döngüsü kök nedeni bulundu; Smac 2D yedek adayı `835441c8` (duman 6/6); sırt sondası koşuyor; GS başlığı TURAN Ground
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
