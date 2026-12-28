@@ -1,4 +1,4 @@
-# Eğimli arazide hedefe ısrar: kaynak taraması ve TURAN İKA için yöntem
+# Eğimli arazide hedefe ısrar: kaynak taraması ve TURAN BARS için yöntem
 
 Durum: 2026-12-03 araştırma + uygulama (ekip, Oğuzhan Elmas'ın isteği).
 
@@ -48,7 +48,7 @@ Dünya notu: eğim şeritleri birbirinden ayrı. Her biri 1 m yüksek, 3 m'lik b
   - Planlayıcı düşen sınırları kara listeye alır, bu da ulaşılabilir alanlardan erken vazgeçmeye yol açar [19].
   - Bizde bilinmeyen hücreler zaten planlanabilir (`allow_unknown: true`). Görülmemiş bir yoldan geçmek planda kendiliğinden var; araç gördükçe yeniden planlar.
 
-## 3. TURAN İKA için seçilen yöntem
+## 3. TURAN BARS için seçilen yöntem
 
 | Konu | Seçim | Neden |
 |---|---|---|

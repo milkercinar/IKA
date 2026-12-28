@@ -4,6 +4,23 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-28 — OPS-PR81-CONFLICT-001 — Zeynep'in PR #81 çakışmasının giderilmesi
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "githubdaki conflicti hallet açık prdaki" dedi.
+- Kişinin bu görevdeki rolü: contributor (PR Zeynep Çakır'ın, `GS-RTK-PREP-001`)
+- İstek ve kapsam: PR #81 (`feature/gs-rtk-prep`) `develop` ile çakışıyordu. Yalnız çakışma çözüldü; Zeynep'in kodu ve MQTT 1.3.0 önerisi değiştirilmedi.
+- Ayrıntılı yapılanlar: `origin/develop` (`5f3a351`) dala birleştirildi. Tek çakışma `workspaces/_shared/HANDOFF.md`: iki bağımsız yeni kayıt (develop: 2026-12-28 TURAN günü Gazebo tekrarları → Zeynep; dal: 2026-12-22 RTK/MQTT 1.3.0 önerisi → Oğuzhan) ikisi de korundu, en yeni üstte. Develop'un sözleşme/şema dosyalarına dokunmadığı kontrol edildi (gizli sürüm çakışması yok).
+- Değiştirilen dosyalar: `workspaces/_shared/HANDOFF.md` (birleştirme), `people/mustafa_ilker_cinar/AI_WORKLOG.md`.
+- Kararlar ve contract etkisi: none. PR'ın HANDOFF kabul ölçütü ("Oğuzhan onayı olmadan merge edilmez") korunur; PR birleştirilmedi.
+- Doğrulama: çakışma işareti kalmadı; CI PR üzerinde. Yerel validator çalıştırılmadı (Windows Python'da PyYAML yok).
+- Çalıştırılmayanlar: GS backend/frontend testleri (dosyaları değişmedi).
+- Git teslimi: birleştirme commit'i `feature/gs-rtk-prep` dalına normal push (force yok).
+- Handoff ve bağımlılıklar: Zeynep ve Oğuzhan — PR'ın merge kararı Oğuzhan onayında. Bilgi: 12-28 kaydında D7 (`perception_detections` yok) Oğuzhan'ın makinesinde ONNX modelinin indirilmemesinden; `ai/tools/fetch_models.sh` ile çözülür.
+- Açık riskler ve TBD: yok.
+- Sonraki adım: CI sonucu; Oğuzhan'ın #81 onayı.
+
 ## 2026-12-24 22:45 +03 — AI-FULLTEST-001 — Dondurma sonrası tüm testler + `test_ground_station_sample.py` uyumluluk düzeltmesi
 
 - Kayıt durumu: COMPLETED

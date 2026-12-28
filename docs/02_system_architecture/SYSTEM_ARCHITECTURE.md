@@ -10,7 +10,7 @@ Status: **Frozen unless an accepted ADR changes it.**
 
 As of 2026-10-25 the chassis, mounted motors/drivers, battery, Jetson Orin NX 16 GB, FlySky i6 system and ESP32-class parts are owner-reported present but unverified. Major sensors, detector and field network are absent; exact ratings/interfaces remain TBD. Software is simulation-primary and the physical platform is in pre-integration. The boxes below are logical interfaces, not evidence that absent hardware has arrived.
 
-TURAN Robotics güncel ekip markasıdır; TURAN İKA ürün adıdır. Önceki BÖRÜ tarihsel marka kaydıdır.
+TURAN Robotics güncel ekip markasıdır; TURAN BARS ürün adıdır. Önceki BÖRÜ tarihsel marka kaydıdır.
 
 ## Boundaries
 

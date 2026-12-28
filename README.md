@@ -1,4 +1,4 @@
-# TURAN İKA — Modüler Otonom Paletli Platform
+# TURAN BARS — Modüler Otonom Paletli Platform
 
 **TURAN Robotics** ekip/marka adıdır; sloganı **Engineering the Future of Autonomy**. `IKA` repository adıdır. Önceki BÖRÜ adı tarihsel marka bağlamıdır. Güncel ürün yönü, sabit paletli platform + sabit algılama/otonomi + çıkarılabilir ön görev modülleridir. İlk modül hedefi zemin araştırmasıdır; modül tanıma/CAN ve fiziksel modül henüz uygulanmadı. [Tek kaynak ürün mimarisi](docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md).
 

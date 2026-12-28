@@ -1,6 +1,6 @@
 # Project Brief
 
-TURAN İKA is the modular autonomous tracked platform developed by TURAN Robotics (repository `IKA`). The Senior Design software demonstration is validated in simulation; a physical rover remains the primary longer-term integration target. The same interfaces power Fake, Gazebo and future physical providers. Current product scope and proof limits: [TURAN_PRODUCT_ARCHITECTURE.md](TURAN_PRODUCT_ARCHITECTURE.md).
+TURAN BARS is the modular autonomous tracked platform developed by TURAN Robotics (repository `IKA`). The Senior Design software demonstration is validated in simulation; a physical rover remains the primary longer-term integration target. The same interfaces power Fake, Gazebo and future physical providers. Current product scope and proof limits: [TURAN_PRODUCT_ARCHITECTURE.md](TURAN_PRODUCT_ARCHITECTURE.md).
 
 Current state (2026-11-04): a partial tracked/drive/battery/Jetson/RC platform is `reported_present_unverified`; major sensors and removable mission module are not present. Software development proceeds through Fake/Gazebo/replay; physical motion remains gated. Airy 96, UM982 and multi-camera panorama are candidates/targets, not received inventory. [CURRENT_HARDWARE_STATE.md](../03_hardware/CURRENT_HARDWARE_STATE.md) is authoritative.
 

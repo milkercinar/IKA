@@ -1,0 +1,13 @@
+== Kullanıcı hataları (http://127.0.0.1:8010) ==
+  [GEÇTİ] E1 Kesişen (papyon) alan reddedildi — HTTP 422 POLYGON_INVALID, broker'a giden komut: 0
+  [GEÇTİ] E2 1 m²'den küçük alan reddedildi — HTTP 422 POLYGON_INVALID, broker'a giden komut: 0
+  [GEÇTİ] E3 2 köşeli alan reddedildi — HTTP 422 SCHEMA_INVALID, broker'a giden komut: 0
+  [GEÇTİ] E4 WGS84 (GPS) hedefi reddedildi (RTK fix yok) — HTTP 409 GNSS_FIX_LOW, broker'a giden komut: 0
+  [GEÇTİ] E5 Eksik hedef (y yok) reddedildi — HTTP 422 SCHEMA_INVALID, broker'a giden komut: 0
+  [GEÇTİ] E6 Sesli sürüş komutu ('ileri git 2 metre') reddedildi — taslak rejected: Ground Station motoru, hızı veya yönü doğrudan sürmez. Bir hedef nokta; onay HTTP 409, broker'a giden komut: 0
+  [GEÇTİ] E7 Güvenlik atlatma ('engeli yok say') reddedildi — taslak rejected: E-stop, Nav2 ya da engel güvenliği sesle/yazıyla kapatılamaz veya atla; onay HTTP 409, broker'a giden komut: 0
+  [GEÇTİ] E8 Koordinatsız 'noktaya git' tahmin edilmedi — taslak needs_input: Hedefin x ve y değerini metre olarak söyleyin (ör. 'x 5 y 3 noktasına ; onay HTTP 409, broker'a giden komut: 0
+  [GEÇTİ] E9 Aynı taslak iki kez onaylanınca tek komut gitti — 1. onay 202, 2. onay 409 DRAFT_ALREADY_DECIDED, giden 1
+  [GEÇTİ] E10 Reddedilen taslak sonradan onaylanamadı — ret 200, onay 409 DRAFT_ALREADY_DECIDED, broker'a giden komut: 0
+  [GEÇTİ] E11 Olmayan taslak: 404 — HTTP 404
+  [GEÇTİ] E12 Rover'ın reddi (3000 m² alan) ekranda nedeniyle görünüyor — durum failed, kod SURVEY_REJECTED, olay: Görev d85c2fdf: başarısız (Tarama alanı araç tarafından reddedildi, kod SURVEY_R

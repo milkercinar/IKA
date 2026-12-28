@@ -4,6 +4,70 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-28 13:39 – 14:53 - EXP_NAV_081 sonucu, NavFn yol çıkarma sondası, ürün adı TURAN BARS
+
+- Kayıt durumu: IN_PROGRESS (NavFn sondası koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam durmadan devam et"; "Bu arada Tankın ismi TURAN İKA değil, TURAN BARS. Çünkü TURAN için birden fazla ürün üreteceğiz, İKA çok ham bir isimdi. Şimdi çalışmaya devam et."
+- İstek ve kapsam: otonomiyi en iyi hâle getirme işine devam; ürün adını belgelere işlemek. Fiziksel hareket yok.
+- Başlangıç durumu: `develop` `bb0ea0c8`; EXP_NAV_081 13:06'dan beri koşuyor (`slopes` 4/5).
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_081 `slopes` 7/10 bitti (1, 5, 8 düştü), `mountain` 10/10. Ön kayıt kuralıyla (K1 ≥ 9/10) aday alınmadı. Kalan aşamalar sonucu değiştiremeyeceği için 14:47'de durduruldu; o aşamalar "sonuç yok" diye yazıldı.
+  - Düşüş analizi: koşu 1 NavFn "Failed to create a plan from potential when a legal potential was found" (32 kez; A* ve Dijkstra ikisi de düştü, araç başlangıçta kaldı). Koşu 5 25° platform sırtı: bilinmeyen alandan "tam yol", kapı dönüşü ve ileriyi kesti, tekrar kuralı 2 kez çalıştı ama işe yaramadı. Koşu 8 e) kuzeydoğu köşesi 5.04 m (EXP_RELEASE_013 koşu 4 ile aynı tür).
+  - NavFn hatası eski günlüklerde yaygın (nav011'den beri; `negative`, doğal arazi, batarya, sunum provası). Nav2 1.1.20 `navfn_planner.cpp` + `navfn.cpp` kaynağı okundu ve çevrimdışı derlendi (scratchpad `navfn/replay`). Kayıt sondası `watch.py`: hata anında `/global_costmap/costmap_raw`, robot (tf map→base_footprint), son hedef ve planlayıcı satırları `.npz`'ye. `run.sh`: `sim` ağacını `develop`'a alır, derler, `negative` ×3 + kayıtçı.
+  - Ürün adı TURAN BARS: README, AI_INSTRUCTIONS.md, AGENTS.md, AI_CONTEXT.md, TURAN_PRODUCT_ARCHITECTURE.md, SYSTEM_ARCHITECTURE.md, modül/araştırma/özet belgeleri; DECISIONS 2026-12-28 girişi. Bellek notu eklendi.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_NAV_081.md` (sonuç), `DECISIONS.md`, yukarıdaki 13 belge, Rover Core STATUS/ACTIVE_TASK/WORKLOG, bu kayıt. Depo dışı: `~/ika_r18_runs/navfn_probe/{watch.py,run.sh}`.
+- Kararlar ve contract etkisi: contract etkisi yok. Ürün adı kararı Oğuzhan'ın; kod/topic/MQTT kimlikleri (`ika_*`) değişmedi (ADR gerekir). Aday dal `origin`'de kalır, `develop`'a girmez.
+- Doğrulama: EXP_NAV_081 `runs.tsv` ve günlükler; doğrulayıcılar 6/6 (commit öncesi).
+- Çalıştırılmayanlar: EXP_NAV_081 B (kalan), E+K2, K3, bilgi sondaları — durduruldu, sonuç yok.
+- Git teslimi: `develop`'a bu kayıt commit'i (docs). `main` değişmedi.
+- Handoff ve bağımlılıklar: yok. İlker'in `OGRENME_REHBERI.md`'sindeki eski ad onun klasöründe olduğu için değiştirilmedi.
+- Açık riskler ve TBD: NavFn kök nedeni henüz bilinmiyor; sırt sıkışması ve kuzeydoğu köşesi açık.
+- Sonraki adım: NavFn dökümlerini `replay` ile çözmek → düzeltme adayı + ön kayıt; ardından sırt sondası, y7 sondası.
+
+## 2026-12-28 12:40 – 13:07 - Sunum sonrası: klasörler, veri temizliği, sürüm aracı, GS Gazebo ölçümü, EXP_NAV_081
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_081 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-28 ~12:50): "1,2 maddelerine katılıyorum, 2. madde için aceleye gerek kalmadı. deneriz çalışan bir mvp çıktıkça maine alırsın. şimdi hiç durmadan çalış, en iyi haline getireye çalışcaz. durmadan testler yapıp eskimiş testleri silerek en iyi haline getir, bir de Projelerim klasörüne bir sürü İKA klasörü oluşturmuşsun. yapabiliyorsan onları tek klasörde birleştir. benden haber bekleme ... bu otonomi işini bitirene kadar çalış. bitirince ilker ve baranın alanına el atacağız."
+- İstek ve kapsam: otonomiyi en iyi hâle getirmek; klasör ve veri düzeni; sürüm testi. Fiziksel hareket yok.
+- Başlangıç durumu: `develop` `5422c353`; 47 `IKA-wt-*` worktree (19 GB); `~/ika_r18_runs` 102 GB; sistem yeniden başlamıştı.
+- Ayrıntılı yapılanlar:
+  - 28 Aralık sunumu bitti. Oğuzhan (12:50): "hiç durmadan çalış ... eskimiş testleri silerek en iyi haline getir ... İKA klasörlerini tek klasörde birleştir ... otonomi işini bitirene kadar çalış; sonra İlker ve Baran'ın alanı". #81 ocakta (sözleşme ADR); `develop` → `main` "çalışan bir MVP çıktıkça". Testler yeniden açık.
+  - **Klasör birleştirme:** 47 `IKA-wt-*` worktree'nin hepsi temizdi ve HEAD'leri `origin`'deydi; kaldırıldı (yerel dallar ana `.git`'te duruyor). Yeni düzen `~/Desktop/Projeler/IKA-calisma/{kod,sim,kayit,sunum}`; yer istasyonu `.venv` + `node_modules` `sim` ve `sunum` içinde. `sunum/start.sh` ve TURAN kısayolu `IKA-calisma/sunum`'dan; temiz tr_TR ortamında READY ~80 s (12:53).
+  - **Eski test verisi:** `~/ika_r18_runs` 102 GB → 12 GB (rosbag `.db3`, `.npz/.npy`, 20 MB üstü dosyalar). Korunan: `sunum`, `TESLIM_USB`, renk değerlendirme veri setleri `color017/data{,_tex,_rec}` + araçlar.
+  - **Sürüm testi aracı depoda:** `scripts/sim_release/` (`run_release.sh OUT [AŞAMALAR]` + batarya/rampa/hendek araçları; `develop` `87729778`). Hendek aracı EXP_RELEASE_013 verisinde aynı sonucu verdi (8.02/7.65/7.62).
+  - **Yer istasyonu Gazebo ölçümü (slayt 13 sözü):** Zeynep'in `turan_day.py`'si bu makinede: EXP_GCS_005 komutlar 10/10, p50 98 ms, p95 101 ms; EXP_GCS_009 en yavaş 0,156 s; EXP_GCS_006 hata 12/12, demo 10/13 (D5/D11 300 s bekleme Fake'e göre; D7 model yok). `develop` `d2fc3b6b`, HANDOFF → Zeynep.
+  - **EXP_NAV_081** ön kayıt `d76e7486` (eşikler 12-23 taslağıyla aynı). Aday `edd37407` (`02ef4b5` + `develop`). Koşu 13:06'da başladı (`~/ika_r18_runs/nav081/run.sh`, ~14 saat).
+- Değiştirilen/oluşturulan dosyalar: depo `scripts/sim_release/*` (yeni), `workspaces/_shared/HANDOFF.md`, `workspaces/ground_station/experiments/raw/turan_day_gazebo_20261228_0956/`, `workspaces/rover_core/experiments/EXP_NAV_081.md`, bu kayıtlar; depo dışı `~/ika_r18_runs/sunum/{start,tur,rehearse*}.sh` + `KILAVUZ.md` yolları, `~/ika_r18_runs/gcs1228/stack.sh`, `~/ika_r18_runs/nav081/{run,wait}.sh`.
+- Kararlar ve contract etkisi: contract etkisi yok. EXP_NAV_081 eşikleri taslakla aynı tutuldu. Zeynep'in aracına dokunulmadı (D5 süresi önerisi HANDOFF'ta).
+- Doğrulama: temiz tr_TR ortamında `start.sh` READY (yeni klasör); hendek aracı eski veride aynı sonuç; doğrulayıcılar 6/6 (her commit).
+- Çalıştırılmayanlar: `run_release.sh`'ın tam koşusu (aşama 5 EXP_NAV_081 içinde koşacak); D7 (model yok).
+- Git teslimi: `develop` `87729778`, `d2fc3b6b`, `d76e7486` ve bu kayıt; `feature/escape-repeat-fullpath-081` `edd37407` `origin`'de. `main` değişmedi.
+- Handoff ve bağımlılıklar: Zeynep → D5 süresi ve Gazebo sonuçları (HANDOFF 2026-12-28). İlker → model indirilmeden D7 koşulamaz.
+- Açık riskler ve TBD: K3 kısa turlarında her seferinde RViz + Chrome pencereleri açılır (ekran kullanımı); 50 dk takılma bekçisi kurulu.
+- Sonraki adım: EXP_NAV_081 sonucu → geçerse DECISIONS eki + `develop` + tam sürüm listesi (`sim-v0.7` adayı); bu arada y7 konum kaybı tasarımı.
+
+## 2026-12-27 19:46 - Ekip PR çakışmaları: Zeynep #81 çözüldü, merge onay bekliyor
+
+- Kayıt durumu: DONE (çakışma); merge Oğuzhan kararını bekliyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "ilker, baran ve zeynepin yaptığı bazı şeyler conflict olmuş, prda kalmış, maine çekmemişsin. bunları düzeltmemiz lazım. bir de insan vs. ai ları test edebileceğimiz bir simülasyon ortamı oluştursak daha iyi olur."
+- İstek ve kapsam: ekip PR'larını bulmak ve çakışmaları düzeltmek (Oğuzhan açıkça istedi; Zeynep'in dalına yalnız merge commit). Simülasyon ortamı isteği için kapsam soruldu.
+- Başlangıç durumu: `develop` `913737f3`; `main` `af443642` (`sim-v0.6`); açık PR #81 CONFLICTING.
+- Ayrıntılı yapılanlar: `gh pr list` açık/kapalı; İlker #61–#85 ve Baran #79/#80 merge edilmiş (2026-12-24); `70be5238` = `aed7c15d` kopyası; `feature/gs-sim-bridge` (2026-11-07, PR yok) eski deneme. #81: `develop` dala merge edildi, 5 kayıt dosyası çözüldü, `e094b00e` itildi; PR MERGEABLE.
+- Değiştirilen/oluşturulan dosyalar: `feature/gs-rtk-prep` üzerinde `ground_station/UI_CONTRACT_FREEZE.md`, `people/zeynep_cakir/AI_WORKLOG.md`, `workspaces/ground_station/{ACTIVE_TASK,STATUS,WORKLOG}.md` (yalnız çakışma çözümü); bu kayıtlar.
+- Kararlar ve contract etkisi: #81 MQTT 1.2.0 → 1.3.0 (eklemeli) öneriyor; merge edilmedi. Karar Oğuzhan'da; ADR gerekir. `main` yalnız sürümle ilerler.
+- Doğrulama: birleşik dalda validator 6/6, backend 279 passed 2 skipped, Fake Rover 53 passed 2 skipped, frontend 158 passed, tsc, vite build.
+- Çalıştırılmayanlar: Gazebo ile #81 (rover_gateway bu alanları yayınlamıyor); sürüm ölçütleri (testler durduruldu).
+- Git teslimi: `origin/feature/gs-rtk-prep` `e094b00e`; bu kayıt `origin/develop`'ta. `main` değişmedi.
+- Handoff ve bağımlılıklar: Zeynep → PR'ı çakışmasız; dalını çekmeli (`git pull`). Oğuzhan → #81 merge kararı.
+- Açık riskler ve TBD: `develop` → `main` sürümü için ölçütler (EXP_RELEASE_013'te iki ölçüt düşmüştü).
+- Sonraki adım: Oğuzhan'ın #81, `main` ve simülasyon ortamı kararları.
+
 ## 2026-12-27 16:37 - Masaüstü kısayolu sadeleşti: tek simge `TURAN`
 
 - Kayıt durumu: DONE.

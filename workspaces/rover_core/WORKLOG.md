@@ -1,5 +1,29 @@
 # Worklog - Rover Core
 
+## 2026-12-28 13:39 – 14:53 - EXP_NAV_081 sonucu (düştü), NavFn sondası, ürün adı TURAN BARS
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- EXP_NAV_081: `slopes` 7/10 → K1 düştü, aday alınmadı. Kalan aşamalar durduruldu (14:47, süreç kimlikleriyle). Düşüş türleri sonuç bölümünde.
+- NavFn kayıt sondası (`~/ika_r18_runs/navfn_probe/{watch.py,run.sh}`), `sim` ağacı `develop` `bb0ea0c8`'e alındı; `negative` ×3 koşuyor.
+- Ürün adı TURAN BARS: güncel belgeler + DECISIONS.
+
+## 2026-12-28 12:40 – 13:07 - Sunum sonrası: klasör birleştirme, veri temizliği, sürüm aracı, GS Gazebo ölçümü, EXP_NAV_081 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Worktree'ler `IKA-calisma/{kod,sim,kayit,sunum}`; 47 eski klasör kaldırıldı (hepsi temiz, uzakta). `lock`'taki takip dışı `test_sim_start_probe.py` `~/ika_r18_runs/_arsiv/`e kopyalandı.
+- `~/ika_r18_runs` 102 → 12 GB.
+- `scripts/sim_release/` (`87729778`), `turan_day.py` Gazebo sonuçları (`d2fc3b6b`), EXP_NAV_081 ön kaydı (`d76e7486`), koşu 13:06.
+
+## 2026-12-27 19:46 - Ekip PR'ları: #81 çakışması çözüldü, merge bekliyor
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `gh pr list`: açık tek PR #81 (Zeynep, RTK). `develop` `feature/gs-rtk-prep`'e merge edildi; çakışan 5 kayıt dosyasında iki taraf korundu (STATUS/WORKLOG/AI_WORKLOG en yeni üstte; FREEZE kronolojik; ACTIVE_TASK açık iş RTK). Kod çakışması yoktu. `e094b00e` itildi, PR MERGEABLE (BLOCKED = inceleme/onay).
+- Testler (birleşik dal): validator 6/6, backend 279/2 skip, Fake Rover 53/2 skip, frontend 158, tsc, build.
+- Merge edilmedi: sözleşme değişikliği, Oğuzhan onayı + ADR gerekir.
+
 ## 2026-12-27 16:37 - Kısayol: tek simge `TURAN`
 
 - İnsan sorumlu: Oğuzhan Elmas

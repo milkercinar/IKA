@@ -1,7 +1,7 @@
 # Presentation Outline
 
 1. Problem: hazardous/difficult areas and operator risk.
-2. TURAN Robotics brand, TURAN İKA modular product and `IKA` repository; BÖRÜ historical name.
+2. TURAN Robotics brand, TURAN BARS modular product and `IKA` repository; BÖRÜ historical name.
 3. Physical tracked rover primary target; simulation contingency.
 4. Architecture Freeze v0.1 and Fake/Gazebo/Real parity.
 5. One LiDAR + IMU + GNSS/RTK + odometry + front RGB + logical ground-detector architecture; physical models TBD.

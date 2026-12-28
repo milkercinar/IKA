@@ -1,11 +1,11 @@
-# TURAN İKA — Ürün Mimarisi ve Kapsam Sınırı
+# TURAN BARS — Ürün Mimarisi ve Kapsam Sınırı
 
 Durum: Oğuzhan'ın 2026-11-04 ürün yönü; gereksinim/tasarım kararıdır, uygulanmış özellik listesi değildir. Teknik durum [PROJECT_STATUS.md](../../PROJECT_STATUS.md), fiziksel durum [CURRENT_HARDWARE_STATE.md](../03_hardware/CURRENT_HARDWARE_STATE.md), çalışan arayüzler [Interface v1](../10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md) ile doğrulanır.
 
 ## Kimlik ve hedef
 
 - **TURAN Robotics** ekip/marka; slogan **Engineering the Future of Autonomy**.
-- **TURAN İKA** modüler otonom paletli kara aracı ürün yönü; repository adı `IKA` kalır. **TURAN Ground** yer istasyonu ürün adı. Önceki BÖRÜ adı tarihsel marka bağlamıdır.
+- **TURAN BARS** modüler otonom paletli kara aracı ürün yönü; repository adı `IKA` kalır. **TURAN Ground** yer istasyonu ürün adı. Önceki BÖRÜ adı tarihsel marka bağlamıdır.
 - Okul/Senior Design yazılım gösteriminin doğrulama kapsamı simülasyondur. Kısmi paletli fiziksel platform ekipte `reported_present_unverified` durumundadır; otonom sürüş, sensör kurulumu veya elektrik kabulü kanıtı değildir. Fiziksel prototip, güvenlik ve donanım kapıları geçilirse ayrı doğrulama hattıdır.
 - Uzun vadeli vizyon: modüler UGV, araştırma/çevre verisi toplama, robot kol gibi farklı görev modülleri, başka UGV/UAV ile koordinasyon ve yarışmalar. Bunlar mevcut SDP kabul kriteri veya mevcut donanım değildir. Drone Dock da ileriki dönem fikridir.
 

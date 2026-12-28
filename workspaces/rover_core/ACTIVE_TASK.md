@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-27 16:37 — masaüstünde tek simge `TURAN` (yalnız sistemi açar, hareket yok); testler hâlâ durdu (381/381, 165/165)
+- Son güncelleme: 2026-12-28 14:53 — EXP_NAV_081 düştü (K1 slopes 7/10, aday alınmadı); NavFn yol çıkarma hatası için kayıt sondası koşuyor; ürün adı TURAN BARS
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
