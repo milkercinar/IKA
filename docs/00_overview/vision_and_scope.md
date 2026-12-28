@@ -1,6 +1,6 @@
 # Vision and Scope
 
-Güncel ürün kimliği ve üç sistemli modüler yön için [TURAN Product Architecture](TURAN_PRODUCT_ARCHITECTURE.md) esastır. TURAN Robotics ekip/marka, TURAN İKA ürün, `IKA` repository adıdır. Okul yazılım gösterimi simülasyonda doğrulanır; fiziksel platform ayrı kabul kapısındadır.
+Güncel ürün kimliği ve üç sistemli modüler yön için [TURAN Product Architecture](TURAN_PRODUCT_ARCHITECTURE.md) esastır. TURAN Robotics ekip/marka, TURAN BARS ürün, `IKA` repository adıdır. Okul yazılım gösterimi simülasyonda doğrulanır; fiziksel platform ayrı kabul kapısındadır.
 
 ## Current Senior Design Scope
 

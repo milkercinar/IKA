@@ -1,5 +1,14 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-28 — Paletli Araç Ürün Adı: TURAN BARS (marka/ürün adı)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-28; kaydeden ekip).
+
+- **Karar:** paletli aracın ürün adı **TURAN BARS**. "TURAN İKA" adı bırakıldı.
+- **Neden:** TURAN Robotics altında birden fazla ürün olacak; "İKA" (insansız kara aracı) bir ürün adı olarak fazla genel ve hamdı.
+- **Değişmeyen:** TURAN Robotics marka, TURAN Ground yer istasyonu. Repo adı `IKA`; paket, topic, frame, `ROVER_ID` ve MQTT adları (`ika_*`, `/ika/...` vb.) kod ve sözleşme kimliğidir, bu kararla değişmez. Bunların değişmesi ADR ister.
+- **Uygulama:** güncel tanıtım ve yön belgeleri (README, AI_INSTRUCTIONS.md, AGENTS.md, AI_CONTEXT.md, TURAN_PRODUCT_ARCHITECTURE.md, SYSTEM_ARCHITECTURE.md, modül ve araştırma belgeleri) "TURAN BARS" olarak güncellendi. Eski tarihli kayıtlardaki (DECISIONS, WORKLOG, AI_WORKLOG, eski görev kayıtları) "TURAN İKA" geçmiş kayıt olarak kalır.
+
 ## 2026-12-20 — İleri Kaçış: Geri Kaçış Reddedilince `EscapeDriveOnHeading` (simülasyon, kurtarma davranışı)
 
 Status: Accepted (ekip, 2026-12-20; dayanak: sahibin 2026-12-17 06:46 onayı ("bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin ben onay verdim sana") ve 2026-12-20 "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme" sözü). Kod `develop`'a yalnız EXP_NAV_077 ön kayıtlı ölçütlerinin hepsi geçerse girer. Sahibe ilk dönüşünde bildirilecek. Geri almak için operatör ağaçlarındaki `Fallback`'ten `DriveOnHeading` satırını silmek yeter; o zaman eski tek geri kaçışa dönülür.

@@ -1,6 +1,6 @@
-# AI Context — TURAN İKA
+# AI Context — TURAN BARS
 
-Bu dosya proje açıldığında okunacak kısa ve authoritative bağlamdır. **2026-11-04 ürün yönü:** TURAN Robotics (slogan: Engineering the Future of Autonomy), TURAN İKA ve TURAN Ground. `IKA` repo adı; BÖRÜ tarihsel markadır. Güncel üçlü ürün mimarisi [TURAN_PRODUCT_ARCHITECTURE.md](docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md) içindedir. Tasarım hedefi uygulanmış özellik değildir.
+Bu dosya proje açıldığında okunacak kısa ve authoritative bağlamdır. **2026-11-04 ürün yönü:** TURAN Robotics (slogan: Engineering the Future of Autonomy), TURAN BARS ve TURAN Ground. `IKA` repo adı; BÖRÜ tarihsel markadır. Güncel üçlü ürün mimarisi [TURAN_PRODUCT_ARCHITECTURE.md](docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md) içindedir. Tasarım hedefi uygulanmış özellik değildir.
 
 **2026-11-07 çalışma yetkisi:** [DECISION_AUTHORITY.md](docs/01_team/DECISION_AUTHORITY.md) her role günlük geliştirme, yerel ortam ve yeşil CI sonrası `develop` teslim yetkisi verir. Oğuzhan'ın kişisel onayı rutin iş ve Ground iç route/araçları için beklenmez. Paylaşılan ROS/MQTT/Gateway sözleşmesi ilgili alan sahiplerinin ADR ve testleriyle değişir; fiziksel güvenlik ve `main` release kapıları ayrıdır.
 
@@ -9,7 +9,7 @@ Bu dosya proje açıldığında okunacak kısa ve authoritative bağlamdır. **2
 ## Kimlik ve Başarı Tanımı
 
 - Teknik proje: **İKA**, otonom paletli keşif roverı.
-- Güncel ekip/marka: **TURAN Robotics**; ürün **TURAN İKA**. Okul teknik dosyasında `İKA` teknik proje adı kullanılabilir.
+- Güncel ekip/marka: **TURAN Robotics**; ürün **TURAN BARS** (2026-12-28 kararı; önceki ad "TURAN İKA"). Okul teknik dosyasında `İKA` teknik proje adı kullanılabilir.
 - Amaç: hazardous/difficult area exploration, core 3D mapping, mine-aware bounded-area survey ve AI-assisted situational awareness.
 - Birincil teslim: fiziksel rover. Donanım/sponsorluk başarısızlığında aynı interface'lerle simulation-based contingency.
 - Canonical demo: Ground Station harita hedefi -> Gateway -> Nav2 -> otonom sürüş/haritalama -> perception observation -> rapor/telemetri.

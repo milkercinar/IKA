@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-28 13:39 – 14:53 - EXP_NAV_081 sonucu, NavFn yol çıkarma sondası, ürün adı TURAN BARS
+
+- Kayıt durumu: IN_PROGRESS (NavFn sondası koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam durmadan devam et"; "Bu arada Tankın ismi TURAN İKA değil, TURAN BARS. Çünkü TURAN için birden fazla ürün üreteceğiz, İKA çok ham bir isimdi. Şimdi çalışmaya devam et."
+- İstek ve kapsam: otonomiyi en iyi hâle getirme işine devam; ürün adını belgelere işlemek. Fiziksel hareket yok.
+- Başlangıç durumu: `develop` `bb0ea0c8`; EXP_NAV_081 13:06'dan beri koşuyor (`slopes` 4/5).
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_081 `slopes` 7/10 bitti (1, 5, 8 düştü), `mountain` 10/10. Ön kayıt kuralıyla (K1 ≥ 9/10) aday alınmadı. Kalan aşamalar sonucu değiştiremeyeceği için 14:47'de durduruldu; o aşamalar "sonuç yok" diye yazıldı.
+  - Düşüş analizi: koşu 1 NavFn "Failed to create a plan from potential when a legal potential was found" (32 kez; A* ve Dijkstra ikisi de düştü, araç başlangıçta kaldı). Koşu 5 25° platform sırtı: bilinmeyen alandan "tam yol", kapı dönüşü ve ileriyi kesti, tekrar kuralı 2 kez çalıştı ama işe yaramadı. Koşu 8 e) kuzeydoğu köşesi 5.04 m (EXP_RELEASE_013 koşu 4 ile aynı tür).
+  - NavFn hatası eski günlüklerde yaygın (nav011'den beri; `negative`, doğal arazi, batarya, sunum provası). Nav2 1.1.20 `navfn_planner.cpp` + `navfn.cpp` kaynağı okundu ve çevrimdışı derlendi (scratchpad `navfn/replay`). Kayıt sondası `watch.py`: hata anında `/global_costmap/costmap_raw`, robot (tf map→base_footprint), son hedef ve planlayıcı satırları `.npz`'ye. `run.sh`: `sim` ağacını `develop`'a alır, derler, `negative` ×3 + kayıtçı.
+  - Ürün adı TURAN BARS: README, AI_INSTRUCTIONS.md, AGENTS.md, AI_CONTEXT.md, TURAN_PRODUCT_ARCHITECTURE.md, SYSTEM_ARCHITECTURE.md, modül/araştırma/özet belgeleri; DECISIONS 2026-12-28 girişi. Bellek notu eklendi.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_NAV_081.md` (sonuç), `DECISIONS.md`, yukarıdaki 13 belge, Rover Core STATUS/ACTIVE_TASK/WORKLOG, bu kayıt. Depo dışı: `~/ika_r18_runs/navfn_probe/{watch.py,run.sh}`.
+- Kararlar ve contract etkisi: contract etkisi yok. Ürün adı kararı Oğuzhan'ın; kod/topic/MQTT kimlikleri (`ika_*`) değişmedi (ADR gerekir). Aday dal `origin`'de kalır, `develop`'a girmez.
+- Doğrulama: EXP_NAV_081 `runs.tsv` ve günlükler; doğrulayıcılar 6/6 (commit öncesi).
+- Çalıştırılmayanlar: EXP_NAV_081 B (kalan), E+K2, K3, bilgi sondaları — durduruldu, sonuç yok.
+- Git teslimi: `develop`'a bu kayıt commit'i (docs). `main` değişmedi.
+- Handoff ve bağımlılıklar: yok. İlker'in `OGRENME_REHBERI.md`'sindeki eski ad onun klasöründe olduğu için değiştirilmedi.
+- Açık riskler ve TBD: NavFn kök nedeni henüz bilinmiyor; sırt sıkışması ve kuzeydoğu köşesi açık.
+- Sonraki adım: NavFn dökümlerini `replay` ile çözmek → düzeltme adayı + ön kayıt; ardından sırt sondası, y7 sondası.
+
 ## 2026-12-28 12:40 – 13:07 - Sunum sonrası: klasörler, veri temizliği, sürüm aracı, GS Gazebo ölçümü, EXP_NAV_081
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_081 koşuyor).

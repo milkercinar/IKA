@@ -1,4 +1,4 @@
-# AGENTS.md — TURAN İKA AI Çalışma Sözleşmesi
+# AGENTS.md — TURAN BARS AI Çalışma Sözleşmesi
 
 Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 

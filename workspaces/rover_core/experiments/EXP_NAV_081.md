@@ -1,6 +1,6 @@
 # EXP_NAV_081 — Tam yol varken sınırlı kaçış tekrarı
 
-> **Durum: ÖN KAYIT (2026-12-28 13:06, ilk koşudan önce).** Eşikler 2026-12-23 taslağındakiyle aynı; yalnız ağaç ve araç yolları 28 Aralık klasör birleştirmesine göre güncellendi. Bu commit'ten sonra eşik değişmez. Dayanak: Oğuzhan 2026-12-28 "hiç durmadan çalış ... otonomi işini bitirene kadar".
+> **Durum: DÜŞTÜ (2026-12-28 14:48; K1 `slopes` 7/10), aday alınmadı.** Ön kayıt 2026-12-28 13:06, ilk koşudan önce. Eşikler 2026-12-23 taslağındakiyle aynı; yalnız ağaç ve araç yolları 28 Aralık klasör birleştirmesine göre güncellendi. Bu commit'ten sonra eşik değişmez. Dayanak: Oğuzhan 2026-12-28 "hiç durmadan çalış ... otonomi işini bitirene kadar".
 
 ## Deney Başlığı
 
@@ -44,4 +44,17 @@
 
 ## Sonuç
 
-Henüz koşulmadı.
+**Düştü — K1 `slopes` 7/10 (ölçüt ≥ 9/10). Aday benimsenmez; `develop` değişmez.** Koşu `~/ika_r18_runs/nav081`, aday `edd37407`, 2026-12-28 13:06 – 14:48.
+
+- **A (13:06–14:46):** `slopes` 7/10 (1, 5, 8 düştü), `mountain` 10/10.
+- **Erken durdurma:** K1 düşünce karar belirlendi (ön kayıt: "biri düşerse alınmaz"). Kalan aşamalar sonucu değiştiremeyeceği için 14:47'de durduruldu: B'nin geri kalanı, E+K2, K3 ve bilgi sondaları. Süreçler kimlikleriyle kapatıldı. Bu aşamalar için sonuç **yok**; "geçti" ya da "düştü" diye okunmaz.
+- **Tekrar kuralı sayımı ("repeat N of 2 (full path to the goal)"):** `slopes` toplam 3 (koşu 5'te 2, koşu 10'da 1), `mountain` 0.
+
+**Düşüşler (üç ayrı tür):**
+1. **Koşu 1, c) 25° hedefi — NavFn yol çıkaramadı.** Araç başlangıçta (harita 0.22, −0.08) hiç kıpırdamadı. `planner_server` 32 kez "Failed to create a plan from potential when a legal potential was found" yazdı; `GridBased` (A*) da `GridBasedApproach` (Dijkstra) da aynı hedefe düştü, görev 34 s sonra bitti. Sonraki hedefler normal sürdü. Aday kodla ilgisi yok: bu satır eski koşularda da sık (nav011'den beri; `negative`, doğal araziler, batarya ve sunum provası günlüklerinde). Bu yüzden ayrı bir sonda açıldı (NavFn kayıt sondası, keşif).
+2. **Koşu 5, e) 30° hedefi — 25° platform sırtında sıkışma.** Araç 25° platformunun üstündeyken e) hedefi bilinmeyen alandaydı. `GridBased` (allow_unknown) platformun öbür sırtından geçen "tam yol" buldu. Sırtta kapı "mapped hazard ahead" ve "turn zeroed" verdi. Adayın iki tekrarı çalıştı ama RPP aracı her seferinde sırta geri sürdü. 8.34 m'de bitti (sınır 4.5 m). `sim-v0.6` EXP_RELEASE_013 koşu 8 ile aynı tür (15° tepesi). Yani "tam yol" bayrağı bilinmeyen alanda yanıltıcı; aday bu türü çözmüyor.
+3. **Koşu 8, e) — kuzeydoğu köşesi, 5.04 m (sınır 4.5).** Tekrar kuralı hiç tetiklenmedi. EXP_RELEASE_013 koşu 4 (5.14 m) ile aynı açık risk.
+
+**Sonraki iş:**
+- NavFn kayıt sondası. Hata anındaki ham global costmap'i, robot konumunu ve hedefi kaydeder; NavFn 1.1.20 kaynağı çevrimdışı aynı girdiyle koşturulup hangi dalın düştüğü bulunur.
+- Sırt sıkışması için planlayıcı/kapı uyumsuzluğu sondası (`~/ika_r18_runs/crest_probe`).

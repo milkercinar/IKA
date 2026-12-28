@@ -1,6 +1,6 @@
 # Modüler Görev Arayüzü Standardı — Tasarım Gereksinimi
 
-Durum: 2026-11-04 modüler TURAN İKA ürün yönü. Mekanik/kablo/protokol/ROS/MQTT uygulaması henüz yoktur; aşağıdaki alanlar **önerilen tasarım sözlüğüdür, frozen wire schema değildir**. Bugünkü tek aktif zemin tarama arayüzü [Interface v1](../10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md) içindeki tek mantıksal dedektör ve `SurveyArea`dır. Ana ürün mimarisi [TURAN_PRODUCT_ARCHITECTURE.md](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md).
+Durum: 2026-11-04 modüler TURAN BARS ürün yönü. Mekanik/kablo/protokol/ROS/MQTT uygulaması henüz yoktur; aşağıdaki alanlar **önerilen tasarım sözlüğüdür, frozen wire schema değildir**. Bugünkü tek aktif zemin tarama arayüzü [Interface v1](../10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md) içindeki tek mantıksal dedektör ve `SurveyArea`dır. Ana ürün mimarisi [TURAN_PRODUCT_ARCHITECTURE.md](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md).
 
 ## Sabit platform ile modül sınırı
 

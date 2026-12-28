@@ -1,4 +1,4 @@
-# Ot ve örtü içinden sürüş: kaynak taraması ve TURAN İKA için yöntem önerisi
+# Ot ve örtü içinden sürüş: kaynak taraması ve TURAN BARS için yöntem önerisi
 
 Durum: 2026-12-02 araştırma + öneri (ekip, Oğuzhan Elmas'ın isteği: "Otu engelden ayırma işi çok önemli ... bazı otlar yerden epey yüksek de olabilir. Bunlarda hareket edebiliyor olmak lazım"). Uygulama kararı değildir; uygulama dilimleri aşağıda, her biri deney kaydıyla.
 
@@ -23,7 +23,7 @@ Durum: 2026-12-02 araştırma + öneri (ekip, Oğuzhan Elmas'ın isteği: "Otu e
 
 Ortak sonuç: yalnız geometri yüksek otu engel sanar; en sağlam sistemler **geçirgenlik + destek yüzeyi** ile başlar, **kamera** ve **çift dönüş/yoğunluk** ile ayrımı sağlamlaştırır, **etkileşim** ile doğrular.
 
-## 3. TURAN İKA için önerilen yol (dilimler)
+## 3. TURAN BARS için önerilen yol (dilimler)
 
 Her dilim ayrı deney kaydıyla; eşikler koşudan önce.
 
